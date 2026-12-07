@@ -1,0 +1,26 @@
+# Chỉnh các giá trị này theo track và ngôn ngữ đăng ký.
+task: both                 # retrieval | verification | both
+languages:
+  - de
+  - ar
+
+retrieval:
+  top_k: 10
+  model_name: null          # TODO: chọn retriever; ghi rõ model và phiên bản trong báo cáo
+
+verification:
+  labels:
+    - Supports
+    - Refutes
+    - Not Enough Information
+  model_name: null          # TODO: chọn verifier; ghi rõ model và phiên bản trong báo cáo
+
+data:
+  claims_dir: data/raw/claims
+  publications_path: data/raw/publications
+  interim_dir: data/interim
+  processed_dir: data/processed
+
+output:
+  dir: outputs
+  # TODO: cập nhật theo định dạng submission chính thức trên Codabench.
