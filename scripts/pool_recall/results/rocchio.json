@@ -1,0 +1,68 @@
+{
+ "baseline": {
+  "ar": {
+   "fused@280": 0.6481,
+   "fused@600": 0.7381
+  },
+  "de": {
+   "fused@280": 0.7101,
+   "fused@600": 0.7955
+  }
+ },
+ "dense_rocchio_m5_b0.5_branch_recall@600": {
+  "ar": 0.6694528875379939,
+  "de": 0.7110688956433637
+ },
+ "dense_rocchio_m5_b0.5_replace_fused": {
+  "ar": {
+   "fused@280": 0.6415,
+   "fused@600": 0.737
+  },
+  "de": {
+   "fused@280": 0.7125,
+   "fused@600": 0.8008
+  }
+ },
+ "dense_rocchio_m10_b1.0_branch_recall@600": {
+  "ar": 0.6644883485309018,
+  "de": 0.700709219858156
+ },
+ "dense_rocchio_m10_b1.0_replace_fused": {
+  "ar": {
+   "fused@280": 0.6428,
+   "fused@600": 0.7337
+  },
+  "de": {
+   "fused@280": 0.708,
+   "fused@600": 0.7952
+  }
+ },
+ "dense_orig_rocchio_m5_b0.5_branch_recall@600": {
+  "ar": 0.45967578520770014,
+  "de": 0.6113981762917934
+ },
+ "dense_orig_rocchio_m5_b0.5_replace_fused": {
+  "ar": {
+   "fused@280": 0.6584,
+   "fused@600": 0.7491
+  },
+  "de": {
+   "fused@280": 0.7295,
+   "fused@600": 0.8055
+  }
+ },
+ "dense_orig_rocchio_m10_b1.0_branch_recall@600": {
+  "ar": 0.5129685916919959,
+  "de": 0.631838905775076
+ },
+ "dense_orig_rocchio_m10_b1.0_replace_fused": {
+  "ar": {
+   "fused@280": 0.6622,
+   "fused@600": 0.7585
+  },
+  "de": {
+   "fused@280": 0.7313,
+   "fused@600": 0.8096
+  }
+ }
+}

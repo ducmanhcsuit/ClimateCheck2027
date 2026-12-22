@@ -1,3 +1,26 @@
-# Notebooks
+# Notebook V5
 
-Đặt notebook khám phá dữ liệu và thử nghiệm tại đây. Chuyển quy trình cuối cùng sang `src/` hoặc `scripts/` để có thể chạy lại ngoài notebook.
+Chín notebook độc lập, mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
+
+| Notebook | Việc | Input cần gắn | Máy |
+|---|---|---|---|
+| [`00_shared_preprocessing`](00_shared_preprocessing.ipynb) | Chuẩn hóa dữ liệu, bản dịch, 5 fold | Dữ liệu cuộc thi, output V4.4 | CPU nếu có sẵn bản dịch |
+| [`01_sparse_retrieval`](01_sparse_retrieval.ipynb) | BM25, BM25 từ hiếm, BM25-PRF, SPLADE | 00 | GPU |
+| [`02_dense_retrieval`](02_dense_retrieval.ipynb) | e5, jina-v5, Qwen3-Embedding | 00, Dataset vector (nếu có) | GPU |
+| [`03_graph_retrieval`](03_graph_retrieval.ipynb) | PageRank trên đồ thị abstract – thực thể | 00, và 01 nếu có | CPU |
+| [`04_colbert_retrieval`](04_colbert_retrieval.ipynb) | ColBERTv2, MaxSim toàn corpus | 00 | GPU |
+| [`05_generative_retrieval`](05_generative_retrieval.ipynb) | HyDE, nhiều truy vấn, tách mệnh đề | 00, 02 | GPU |
+| [`06_candidate_fusion`](06_candidate_fusion.ipynb) | So các nhánh, dựng pool E0–E4 | 00, 01, 02, và 03–05 nếu có | CPU |
+| [`07_adaptive_agent`](07_adaptive_agent.ipynb) | LLM quyết định đủ bằng chứng hay tìm thêm (E5) | 00, 01–05, 06 | GPU |
+| [`08_rerank_verify_submit`](08_rerank_verify_submit.ipynb) | Rerank, gán nhãn, xuất ZIP | 00, 01–05, 06 (thêm 07 với pool E5), output `08` lần trước hoặc V4.4 | GPU |
+
+Hướng dẫn chạy từng bước: [`docs/experiments/v5_notebooks.md`](../docs/experiments/v5_notebooks.md).
+
+**Không sửa mã trong notebook.** Sửa ở `src/climatecheck/`, rồi sinh lại:
+
+```bash
+python scripts/build_notebooks.py          # ghi lại cả 9 notebook
+python scripts/build_notebooks.py --check  # chỉ kiểm tra notebook có khớp mã nguồn
+```
+
+Notebook các phiên bản trước nằm ở [`archive/`](archive/README.md).

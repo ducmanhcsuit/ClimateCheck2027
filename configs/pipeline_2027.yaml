@@ -1,0 +1,126 @@
+# Execution contract for the proposed 2027 pipeline.
+# One operator must use one Kaggle account. T4x2 means two separate 16 GB GPUs,
+# not one pooled 32 GB device. Keep notebook scheduling serialized by default.
+run:
+  id: null                 # Set per experiment, e.g. 20261208-r01
+  seed: 2027
+  output_root: outputs/runs
+  notebook_concurrency: 1
+  max_stage_hours: 8       # Leave margin under Kaggle's current session ceiling.
+
+compute:
+  platform: kaggle
+  accelerator: T4x2
+  devices: [0, 1]
+  use_both_gpus: false     # Enable only after the pilot shows an implementation benefits.
+  gpu_memory_gb_each: 16
+
+data:
+  corpus_path: /kaggle/input/climatecheck-publications
+  claims_path: /kaggle/input/climatecheck-claims
+  id_column: abstract_id
+  claim_column: claim
+  claim_group_column: claim_id
+  label_column: annotation
+  languages: [de, ar]
+  # Never source or reconstruct the original English claims.
+
+validation:
+  group_column: claim_id
+  split_seed: 2027
+  validation_fraction: 0.2
+  mine_negatives_from_train_only: true
+  tune_on_validation_only: true
+  task1_metrics: [recall_at_2, recall_at_5, recall_at_10, b_pref]
+  task2_metric: end_to_end_macro_f1
+
+retrieval:
+  top_k: 10
+  candidate_k_grid: [200, 500]
+  branches: [bm25, dense_original_query]
+  optional_branches: [translated_dense_query, late_interaction]
+  fusion: [fixed_rrf, weighted_rrf]
+  dense_model: null        # Select and pin model revision after pilot.
+  reranker_model: null     # Select and pin model revision after pilot.
+
+verification:
+  labels: [Supports, Refutes, Not Enough Information]
+  model: null              # Configure multilingual NLI baseline after data audit.
+  llm_low_confidence_route: false
+
+stages:
+  - id: S00
+    name: preflight
+    branch: shared
+    requires: []
+    resource: cpu
+  - id: S10
+    name: corpus_prepare_and_sparse_index
+    branch: shared
+    requires: [S00]
+    resource: cpu
+  - id: S11
+    name: corpus_dense_encode_and_index
+    branch: shared
+    requires: [S00]
+    resource: gpu
+  - id: S20
+    name: grouped_train_validation_split
+    branch: shared_training
+    requires: [S00]
+    resource: cpu
+  - id: S21
+    name: train_only_hard_negative_mining
+    branch: shared_training
+    requires: [S10, S11, S20]
+    resource: gpu
+  - id: S30-de
+    name: retrieval_ablation
+    branch: de
+    requires: [S10, S11, S20]
+    resource: gpu
+  - id: S30-ar
+    name: retrieval_ablation
+    branch: ar
+    requires: [S10, S11, S20]
+    resource: gpu
+  - id: S40-de
+    name: reranker_adaptation_and_task1_eval
+    branch: de
+    requires: [S20, S30-de]
+    resource: gpu
+  - id: S40-ar
+    name: reranker_adaptation_and_task1_eval
+    branch: ar
+    requires: [S20, S30-ar]
+    resource: gpu
+  - id: S50-de
+    name: evidence_and_nli_eval
+    branch: de
+    requires: [S20, S40-de]
+    resource: gpu
+  - id: S50-ar
+    name: evidence_and_nli_eval
+    branch: ar
+    requires: [S20, S40-ar]
+    resource: gpu
+  - id: S60
+    name: end_to_end_eval_and_submission_pack
+    branch: shared_evaluation
+    requires: [S40-de, S40-ar, S50-de, S50-ar]
+    resource: cpu_gpu
+
+artifacts:
+  layout: "{output_root}/{run_id}/{stage_id}/"
+  manifest: manifest.json
+  metrics: stage_metrics.json
+  predictions: predictions.parquet
+  index_manifest: index_manifest.json
+  include_claim_text_in_logs: false
+
+profiling:
+  sample_period_seconds: 2
+  record_cpu_and_ram: true
+  record_gpu_utilization_and_memory: true
+  record_torch_peak_allocated_memory: true
+  record_rows_and_tokens_per_second: true
