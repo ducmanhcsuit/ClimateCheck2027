@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sơ đồ pipeline ClimateCheck 2027</title>
+<style>
+ body { font-family: system-ui, "Segoe UI", sans-serif; margin: 2rem auto; max-width: 1200px; padding: 0 1rem; color: #1f2328; }
+ h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 2.5rem; }
+ .note { color: #57606a; font-size: .92rem; }
+ section { border-top: 1px solid #d0d7de; }
+ pre.mermaid { background: #fff; text-align: center; }
+</style>
+</head>
+<body>
+<h1>Sơ đồ pipeline ClimateCheck 2027</h1>
+<p class="note">Xuất ngày 11-12-2026 từ docs/pipeline/2027/pipeline_diagram.md. Cần kết nối mạng để tải Mermaid từ CDN.</p>
+<section><h2>1. Pipeline đang chạy (v2.1.0) — nhánh Qwen3-4B nét đứt chỉ bật với EXPERIMENT=&quot;qwen4&quot;</h2><p class="note">Baseline (1094812): Task 1 AR 0.3742 · qwen4 (1097284): Task 1 AR 0.3911. Nét liền: luồng suy luận; nét đứt: huấn luyện hoặc nhánh tùy chọn.</p><pre class="mermaid">
+flowchart TD
+    subgraph IN[&quot;Đầu vào&quot;]
+        C[&quot;Claim AR / DE&lt;br/&gt;176 test mỗi ngôn ngữ + train&quot;]
+        CORP[&quot;Corpus 394,269 abstract&lt;br/&gt;title + abstract, NFKC&quot;]
+        TR[&quot;Train chính thức&lt;br/&gt;dev = 15% claim_id, seed 27&quot;]
+    end
+
+    subgraph S04[&quot;04 · Dịch&quot;]
+        MT[&quot;NLLB-200-distilled-600M&lt;br/&gt;apc_Arab / deu_Latn → eng_Latn, beam 3&quot;]
+    end
+
+    subgraph IDX[&quot;05–06 · Chỉ mục corpus&quot;]
+        BIDX[&quot;BM25 SQLite FTS5&lt;br/&gt;porter unicode61&quot;]
+        DIDX[&quot;multilingual-e5-base&lt;br/&gt;320 token → FAISS IP&quot;]
+    end
+
+    subgraph S07[&quot;05–07 · Truy hồi + fusion&quot;]
+        B1[&quot;BM25 đầy đủ&lt;br/&gt;title ×2, top 600&quot;]
+        B2[&quot;BM25 từ hiếm&lt;br/&gt;≤8 từ, title ×3, top 600&quot;]
+        D1[&quot;Dense claim gốc&lt;br/&gt;top 600&quot;]
+        D2[&quot;Dense claim dịch&lt;br/&gt;top 600&quot;]
+        F[&quot;RRF k=40, sparse weight 0.40 (chọn trên dev)&lt;br/&gt;quota top-35 mỗi nhánh → 280 ứng viên&quot;]
+    end
+
+    subgraph S09[&quot;08–09 · Rerank&quot;]
+        FT[&quot;Fine-tune bge-reranker-v2-m3&lt;br/&gt;2 layer cuối, 2 epoch&quot;]
+        R1[&quot;BGE view gốc&quot;]
+        R2[&quot;BGE view tiếng Anh&quot;]
+        R3[&quot;MiniLM-L12 view tiếng Anh&quot;]
+        E[&quot;RRF ensemble k=20&lt;br/&gt;rank weights chọn trên dev&quot;]
+        Q[&quot;Qwen3-Reranker-4B&lt;br/&gt;top 60, RRF weight 0.35&quot;]
+        P[&quot;Top 30 (NLI_POOL)&quot;]
+    end
+
+    subgraph S10[&quot;10 · NLI (Task 2)&quot;]
+        NFT[&quot;Fine-tune DeBERTa-v3-base NLI&lt;br/&gt;2 layer cuối&quot;]
+        NLI[&quot;NLI: abstract đầy đủ + cửa sổ bằng chứng&lt;br/&gt;window weight / neutral bias chọn trên dev&quot;]
+        RR[&quot;Rerank nhẹ theo P(non-neutral)&lt;br/&gt;weight ∈ {0, .06, .12, .20}&quot;]
+    end
+
+    OUT[&quot;11 · Top 10 + nhãn → ZIP&lt;br/&gt;predictions_ar.csv, predictions_de.csv&quot;]
+
+    C --&gt; MT
+    CORP --&gt; BIDX &amp; DIDX
+    MT --&gt;|claim tiếng Anh| B1 &amp; B2 &amp; D2
+    C --&gt;|claim gốc| D1
+    BIDX --&gt; B1 &amp; B2
+    DIDX --&gt; D1 &amp; D2
+    B1 &amp; B2 &amp; D1 &amp; D2 --&gt; F
+
+    TR -.-&gt; FT
+    F --&gt; R1 &amp; R2 &amp; R3
+    FT -.-&gt; R1 &amp; R2
+    R1 &amp; R2 &amp; R3 &amp; F --&gt; E
+    E -.-&gt;|chỉ qwen4| Q
+    E --&gt; P
+    Q -.-&gt; P
+
+    TR -.-&gt; NFT
+    P --&gt; NLI
+    NFT -.-&gt; NLI
+    NLI --&gt; RR --&gt; OUT
+</pre></section>
+<section><h2>2. Kiến trúc v3 — đề xuất, chưa cài đặt</h2><p class="note">Chưa chạy, chưa có số đo. Chi tiết: v3_structural_proposal.md.</p><pre class="mermaid">
+flowchart TD
+    subgraph Q[&quot;S1 · Lớp truy vấn nhiều view (GPU, một lần)&quot;]
+        C[&quot;Claim AR/DE gốc&quot;] --&gt; T1[&quot;NLLB-600M&quot;]
+        C --&gt; T2[&quot;NLLB-1.3B / 3.3B&quot;]
+        C --&gt; T3[&quot;LLM dịch + viết lại truy vấn&lt;br/&gt;từ khóa khoa học, HyDE&quot;]
+    end
+
+    subgraph R[&quot;S2 · Pool ứng viên cố định (một lần)&quot;]
+        BR[&quot;BM25 × mỗi view&lt;br/&gt;Dense gốc + dense × mỗi view&quot;]
+        POOL[&quot;Union ~300–500 / claim&lt;br/&gt;candidates.parquet&lt;br/&gt;mọi claim train + test&quot;]
+        BR --&gt; POOL
+    end
+
+    subgraph S[&quot;S3 · Score store (mỗi scorer một cột)&quot;]
+        F1[&quot;Feature truy hồi&lt;br/&gt;rank/score từng nhánh, đồng thuận, metadata&quot;]
+        F2[&quot;Cross-encoder&lt;br/&gt;BGE zero-shot / fine-tune OOF, MiniLM&quot;]
+        F3[&quot;LLM reranker&lt;br/&gt;Qwen3-4B zero-shot / LoRA OOF&quot;]
+        F4[&quot;NLI&lt;br/&gt;P(Supports), P(Refutes), P(NEI)&quot;]
+    end
+
+    subgraph L[&quot;S4 · Fusion học được (CPU, local)&quot;]
+        LTR[&quot;LightGBM LambdaRank&lt;br/&gt;5-fold GroupKFold theo claim_id&quot;]
+        TOP[&quot;Top 10 / claim (Task 1)&quot;]
+        LTR --&gt; TOP
+    end
+
+    subgraph V[&quot;S5 · Verification (Task 2)&quot;]
+        CLS[&quot;Phân loại 3 lớp trên top 10&lt;br/&gt;multilingual cross-encoder hoặc LLM&quot;]
+        OUT[&quot;ZIP: predictions_ar.csv, predictions_de.csv&quot;]
+        CLS --&gt; OUT
+    end
+
+    T1 &amp; T2 &amp; T3 --&gt; BR
+    POOL --&gt; F1 &amp; F2 &amp; F3 &amp; F4
+    F1 &amp; F2 &amp; F3 &amp; F4 --&gt; LTR
+    TOP --&gt; CLS
+</pre></section>
+<script type="module">
+ import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+ mermaid.initialize({ startOnLoad: true, theme: "default", flowchart: { htmlLabels: true, curve: "basis" } });
+</script>
+</body>
+</html>

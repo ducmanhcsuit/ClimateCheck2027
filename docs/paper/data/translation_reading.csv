@@ -1,0 +1,41 @@
+claim_id,ar_mt,de_mt,src_khac,ghi_chu
+cc27_0923,ok,ok,0,
+cc27_0364,ok,ok,1,DE có "schrittweise" (từng bước) mà AR không có
+cc27_0720,ok,bo_cau,1,AR "tầng khí quyển trên"; DE "Stratosphäre"
+cc27_0157,ok,ok,1,AR "nabati" (ăn chay/thực vật); DE "vegan"
+cc27_0806,ok,ok,0,
+cc27_0468,sai,ok,0,"""quá nhỏ bé"" → ""too young"""
+cc27_0613,ok,bo_cau,0,
+cc27_0244,ok,bo_cau,0,
+cc27_0126,ok,ok,0,
+cc27_0239,ok,bo_cau,0,
+cc27_0804,ok,ok,1,AR "lãnh nguyên núi cao"; DE "Alpenwiesen"
+cc27_0434,thuat_ngu,sai,1,"AR ""huỳnh quang diệp lục"" → ""glow""; DE ""Sif"" (SIF) → ""sieve"""
+cc27_0241,ok,ok,0,
+cc27_0841,ok,bo_cau,0,
+cc27_0010,ok,ok,1,AR "nabati"; DE "vegan"
+cc27_0716,ok,ok,0,
+cc27_0297,ok,bo_cau,0,
+cc27_0162,thuat_ngu,ok,0,"""التلج"" (ở đây là băng) → ""snow"""
+cc27_0348,ok,ok,0,
+cc27_0742,thuat_ngu,thuat_ngu,0,"""nông nghiệp lâu năm"" → ""sustainable"" / ""multi-annual"""
+cc27_0338,ok,ok,1,AR "carbon đen"; DE "Rußpartikel"
+cc27_0797,ok,ok,0,
+cc27_0830,sai,ok,0,"""hiệu ứng nhà kính sai"" → ""the effect of global warming is false"""
+cc27_0090,sai,bo_cau,0,"""không còn kiểm soát được"" → ""Our hero can control"""
+cc27_0574,thuat_ngu,thuat_ngu,0,"nước dâng do bão → ""stormy floods"" / ""storm floods"""
+cc27_0781,ok,ok,1,"câu gốc AR nói ""độ axit không giảm""; DE ""pH không giảm"" (nghĩa ngược)"
+cc27_0234,sai,ok,1,"""biến thành đồng bằng"" → ""becoming too wet""; DE ""Savanne"""
+cc27_0725,ok,ok,0,
+cc27_0236,ok,ok,0,
+cc27_0413,ok,ok,0,
+cc27_0829,ok,ok,0,
+cc27_0009,ok,bo_cau,0,
+cc27_0643,ok,sai,0,"CLT → ""Cross-linked wood"""
+cc27_0864,ok,thuat_ngu,0,"""greenhouse-efficient"""
+cc27_0526,sai,ok,0,"sol khí → ""atmospheric vapor"""
+cc27_0628,ok,ok,0,
+cc27_0695,ok,ok,0,
+cc27_0938,ok,ok,0,
+cc27_0748,sai,ok,0,"""núi băng trôi"" → ""glaciers""; ""băng trên đất liền"" → ""ice on Earth"""
+cc27_0265,ok,sai,1,"AR ""độ axit không giảm""; DE ""pH không giảm""; DE→EN đảo ""trái với giả định"""
