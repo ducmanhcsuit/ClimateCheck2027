@@ -1,0 +1,1661 @@
+# Nhật ký tiến trình và kết quả — ClimateCheck 2027
+
+Quy ước: mỗi lần có kết quả submission hoặc người dùng báo kết quả thì thêm một mục mới ở cuối; không sửa mục cũ. Chi tiết chưa biết ghi "chưa biết".
+
+---
+
+## 2026-12-10 — Baseline v2.1.0 `EXPERIMENT="baseline"`: Task 1 AR = 0.3742
+
+- **Nguồn kết quả:** người dùng báo, điểm từ Codabench (competition 18711). Ngày nộp: chưa biết.
+- **Chỉ số:** Task 1, tiếng Ả Rập (AR) = **0.3742**. Theo trang task, điểm xếp hạng Task 1 là trung bình Recall@2, Recall@5, Recall@10 và B-Pref. Điểm từng chỉ số: chưa biết. Task 1 DE: chưa biết. Task 2 (macro-F1 end-to-end) AR/DE: chưa biết.
+- **Mã nguồn:** `notebooks/climatecheck-2027.ipynb` (v2.1.0) với `EXPERIMENT="baseline"`. Notebook chưa được commit vào git (commit hiện có duy nhất là `43fa78a initial project`). Hiện tại file đặt `EXPERIMENT="qwen4"`, nên không xác minh được mã lúc nộp có trùng hoàn toàn với file hiện tại hay không. File ZIP của lần nộp này không có trong `outputs/`.
+- **Dữ liệu:** corpus chính thức 394,269 abstract; claim test 176 mỗi ngôn ngữ; train chính thức 2027 nếu notebook tìm thấy (`ADAPT_RERANKER="auto"`). Phiên bản/hash dữ liệu được ghi trong manifest JSON của run, nhưng manifest này chưa có trong repo.
+- **Validation:** tách dev theo `claim_id` từ train, `DEV_FRACTION=0.15`, `SEED=27`. Dev được dùng để chọn sparse weight, rank weights, NLI calibration và NLI rerank weight. Điểm dev của lần chạy này: chưa biết.
+- **Phương pháp (theo mã notebook hiện tại):**
+  - Dịch claim sang tiếng Anh: NLLB-200-distilled-600M, beam 3.
+  - Truy hồi sparse: BM25 FTS5 trên bản dịch tiếng Anh, có title boost và nhánh từ hiếm.
+  - Truy hồi dense: multilingual-e5-base (320 token, FAISS IP), một truy vấn bằng claim gốc và một bằng bản dịch.
+  - Hợp nhất: RRF 4 nhánh (`RRF_K=40`), mỗi nhánh giữ quota top-35, lấy 280 ứng viên.
+  - Rerank: bge-reranker-v2-m3 fine-tune 2 layer cuối trong 2 epoch (lr 1e-5; positive = Supports/Refutes, negative = NEI), chấm hai view (gốc, tiếng Anh). Cộng thêm MiniLM-L12 (tiếng Anh) và prior RRF, gộp bằng RRF.
+  - NLI: DeBERTa-v3-base-mnli-fever-anli fine-tune 2 layer cuối, chấm cả abstract đầy đủ và cửa sổ bằng chứng. NLI chỉ rerank nhẹ trong top 30.
+  - Đầu ra: top 10 kèm nhãn.
+  - Không dùng Qwen.
+- **Thay đổi so với lần trước:** lần trước là v2.0.0 (`outputs/submission-cc27-v2.0.0-20261208T105532689578Z.zip`). Markdown của notebook v2.1.0 ghi "Giữ pipeline V2", tức là thêm cờ ablation và Qwen cascade, và Qwen tắt khi chạy `baseline`. Mã v2.0.0 không có trong repo, nên chưa đối chiếu được; dự đoán có trùng với v2.0.0 hay không: chưa biết. Điểm Codabench của v2.0.0: chưa biết.
+- **Ghi chú:** trong `outputs/` còn hai file nộp `v2.1.0-qwen06_both` và `v2.1.0-qwen06_full`; điểm Codabench của chúng: chưa biết.
+- **Bước tiếp theo:** chạy lại `baseline` trên `notebooks/climatecheck-2027-ablation.ipynb` để có điểm dev tham chiếu theo metric mới (Task 1 bốn chỉ số, Task 2 end-to-end), rồi chạy đợt ablation 1 theo `docs/experiments/ablation_plan.md`.
+
+---
+
+## 2026-12-10 — Toàn bộ 7 submission trên Codabench (theo ảnh chụp người dùng cung cấp)
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp `ClimateCheck2027_Context_Handoff_Updated/docs/Codabench_Submissions_2026-12-10.webp`. Cả 7 submission ở trạng thái Finished.
+- **Track/metric:** ảnh không ghi task, ngôn ngữ hay phase. Ngày 10-12-2026 người dùng cho biết 0.3742 là **Task 1 AR**. Ghi chú lịch sử trong handoff có V2.0.0 AR Task 1 = 0.3720, trùng với điểm 0.3720 trong ảnh. Vì vậy cột điểm trong ảnh **có khả năng** là Task 1 AR; đây là suy luận, chưa xác nhận từ metadata của Codabench.
+- **Múi giờ của cột ngày:** chưa biết.
+
+| Submission ID | Tên file (theo ảnh) | Ngày giờ | Điểm | So với V2.1.0-baseline | Mã/cấu hình tương ứng |
+|---|---|---|---:|---:|---|
+| 1089695 | submission-cc27-v1.0.3-20261208T082.zip | 2026-12-08 15:44 | 0.2089 | -0.1653 | V1.0.3; mã không có trong repo |
+| 1093128 | submission-cc27-v2.0.0-20261208T105.zip | 2026-12-08 20:10 | 0.3720 | -0.0022 | V2.0.0; ZIP có trong `outputs/` (khớp RUN_ID 20261208T105532…); notebook V2.0.0 không có trong repo |
+| 1094139 | submission_v3_1_REVIEW.zip | 2026-12-09 09:21 | 0.3700 | -0.0042 | `notebooks/ClimateCheck2027_V3_1_LAERV.ipynb`: rescore lại top 10 của V2, không truy hồi thêm ứng viên |
+| 1094394 | submission-cc27-v2.1.0-qwen06-20261.zip | 2026-12-09 13:30 | 0.3622 | -0.0120 | v2.1.0 `EXPERIMENT="qwen06"`; ZIP không có trong `outputs/` |
+| 1094812 | submission-cc27-v2.1.0-baseline-202.zip | 2026-12-09 16:51 | **0.3742** | 0 | v2.1.0 `EXPERIMENT="baseline"`; ZIP không có trong `outputs/` |
+| 1095697 | submission-cc27-v2.1.0-qwen06_both-.zip | 2026-12-10 03:18 | 0.3719 | -0.0023 | v2.1.0 `EXPERIMENT="qwen06_both"`; ZIP có trong `outputs/` (RUN_ID 20261209T095628…) |
+| 1095951 | submission-cc27-v2.1.0-qwen06_full-.zip | 2026-12-10 07:02 | 0.3662 | -0.0080 | v2.1.0 `EXPERIMENT="qwen06_full"`; ZIP có trong `outputs/` (RUN_ID 20261209T202314…) |
+
+- **Phương pháp của các biến thể Qwen** (theo mã notebook v2.1.0 hiện tại; chưa đối chiếu được với manifest của lần chạy thật). Phần chung với baseline: Qwen3-Reranker-0.6B (`6e9e698`), trọng số cố định `QWEN_WEIGHT=0.35` (`QWEN_AUTO_WEIGHT=False`), hợp nhất bằng RRF k=20 trong pool. Ba biến thể chỉ khác nhau ở chỗ sau:
+  - `qwen06`: pool top 60, chỉ dùng claim gốc.
+  - `qwen06_both`: pool top 60, dùng claim gốc và claim dịch tiếng Anh, gộp bằng RRF.
+  - `qwen06_full`: pool toàn bộ 280 ứng viên, chỉ dùng claim gốc.
+- **Điểm theo ngôn ngữ/task của V2.0.0** (ghi chú lịch sử trong handoff, chưa xác minh lại): AR Task 1 = 0.3720, AR Task 2 = 0.4315, DE Task 1 = 0.4054, DE Task 2 = 0.4519. Điểm theo ngôn ngữ/task của V2.1.0-baseline: chưa biết.
+- **Nhận xét:**
+  - Cả ba biến thể Qwen-0.6B đều thấp hơn baseline trên Codabench.
+  - Chưa có điểm dev cho từng trọng số Qwen, nên chưa biết nguyên nhân là trọng số 0.35 quá lớn, view, hay kích thước pool.
+  - Không chọn tham số Qwen dựa trên các điểm test này.
+  - V2.0.0 tốt hơn ở DE so với AR (Task 1: 0.4054 so với 0.3720).
+
+---
+
+## 2026-12-10 — v2.1.0 `EXPERIMENT="qwen4"` (submission 1097284): Task 1 AR = 0.3911, cao nhất hiện tại
+
+- **Nguồn kết quả:** người dùng báo, dán bảng kết quả Codabench (task "ClimateCheck-2027-Test"). Ngày nộp 2026-12-10 12:06, múi giờ chưa biết. Submission ID 1097284.
+- **Chỉ số:**
+
+| Ngôn ngữ | Task 1 | Recall@2 | Recall@5 | Recall@10 | B-pref | Task 2 (e2e macro-F1) | Macro-F1 (judged) | Weighted-F1 (judged) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| AR | **0.3911** | 0.4127 | 0.3815 | 0.4122 | 0.3581 | 0.4318 | 0.6120 | 0.6689 |
+| DE | **0.4210** | 0.4578 | 0.3961 | 0.4525 | 0.3777 | 0.4535 | 0.6191 | 0.6575 |
+
+- **So sánh** (chỉ để ghi nhận, không dùng để chọn tham số):
+  - Với V2.1.0-baseline (1094812, AR Task 1 = 0.3742): AR Task 1 **+0.0169**. DE và Task 2 của 1094812 chưa biết, nên chưa so được.
+  - Với V2.0.0 (1093128, theo ghi chú lịch sử chưa xác minh): AR Task 1 +0.0191 (0.3720), AR Task 2 +0.0003 (0.4315), DE Task 1 +0.0156 (0.4054), DE Task 2 +0.0016 (0.4519).
+  - Lần đầu có điểm Task 1 tách theo 4 chỉ số. B-pref là chỉ số thấp nhất ở cả hai ngôn ngữ.
+- **Mã nguồn:** người dùng cho biết dùng `qwen4`. Có khả năng là `notebooks/climatecheck-2027.ipynb` (v2.1.0), vì file này hiện đặt `EXPERIMENT = "qwen4"`; chưa xác nhận. Manifest/RUN_ID và file ZIP của lần chạy chưa có trong repo. Seed `SEED=27` theo mã hiện tại.
+- **Phương pháp:** giống baseline v2.1.0 (xem mục baseline ở trên), chỉ khác phần rerank:
+  - Thêm Qwen3-Reranker-4B (`f16fc5d5d2b9b1d0db8280929242745d79794ef5`), FP16, batch 2 mỗi GPU.
+  - Chấm top 60 ứng viên (`QWEN_POOL=60`), chỉ claim gốc (`QWEN_VIEWS=("original",)`), `QWEN_LENGTH=768`.
+  - Trọng số cố định `QWEN_WEIGHT=0.35` (`QWEN_AUTO_WEIGHT=False`), gộp bằng RRF k=20 trong pool.
+  - Phần còn lại (NLLB-600M, BM25 + e5-base, RRF 280, BGE fine-tune, MiniLM, NLI DeBERTa-v3-base) giữ nguyên.
+- **Thay đổi so với lần trước:** so với `qwen06` (1094394, 0.3622), chỉ đổi Qwen3-Reranker-0.6B sang 4B; pool, view và trọng số giữ nguyên.
+- **Điểm dev của lần chạy này:** chưa biết. Cần điểm dev từ manifest hoặc log, đặc biệt `t1_dev_qwen_by_weight` nếu có.
+- **Nhận xét:**
+  - Đây là điểm cao nhất trên Codabench đến nay, và Qwen-4B ngược chiều với cả ba biến thể Qwen-0.6B (đều thua baseline). Mô hình lớn hơn có thể là yếu tố quyết định; đây mới là giả thuyết.
+  - Theo quy tắc dự án, chưa coi `qwen4` là cấu hình đã chọn cho đến khi có xác nhận trên dev (so với `baseline` cùng dev split).
+- **Bước tiếp theo:**
+  - Lấy điểm dev của run này (manifest JSON hoặc các dòng DEV trong log).
+  - Chạy `qwen4` trên notebook ablation để có Task 1/Task 2 dev theo metric mới và đường cong trọng số Qwen, so với `baseline`.
+  - Nếu dev xác nhận, dùng `qwen4` làm nền cho các ablation sau, ví dụ `qwen4` + `mt_nllb13b` hoặc chọn trọng số Qwen trên dev.
+
+---
+
+## 2026-12-10 — v2.1.0 `EXPERIMENT="e5_large"` (submission 1097300): 0.3697, thấp hơn baseline
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp danh sách submission trên Codabench. Ngày nộp 2026-12-10 12:21, múi giờ chưa biết. Tên file `submission-cc27-v2.1.0-e5_large-202….zip`. Trạng thái Finished.
+- **Chỉ số:** điểm trong danh sách là 0.3697. Theo cách hiểu đã ghi ở các mục trước, điểm này có khả năng là Task 1 AR; chưa xác nhận. Điểm từng chỉ số, DE và Task 2: chưa biết.
+- **So sánh** (chỉ để ghi nhận, không dùng để chọn tham số): với V2.1.0-baseline (1094812, 0.3742) là **-0.0045**. Với `qwen4` (1097284, 0.3911) là -0.0214.
+- **Mã nguồn:** có khả năng là `notebooks/climatecheck-2027.ipynb` (v2.1.0) với `EXPERIMENT="e5_large"`; chưa xác nhận. Manifest/RUN_ID và ZIP chưa có trong repo.
+- **Phương pháp:** giống baseline v2.1.0, chỉ khác truy hồi dense:
+  - `intfloat/multilingual-e5-large`, revision `main` (SHA thật được ghi trong manifest, chưa có trong repo) thay cho multilingual-e5-base.
+  - `DENSE_LENGTH=320` như baseline, `DENSE_BATCH=12` mỗi GPU để tiết kiệm bộ nhớ.
+  - Không dùng Qwen.
+- **Thay đổi so với lần trước:** so với baseline (1094812), chỉ đổi mô hình dense e5-base sang e5-large.
+- **Điểm dev:** chưa biết.
+- **Quan sát trên ảnh chụp:** submission 1097300 có dấu tích xanh và không có nút xóa, khác các submission khác. Có thể đây là submission đang hiển thị trên leaderboard thay cho 1097284 (`qwen4`); chưa xác nhận.
+- **Nhận xét:**
+  - Dense lớn hơn không giúp trên test. Một giả thuyết là candidate recall của e5-base đã đủ, hoặc RRF 4 nhánh làm loãng lợi ích; cần `candidate_recall_curve` trên dev mới kết luận được.
+  - Trên notebook ablation, `e5_large` (A5) vẫn cần điểm dev trước khi loại hẳn; ưu tiên thấp.
+
+---
+
+## 2026-12-11 — v2.1.0 `EXPERIMENT="bge_m3"` (submission 1098007): 0.3525, thấp nhất trong các biến thể dense
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp danh sách submission trên Codabench (ghi nhận ngày 11-12-2026). Ngày nộp 2026-12-10 15:36, múi giờ chưa biết. Tên file `submission-cc27-v2.1.0-bge_m3-20261….zip`. Trạng thái Finished.
+- **Chỉ số:** điểm trong danh sách là 0.3525. Theo cách hiểu ở các mục trước, có khả năng là Task 1 AR; chưa xác nhận. Điểm từng chỉ số, DE và Task 2: chưa biết.
+- **So sánh** (chỉ để ghi nhận, không dùng để chọn tham số): với V2.1.0-baseline (1094812, 0.3742) là **-0.0217**; với `e5_large` (1097300, 0.3697) là -0.0172.
+- **Mã nguồn:** ZIP có trong `outputs/` (`submission-cc27-v2.1.0-bge_m3-20261210T052139522170Z.zip`, RUN_ID 20261210T052139…). Có khả năng chạy từ `notebooks/climatecheck-2027.ipynb` (v2.1.0) với `EXPERIMENT="bge_m3"`; chưa xác nhận. Manifest chưa có trong repo.
+- **Phương pháp:** giống baseline v2.1.0, chỉ khác truy hồi dense: `BAAI/bge-m3` revision `main` (SHA thật nằm trong manifest), vector CLS chuẩn hóa L2, không có tiền tố `query:`/`passage:`, `DENSE_LENGTH=320`, `DENSE_BATCH=12` mỗi GPU. Không dùng Qwen.
+- **Thay đổi so với lần trước:** so với baseline (1094812), chỉ đổi dense e5-base sang BGE-M3 (dense).
+- **Điểm dev:** chưa biết.
+- **Nhận xét:** cả hai lần đổi dense sang mô hình lớn hơn (`e5_large`, `bge_m3`) đều kém baseline trên test. Hướng "thay mô hình dense" hiện không có dấu hiệu tốt; cần `candidate_recall_curve` trên dev để biết vấn đề nằm ở recall hay ở fusion.
+
+---
+
+## 2026-12-11 — Đợt ablation v2.2.0: `baseline` 0.3742, `mt_nllb13b` 0.3796, `rank_noft` 0.3750, `nli_large` 0.3711
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp danh sách submission trên Codabench, ghi nhận ngày 11-12-2026. Cả bốn submission ở trạng thái Finished. Bốn lần nộp trước đó cùng tên (1098789, 1098791, 1098792, 1098793; 00:05) ở trạng thái Cancelled, không có điểm. Múi giờ của cột ngày: chưa biết.
+- **Chỉ số:** chỉ có một cột điểm. Có khả năng là Task 1 AR, vì `baseline` cho đúng 0.3742 như 1094812 (đã xác nhận là Task 1 AR); chưa xác nhận từ metadata. Điểm từng chỉ số, DE và Task 2: chưa biết.
+
+| Submission ID | `EXPERIMENT` | Ngày giờ | Điểm | So với V2.1.0-baseline (0.3742) | So với `qwen4` (0.3911) |
+|---|---|---|---:|---:|---:|
+| 1098803 | `baseline` | 2026-12-11 00:10 | 0.3742 | 0 | -0.0169 |
+| 1098875 | `mt_nllb13b` | 2026-12-11 00:51 | **0.3796** | **+0.0054** | -0.0115 |
+| 1098877 | `nli_large` | 2026-12-11 00:52 | 0.3711 | -0.0031 | -0.0200 |
+| 1098878 | `rank_noft` | 2026-12-11 00:52 | 0.3750 | +0.0008 | -0.0161 |
+
+- **Mã nguồn:** `notebooks/climatecheck-2027-ablation.ipynb` (v2.2.0), theo tiền tố tên file `submission-cc27-v2.2.0-<EXPERIMENT>`. RUN_ID, manifest và ZIP chưa có trong repo. Có dùng `CACHE_IMPORT` từ run `baseline` hay không: chưa biết.
+- **Dữ liệu và validation:** như baseline v2.1.0 (dev tách theo `claim_id`, `DEV_FRACTION=0.15`, `SEED=27`). Điểm dev (`t1_dev_final`, `t2_dev_end_to_end`, `candidate_recall_curve`): chưa biết.
+- **Phương pháp:** mỗi cờ đổi đúng một yếu tố so với `baseline`, không dùng Qwen:
+  - `baseline`: pipeline v2.1.0 giữ nguyên; v2.2.0 chỉ thêm metric dev mới, cache và đo thời gian.
+  - `mt_nllb13b`: dịch claim bằng `facebook/nllb-200-distilled-1.3B` (revision `main`, SHA trong manifest) thay cho NLLB-600M.
+  - `rank_noft`: vẫn tách dev nhưng không fine-tune BGE reranker (`TUNE_RANKER=False`); dev vẫn dùng để chọn trọng số.
+  - `nli_large`: NLI thay bằng `MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli` (`9c05c28`), `NLI_BATCH=4`. NLI cũng rerank nhẹ top 30, nên Task 1 thay đổi theo.
+- **Nhận xét:**
+  - **Tái lập được:** `baseline` v2.2.0 cho đúng 0.3742 như submission 1094812 (v2.1.0). Kết quả này khớp với thiết kế "không đổi dự đoán của các cờ cũ". Hiện mới khớp ở một chỉ số; các chỉ số khác chưa so được.
+  - `mt_nllb13b` tăng nhiều nhất (+0.0054), cùng chiều giả thuyết A1 (bản dịch AR tốt hơn). Mức tăng này vẫn dưới ngưỡng +0.010 của quy tắc chọn, và ngưỡng đó áp dụng cho dev, nên chưa kết luận.
+  - `rank_noft` gần như bằng baseline (+0.0008): trên test, fine-tune BGE hiện tại đóng góp khoảng 0 cho Task 1 AR. Theo kế hoạch A2, nếu dev cũng cho kết quả ≈ 0 thì nên đổi hướng adaptation (hard negative, nhiều layer hơn) hoặc bỏ bước fine-tune để tiết kiệm thời gian.
+  - `nli_large` giảm Task 1 (-0.0031). Metric chính của cờ này là Task 2 end-to-end, nhưng Task 2 chưa biết, nên chưa đánh giá được.
+  - Không biến thể nào vượt `qwen4` (0.3911).
+  - Bốn lần nộp này diễn ra khi chưa có điểm dev, nên chưa tuân theo quy tắc 2 trong `docs/experiments/ablation_plan.md` ("chỉ biến thể thắng dev mới được nộp"). Không dùng các điểm này để chọn cấu hình.
+  - Trên ảnh, dấu tích xanh hiện nằm ở 1098878 (`rank_noft`, 0.3750). Có thể đây là submission đang hiển thị trên leaderboard thay cho `qwen4` (1097284); chưa xác nhận.
+- **Bước tiếp theo:**
+  - Tải manifest `submission-<RUN_ID>.json` của bốn run về `outputs/runs/` để lấy điểm dev theo metric mới và `candidate_recall_curve`.
+  - Lấy bảng chi tiết (Task 1 bốn chỉ số, DE, Task 2) của 1098875 và 1098877 trên Codabench, đặc biệt Task 2 của `nli_large`.
+  - Nếu dev xác nhận `mt_nllb13b`, thử kết hợp `qwen4` + `mt_nllb13b`. Cờ kết hợp này chưa được cài đặt.
+
+---
+
+## 2026-12-11 — Điểm chi tiết Codabench của 4 run v2.2.0 và `qwen4`
+
+- **Nguồn kết quả:** người dùng báo qua 5 ảnh chụp tab Logs → "Scoring output" trên Codabench. Ảnh không có submission ID. Tôi ghép ảnh với submission theo `AR-Task1-Score`, vì giá trị này khớp với cột điểm đã ghi ở các mục trước: 0.374241 → 1098803, 0.379618 → 1098875, 0.371129 → 1098877, 0.374988 → 1098878, 0.391112 → 1097284. Kết quả này xác nhận cột điểm trong danh sách submission là **Task 1 AR**.
+- **Phương pháp và mã:** xem mục "Đợt ablation v2.2.0" ở trên, và mục `qwen4` ngày 10-12-2026. Không có thay đổi nào mới; mục này chỉ bổ sung chỉ số.
+- **Chỉ số tuyệt đối:**
+
+| Chỉ số | `baseline` 1098803 | `mt_nllb13b` 1098875 | `nli_large` 1098877 | `rank_noft` 1098878 | `qwen4` 1097284 |
+|---|---:|---:|---:|---:|---:|
+| AR Task 1 | 0.374241 | 0.379618 | 0.371129 | 0.374988 | **0.391112** |
+| AR Recall@2 | 0.370482 | 0.388554 | 0.352410 | 0.382530 | **0.412651** |
+| AR Recall@5 | 0.369980 | 0.366365 | 0.369277 | 0.362450 | **0.381526** |
+| AR Recall@10 | 0.410153 | **0.413743** | 0.412392 | 0.409576 | 0.412168 |
+| AR B-pref | 0.346352 | 0.349811 | 0.350436 | 0.345395 | **0.358105** |
+| AR Task 2 | 0.431147 | **0.452746** | 0.438028 | 0.434468 | 0.431759 |
+| AR Macro-F1 | 0.609897 | **0.637361** | 0.619317 | 0.614194 | 0.612010 |
+| AR Weighted-F1 | 0.660934 | **0.682726** | 0.669131 | 0.666296 | 0.668865 |
+| DE Task 1 | 0.404612 | 0.402827 | 0.395302 | 0.400103 | **0.421027** |
+| DE Recall@2 | 0.436747 | 0.433735 | 0.418675 | 0.424699 | **0.457831** |
+| DE Recall@5 | 0.387651 | 0.394277 | 0.382932 | 0.387651 | **0.396084** |
+| DE Recall@10 | 0.434371 | 0.435772 | 0.424766 | 0.441836 | **0.452469** |
+| DE B-pref | 0.359681 | 0.347526 | 0.354836 | 0.346228 | **0.377722** |
+| DE Task 2 | 0.451941 | 0.460886 | 0.454607 | **0.466956** | 0.453484 |
+| DE Macro-F1 | 0.618876 | 0.627313 | 0.629459 | **0.642975** | 0.619134 |
+| DE Weighted-F1 | 0.658965 | 0.663823 | 0.665723 | **0.671581** | 0.657460 |
+
+- **Chênh lệch so với `baseline` v2.2.0 (1098803)** (chỉ để ghi nhận, không dùng để chọn tham số):
+
+| Biến thể | AR T1 | AR T2 | DE T1 | DE T2 |
+|---|---:|---:|---:|---:|
+| `mt_nllb13b` | +0.0054 | **+0.0216** | -0.0018 | +0.0089 |
+| `nli_large` | -0.0031 | +0.0069 | -0.0093 | +0.0027 |
+| `rank_noft` | +0.0007 | +0.0033 | -0.0045 | **+0.0150** |
+| `qwen4` | **+0.0169** | +0.0006 | **+0.0164** | +0.0015 |
+
+- **Nhận xét:**
+  - **Mốc baseline đầy đủ:** `baseline` v2.2.0 cho AR T1 = 0.374241, khớp 0.3742 của 1094812 (v2.1.0). Vì vậy có thể dùng 1098803 làm điểm chi tiết đại diện cho V2.1.0-baseline. Đây là suy luận, vì 1094812 chỉ có một chỉ số để so. So với ghi chú lịch sử V2.0.0, các chỉ số rất gần: AR T2 0.4311 so với 0.4315, DE T1 0.4046 so với 0.4054, DE T2 0.4519 so với 0.4519.
+  - **`qwen4` là biến thể duy nhất tăng Task 1 ở cả hai ngôn ngữ (+0.017 / +0.016),** và tăng ở cả bốn chỉ số con của cả hai ngôn ngữ. Task 2 gần như không đổi (+0.001 / +0.002), vì Qwen chỉ đổi thứ hạng, không đổi nhãn.
+  - **`mt_nllb13b` mạnh nhất ở Task 2 AR (+0.0216; Macro-F1 judged +0.0275).** Lý do có thể là NLI chạy trên bản dịch tiếng Anh (`NLI_VIEW="english"`), nên bản dịch AR tốt hơn giúp trực tiếp. Ở DE, Task 1 hơi giảm (-0.0018, B-pref -0.0122), Task 2 tăng +0.0089. Nhìn chung, lợi ích của bản dịch lớn hơn ở AR.
+  - **`qwen4` và `mt_nllb13b` gần như bổ sung cho nhau:** một bên tăng Task 1, bên kia tăng Task 2 AR. Cặp này là ứng viên kết hợp ưu tiên. Cờ kết hợp chưa được cài đặt, và cần kiểm chứng trên dev.
+  - **`nli_large`:** tăng nhãn (Macro-F1 judged +0.009 AR / +0.011 DE), nhưng giảm Task 1 ở cả hai ngôn ngữ (Recall@2 -0.018 mỗi ngôn ngữ). Bước NLI rerank top 30 có vẻ làm hại thứ hạng. Một giả thuyết đáng thử là chỉ dùng NLI-large để gán nhãn và giữ thứ hạng của baseline. Việc này cần cờ mới, chưa cài đặt.
+  - **`rank_noft`:** Task 1 gần như không đổi (AR +0.0007, DE -0.0045), nhưng DE Task 2 tăng +0.0150 (Macro-F1 judged +0.0241). Fine-tune BGE hiện tại không giúp Task 1 trên test. Mức tăng DE Task 2 chưa có cách giải thích rõ; có thể do nhiễu, vì Task 2 end-to-end phụ thuộc cả top-k lẫn nhãn.
+  - **Độ nhiễu của test:** mọi chênh lệch Recall@2 đều là bội của khoảng 0.00602 (0.00602, 0.01205, 0.01807, …). Điều này gợi ý mỗi đơn vị tương ứng khoảng 1/166 (khoảng 1 claim). Như vậy các chênh lệch Task 1 dưới khoảng 0.005 tương đương vài claim, khó phân biệt với nhiễu. Đây là suy luận từ số liệu, chưa xác nhận số claim được chấm.
+- **Bước tiếp theo:**
+  - Lấy manifest dev của 4 run v2.2.0 để đối chiếu hướng tăng/giảm trên dev với test.
+  - Đề xuất (chưa cài đặt): cờ kết hợp `qwen4_mt13b` (Qwen3-Reranker-4B + NLLB-1.3B). Có thể thêm `nli_large_label` (NLI-large chỉ gán nhãn, không rerank) để làm rõ giả thuyết về NLI.
+  - Nếu dev cho thấy cấu hình tốt nhất khác nhau giữa AR và DE, viết script ghép `predictions_ar.csv` và `predictions_de.csv` từ hai run (quy tắc 4 trong `docs/experiments/ablation_plan.md`).
+
+---
+
+## 2026-12-12 — Phiên 1 notebook v3.0.0 (score store + LTR): `ltr_no_ret` 0.4084, cao nhất đến nay
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp danh sách submission trên Codabench, ghi nhận ngày 12-12-2026. Cả 8 submission ở trạng thái Finished, nộp từ 2026-12-12 00:56 đến 00:58 (múi giờ chưa biết). Cột điểm là **Task 1 AR**, theo cách đã xác nhận ở mục 11-12-2026.
+- **Chỉ số:**
+
+| Submission ID | Thí nghiệm | Ranker | Feature / cách gộp | Nhãn | Task 1 AR | So với V2.1.0-baseline (0.3742) | So với `qwen4` (0.3911) |
+|---|---|---|---|---|---:|---:|---:|
+| 1102177 | `ltr_no_ret` | LightGBM | meta + bge0 + minilm + qwen + nli | A | **0.4084** | **+0.0342** | **+0.0173** |
+| 1102170 | `logreg_all` | LogReg | ALL | A | 0.4038 | +0.0296 | +0.0127 |
+| 1102172 | `ltr_all_SR` | LightGBM | ALL | SR | 0.4004 | +0.0262 | +0.0093 |
+| 1102174 | `ltr_all` | LightGBM | ALL | A | 0.3992 | +0.0250 | +0.0081 |
+| 1102171 | `ltr_all_B` | LightGBM | ALL | B | 0.3958 | +0.0216 | +0.0047 |
+| 1102178 | `ltr_qwen` | LightGBM | retrieval + bge0 + minilm + qwen | A | 0.3923 | +0.0181 | +0.0012 |
+| 1102176 | `ltr_base` | LightGBM | retrieval + bge0 + minilm | A | 0.3760 | +0.0018 | -0.0151 |
+| 1102180 | `rrf_v2` | RRF | xấp xỉ ensemble v2.1.0 (BGE zero-shot) | — | 0.3467 | -0.0275 | -0.0444 |
+
+  ALL = retrieval + meta + bge0 + minilm + qwen + nli. Nhãn A: S/R=2, NEI=1, chưa annotation=0; SR: S/R=1, còn lại 0; B: mọi cặp có annotation=1.
+  `rrf_v2_qwen` (mốc `REFERENCE`) không có trong ảnh: chưa biết đã nộp hay chưa, hoặc ảnh bị cắt. Điểm từng chỉ số, DE và Task 2 của cả 8 submission: chưa biết.
+- **Mã nguồn:** `notebooks/climatecheck-2027-v3.ipynb` (v3.0.0, build từ `notebooks/v3_src/`), theo tiền tố tên file `submission-cc27-v3.0.0-<thí nghiệm>`. RUN_ID, manifest và ZIP chưa có trong repo. Có dùng `CACHE_IMPORT` từ notebook ablation v2.2 hay không: chưa biết. Có sửa `01_config` so với mặc định hay không: chưa biết.
+- **Phương pháp (theo `01_config` mặc định, chưa xác nhận là cấu hình lúc chạy):**
+  - Dữ liệu: corpus chính thức 394,269 abstract; train chính thức 2027 và test 176 claim mỗi ngôn ngữ.
+  - Pool: một view tiếng Anh `VIEWS=["nllb600"]` (NLLB-200-distilled-600M), BM25 + e5-base gộp RRF như v2, `BRANCH_K=600`, `POOL_K=280` cho mọi claim train và test.
+  - Scorer zero-shot trên pool: `bge0` (BGE reranker không fine-tune, claim gốc + bản dịch) và `minilm` trên toàn pool; `qwen4` (Qwen3-Reranker-4B) top 60 của cascade; `nli0` (DeBERTa-v3-base NLI) top 30.
+  - Ranker: LightGBM LambdaRank (`learning_rate=0.05`, `num_leaves=15`, `min_data_in_leaf=50`) hoặc logistic regression pointwise, học trên các cặp của train.
+  - Validation: GroupKFold 5 fold theo `claim_id` (AR và DE cùng claim cùng fold), `SEED=27`. Model nộp cho test học trên toàn bộ train.
+  - Task 2: phân loại top 10 bằng `nli0`, cùng một bộ phân loại cho mọi thí nghiệm. Vì vậy các thí nghiệm chỉ khác nhau ở thứ hạng.
+  - Phiên 1: chưa có `bgeft`/`nliFT` (phiên 2).
+- **Thay đổi so với lần trước:** v3 đổi cấu trúc so với v2. v2 gộp các scorer bằng RRF với trọng số chọn trên dev; v3 tính sẵn điểm mọi scorer vào score store, rồi học cách gộp bằng ranker có giám sát (LTR) trên toàn bộ train qua OOF. v3 không fine-tune BGE ở phiên 1, không có bước NLI rerank kiểu v2, và không còn tập dev 15%.
+- **Điểm OOF trên train:** chưa biết. Cần `manifest-<RUN_ID>.json` (OOF Task 1 scheme A/B, paired bootstrap so với `rrf_v2_qwen`, feature importance, `stage_seconds`).
+- **Nhận xét** (chỉ để ghi nhận, không dùng điểm Codabench để chọn cấu hình):
+  - **LTR vượt mọi cấu hình v2.** 6/7 biến thể có học đều ≥ `qwen4` (0.3911), và `ltr_no_ret` cao hơn `qwen4` +0.0173. Mức chênh này lớn hơn nhiều so với độ nhiễu ước lượng (một claim ≈ 0.006 ở Recall@2).
+  - **Qwen đóng góp lớn nhất:** `ltr_base` → `ltr_qwen` tăng +0.0163, gần bằng mức tăng của `qwen4` so với baseline trong v2 (+0.0169). Thêm `meta` + `nli` (`ltr_qwen` → `ltr_all`) tăng tiếp +0.0069.
+  - **Bỏ feature truy hồi lại tăng:** `ltr_all` → `ltr_no_ret` +0.0092. Một giả thuyết: feature truy hồi (hạng/điểm RRF của pool) khiến model dựa vào hạng ban đầu, hoặc phân bố của chúng khác nhau giữa train và test. Chưa có căn cứ để phân biệt hai khả năng này; cần OOF và feature importance.
+  - **Ranker và nhãn ít ảnh hưởng:** `logreg_all` hơn `ltr_all` +0.0046; `SR` hơn `A` +0.0012, `B` kém `A` -0.0034. Các chênh lệch này cỡ một claim, nằm trong vùng nhiễu.
+  - **`rrf_v2` thấp hơn hẳn v2.1.0 thật** (0.3467 so với 0.3742, -0.0275). Điều này phù hợp với ghi chú trong `docs/experiments/v3_notebook.md`: `rrf_v2` không fine-tune BGE, không chọn trọng số trên dev và không có NLI rerank. Như vậy các bước đó của v2 đóng góp khoảng +0.03 ở Task 1 AR. Đây là suy luận từ hai lần chạy khác nhau, chưa kiểm chứng riêng.
+  - Cả 8 thí nghiệm được nộp trước khi có điểm OOF trong repo. Thứ tự trên test chưa được đối chiếu với OOF.
+  - Trên ảnh, dấu tích xanh nằm ở 1102180 (`rrf_v2`, 0.3467), là submission nộp sau cùng. Nếu dấu này là submission hiển thị trên leaderboard thì leaderboard đang hiện điểm thấp nhất của đợt này; chưa xác nhận.
+- **Trạng thái:** 9 thí nghiệm phiên 1 đã chạy trên dữ liệu thật; 8 thí nghiệm đã nộp (`rrf_v2_qwen` chưa rõ). Phiên 2 (`rrf_ft_qwen`, `ltr_ft`, `ltr_ft_nliFT`): đã cài đặt và mock-test, chưa chạy thật.
+- **Bước tiếp theo:**
+  - Tải `manifest-<RUN_ID>.json` và `v3_store/features.parquet` của run này về `outputs/runs/`. Đối chiếu thứ tự OOF với thứ tự test, và xem feature importance của nhóm `retrieval`.
+  - Lấy bảng chi tiết Codabench (bốn chỉ số Task 1, DE, Task 2) của ít nhất `ltr_no_ret`, `logreg_all`, `ltr_all`. Đặc biệt cần DE để biết mức tăng có ở cả hai ngôn ngữ không.
+  - Chạy phiên 2 với `CACHE_IMPORT` = output phiên 1. Nếu OOF cũng xác nhận việc bỏ `retrieval`, có thể thêm thí nghiệm `ltr_ft` không có `retrieval`. Thí nghiệm này chỉ là đề xuất, chưa cài đặt.
+
+---
+
+## 2026-12-14 — v3.0.0: phiên 2 dừng vì hết thời gian (import cache sai đường dẫn); OOF phiên 1; nộp lại ZIP phiên 1, có điểm `rrf_v2_qwen` 0.3701
+
+- **Nguồn kết quả:**
+  - Người dùng báo qua ảnh chụp danh sách submission trên Codabench: 9 submission 1110388–1110396, nộp 2026-12-14 12:50–12:52 (múi giờ chưa biết), đều Finished.
+  - Output Kaggle của phiên 2, người dùng tải và giải nén vào `outputs/results (1)/`.
+  - Manifest phiên 1 nằm trong output đó: `outputs/results (1)/cc27-cache/submissions/manifest-cc27-v3.0.0-20261210T190454024642Z.json`.
+- **Phiên 2 không xuất ZIP.** RUN_ID phiên 2 là `cc27-v3.0.0-20261211T180604634855Z`, chạy từ `/kaggle/input/notebooks/tennh113/climatecheck-2027-v3-0-0`. Log `outputs/results (1)/v3_logs/pipeline.log` kết thúc bằng dòng `[ngân sách] Hết TIME_BUDGET_HOURS=11.0 trước khi chấm bgeft_en_f4.`
+  - Nguyên nhân: `CACHE_IMPORT` trỏ vào thư mục output gốc của phiên 1, không trỏ vào `.../cc27-cache`. Notebook chép nguyên thư mục này vào `cc27-cache/`, nên cache phiên 1 nằm lồng ở `cc27-cache/cc27-cache/` và không được nhận ra.
+  - Hậu quả: phiên 2 dịch lại, truy hồi lại và chấm lại toàn bộ scorer zero-shot (`07_scorers` 29,607 s, phiên 1 là 30,804 s). Sau đó fine-tune BGE OOF đủ 5 fold (khoảng 9 phút mỗi fold) và chấm `bgeft` xong 9/10 cột, thì hết thời gian.
+  - Phiên 1 cũng mắc lỗi tương tự: `cache_import` = `/kaggle/input/notebooks/tennh113/climatecheck-2027-ablation-sweep` (thư mục gốc). Vì vậy cache v2.2 có thể đã không được dùng.
+  - Cache dùng được cho phiên sau (ở cấp `cc27-cache/` của output phiên 2): đủ `bge0`, `minilm`, `qwen4`, `nli0`; state fine-tune BGE 5 fold (`finetune/bgeft-…-fold0..4.pt`); `bgeft_orig_f0..f4`, `bgeft_en_f0..f3`. Còn thiếu `bgeft_en_f4` và toàn bộ `nliFT`.
+- **9 submission ngày 14-12 là ZIP của phiên 1 nộp lại, không phải kết quả phiên 2.** Thư mục `cc27-cache/submissions/` trong output phiên 2 là bản chép từ phiên 1 (RUN_ID `20261210T190454…`). 8 điểm trùng đúng với các submission 1102170–1102180 ngày 12-12. Điểm mới duy nhất là **`rrf_v2_qwen` (1110395) = 0.3701**.
+- **Phương pháp:** phiên 1 như mục 12-12-2026. Manifest xác nhận: `SEED=27`, `VIEWS=["nllb600"]`, `POOL_K=280`, `QWEN_POOL=60`, `NLI_POOL=30`, 5 fold, 780 claim train mỗi ngôn ngữ, 176 claim test mỗi ngôn ngữ. Task 2 dùng `nli0` với `window_weight=0.5`, `neutral_bias=-0.5`, hiệu chỉnh trên train. Thời gian phiên 1: `05_retrieval` 2,294 s, `07_scorers` 30,804 s (≈8.6 giờ), các stage CPU < 5 phút. Bộ nhớ GPU đỉnh 8.0 GB mỗi T4.
+- **OOF Task 1 (scheme A, 658 claim có nhãn S/R mỗi ngôn ngữ) và Task 2 end-to-end OOF, so với Codabench:**
+
+| Thí nghiệm | OOF T1 AR | OOF T1 DE | OOF T1 TB | OOF T2 AR | OOF T2 DE | Codabench T1 AR |
+|---|---:|---:|---:|---:|---:|---:|
+| `rrf_v2` | 0.2851 | 0.2980 | 0.2916 | 0.3653 | 0.3707 | 0.3467 |
+| `rrf_v2_qwen` | 0.3085 | 0.3131 | 0.3108 | 0.3698 | 0.3759 | 0.3701 |
+| `ltr_base` | 0.3169 | 0.3563 | 0.3366 | 0.3753 | 0.4096 | 0.3760 |
+| `ltr_qwen` | 0.3331 | 0.3702 | 0.3516 | 0.3820 | 0.4094 | 0.3923 |
+| `ltr_all` | **0.3464** | 0.3758 | 0.3611 | 0.3870 | 0.4162 | 0.3992 |
+| `ltr_all_SR` | 0.3457 | 0.3770 | 0.3614 | 0.3879 | **0.4173** | 0.4004 |
+| `ltr_all_B` | 0.3408 | 0.3736 | 0.3572 | 0.3880 | 0.4159 | 0.3958 |
+| `ltr_no_ret` | 0.3452 | 0.3777 | 0.3614 | 0.3904 | 0.4167 | **0.4084** |
+| `logreg_all` | 0.3462 | **0.3778** | **0.3620** | **0.3923** | 0.4166 | 0.4038 |
+
+  TB = trung bình AR và DE. Tôi tính paired bootstrap (2,000 mẫu, khoảng tin cậy 90%) từ `per_claim_t1_A` trong manifest; các cặp `… vs rrf_v2_qwen` lấy từ `vs_reference` của manifest.
+
+| So sánh (OOF T1) | AR: Δ [CI90] | DE: Δ [CI90] |
+|---|---|---|
+| `ltr_all` vs `rrf_v2_qwen` | +0.0379 [+0.026, +0.050] | +0.0627 [+0.049, +0.076] |
+| `ltr_qwen` vs `ltr_base` | +0.0162 [+0.009, +0.024] | +0.0138 [+0.005, +0.023] |
+| `ltr_all` vs `ltr_qwen` | +0.0133 [+0.006, +0.021] | +0.0057 [−0.002, +0.014] |
+| `ltr_no_ret` vs `ltr_all` | −0.0012 [−0.007, +0.005] | +0.0018 [−0.004, +0.008] |
+| `logreg_all` vs `ltr_all` | −0.0002 [−0.007, +0.007] | +0.0020 [−0.006, +0.011] |
+| `ltr_all_SR` vs `ltr_all` | −0.0007 [−0.007, +0.005] | +0.0012 [−0.006, +0.008] |
+
+- **Nhận xét:**
+  - **OOF xác nhận hướng chính trên test:**
+    - LTR thắng rõ mốc RRF ở cả hai ngôn ngữ; khoảng tin cậy nằm hẳn trên 0.
+    - Qwen đóng góp chắc chắn ở cả hai ngôn ngữ.
+    - Thêm `meta` + `nli` giúp ở AR; ở DE chưa chắc.
+    - Thứ tự OOF của các mốc và các bậc feature (rrf_v2 < rrf_v2_qwen < ltr_base < ltr_qwen < ltr_all) khớp thứ tự trên Codabench.
+  - **Năm biến thể `ltr_all`, `ltr_all_SR`, `ltr_no_ret`, `logreg_all`, `ltr_all_B` không phân biệt được trên OOF.** Riêng `ltr_all_B` hơi thấp ở AR. Mức hơn +0.009 của `ltr_no_ret` trên test không được OOF xác nhận (OOF AR −0.001, DE +0.002), nên coi là nhiễu của test. Mục 12-12 đã ghi giả thuyết "bỏ feature truy hồi giúp"; giả thuyết này hiện không có căn cứ.
+  - **Feature importance (LightGBM gain):** `minilm_en__rk` (hạng MiniLM trong claim) áp đảo, tiếp theo là `minilm_en__z` và các cột Qwen (`__gap`, `__z`). Feature truy hồi nằm ngoài nhóm đầu, phù hợp với việc bỏ chúng không làm OOF thay đổi.
+  - **`rrf_v2_qwen` = 0.3701, thấp hơn `qwen4` v2 thật (0.3911) 0.021,** tương tự `rrf_v2` thấp hơn v2.1.0 0.0275. Như vậy các bước v2 mà mốc RRF không có (fine-tune BGE, chọn trọng số trên dev, NLI rerank) đóng góp khoảng +0.02–0.03 ở Task 1 AR test. LTR zero-shot vẫn vượt cả v2 thật.
+  - **OOF thấp hơn Codabench khoảng 0.03–0.06** ở mọi thí nghiệm. Có thể do định nghĩa tập claim/nhãn khác nhau (OOF chỉ tính 658/780 claim có S/R, recall pool@280 chỉ 0.62 AR / 0.68 DE trên train). Chưa xác nhận. Vì thế chỉ so OOF với OOF.
+  - **Trần recall của pool:** candidate recall@280 trên train là 0.617 (AR) / 0.681 (DE); @600 là 0.719 / 0.774. Khoảng 38% (AR) cặp liên quan không vào được pool, nên ranker không xếp được chúng. Đây là giới hạn lớn nhất hiện thấy của v3.
+- **Thay đổi mã sau sự cố (trạng thái: đã cài đặt, đã unit-test logic import trên cây thư mục giả; chưa chạy full mock, chưa chạy trên Kaggle):**
+  - `notebooks/v3_src/01_config.py`: thêm `resolve_cache_import`. Nếu một mục `CACHE_IMPORT` là thư mục output gốc có `cc27-cache/` bên trong, notebook tự dùng `cc27-cache/` đó và in ra một dòng báo.
+  - `notebooks/v3_src/02_imports.py`: khi chép cache, bỏ qua các thư mục con cấp đầu `cc27-cache` (cache lồng từ lần import sai), `submissions`, `v3_logs`, `v3_store` (output của run cũ). Nhờ vậy ZIP/manifest cũ không lẫn vào output phiên mới.
+  - Đã build lại `notebooks/climatecheck-2027-v3.ipynb`. Cấu hình thí nghiệm không đổi, nên dự đoán của các thí nghiệm đã chạy không đổi.
+- **Bước tiếp theo:**
+  - Chạy phiên 3 (đề xuất): gắn output phiên 2 (`climatecheck-2027-v3-0-0`, bản mới nhất) làm Input, `CACHE_IMPORT` trỏ vào nó, giữ `RUN_EXPERIMENTS` gồm 9 thí nghiệm phiên 1 + `rrf_ft_qwen`, `ltr_ft`, `ltr_ft_nliFT`. Log đầu phiên phải không còn dòng `bge0_orig: chấm 60/60 shard`; nếu dòng này xuất hiện nghĩa là cache vẫn không được nhận.
+  - Chọn cấu hình theo OOF: hiện `logreg_all` / `ltr_all` / `ltr_all_SR` / `ltr_no_ret` ngang nhau. Nếu phải chọn một trong số đó trước phiên 3, `ltr_all` đơn giản nhất và có OOF AR cao nhất, nhưng khác biệt không có ý nghĩa thống kê.
+  - Hướng có tiềm năng lớn hơn: tăng recall của pool (POOL_K hoặc view dịch tốt hơn như `nllb13`). Cần chạy lại toàn bộ scorer, khoảng 9 giờ GPU mỗi lần.
+
+## 2026-12-15 — v3.0.0 phiên 3 (view `nllb13`, chạy từ đầu): dừng vì hết thời gian khi chấm `nliFT_f0`, không xuất ZIP
+
+- **Nguồn kết quả:** output Kaggle của phiên 3. Người dùng tải về và giải nén vào `outputs/results (1)/`; bản này ghi đè output phiên 2 trước đó ở cùng thư mục, nên manifest phiên 1 mà mục 14-12 nhắc tới không còn ở đó. Log: `outputs/results (1)/v3_logs/pipeline.log`.
+- **RUN_ID:** `cc27-v3.0.0-20261214T154416777473Z`. 2× Tesla T4. Tên notebook/version trên Kaggle: chưa biết.
+- **Kết quả:** không có submission. Log kết thúc bằng `[ngân sách] Hết ngân sách thời gian khi chấm nliFT_f0; các shard đã xong được giữ trong cache.` Không có thư mục `submissions/`, manifest hay `v3_store/`. Không có điểm OOF.
+- **Phương pháp và thay đổi so với phiên 1:**
+  - **`VIEWS = ["nllb13"]`** (NLLB-200-distilled-1.3B, checkpoint `7be3e24664b38ce1cac29b8aeed6911aa0cf0576`), thay cho `nllb600` của phiên 1/2. Notebook trong repo (`notebooks/climatecheck-2027-v3.ipynb`) vẫn ghi `VIEWS = ["nllb600"]`, nghĩa là bản chạy trên Kaggle đã được sửa trực tiếp. Các cấu hình khác của bản Kaggle: chưa đối chiếu được, vì không có manifest.
+  - **`CACHE_IMPORT` rỗng.** Log `02_imports` không có dòng `Đã nạp cache`. Phiên này dịch, dựng BM25, encode corpus và chấm toàn bộ scorer từ đầu. Vì view đổi nên cache điểm của phiên 1/2 không dùng lại được. Riêng chỉ mục BM25 và vector e5 của corpus thì không phụ thuộc view, nên lẽ ra dùng lại được.
+  - Scorer cần tính: `bge0`, `bgeft`, `minilm`, `nli0`, `nliFT`, `qwen4`. Như vậy `RUN_EXPERIMENTS` có các thí nghiệm fine-tune. Danh sách thí nghiệm chính xác: chưa biết.
+  - Dữ liệu: 394,269 abstract; 780 claim train mỗi ngôn ngữ (5 fold); 176 claim test mỗi ngôn ngữ; 1,912 truy vấn.
+- **Thời gian các stage:** `04_views` 332 s; `05_retrieval` 2,364 s; `06_pool` 19 s; `07_scorers` 28,152 s (≈7.8 giờ; phiên 1 là 30,804 s); phần còn lại của ngân sách 11 giờ (≈2.4 giờ) dành cho `08_finetune_oof`.
+- **Những gì đã xong (cache trong `cc27-cache/`, dùng được cho phiên sau):**
+  - Bản dịch `nllb13`, chỉ mục BM25, vector e5 của corpus.
+  - Score store đủ cho `bge0_orig`, `bge0_en`, `minilm_en`, `qwen4_orig`, `nli0` (60/60 shard mỗi cột).
+  - Fine-tune BGE đủ 5 fold (`finetune/bgeft-…-fold0..4.pt`) và đủ 10 cột `bgeft_orig_f0..f4`, `bgeft_en_f0..f4`.
+  - Fine-tune NLI đủ 5 fold (`finetune/nliFT-…-fold0..4.pt`, mỗi fold ≈4.6 phút). Phần chấm thì mới có `nliFT_f0` 6/21 shard. Còn thiếu 15 shard của `nliFT_f0` và toàn bộ `nliFT_f1..f4`.
+- **Chỉ số trung gian: recall của pool trên train (scheme A, chỉ S/R là relevant):**
+
+| K | AR `nllb13` | AR `nllb600` (phiên 1) | DE `nllb13` | DE `nllb600` (phiên 1) |
+|---|---|---|---|---|
+| 280 | 0.6489 | 0.617 | 0.7101 | 0.681 |
+| 600 | 0.7381 | 0.719 | 0.7951 | 0.774 |
+
+  Số của phiên 1 lấy từ mục 14-12. Chưa đối chiếu lại với manifest, vì manifest không còn trong `outputs/`. Recall cascade zero-shot (train) của phiên 3: AR @10/30/60 = 0.370 / 0.532 / 0.614; DE = 0.383 / 0.558 / 0.663.
+- **Nhận xét:** `nllb13` tăng recall của pool@280 khoảng +0.03 ở cả hai ngôn ngữ. Đây đúng là hướng "tăng trần recall" mà mục 14-12 đề xuất. Mức tăng này chưa được kiểm chứng ở Task 1 (OOF hoặc test).
+- **Trạng thái:** view `nllb13` đã chạy trên dữ liệu thật tới hết `07_scorers` và phần lớn `08_finetune_oof`. Chưa có OOF, chưa nộp.
+- **Bước tiếp theo:**
+  - Phiên 4: gắn output phiên 3 làm Input và đặt `CACHE_IMPORT` trỏ vào output đó. **Giữ nguyên `VIEWS = ["nllb13"]` và mọi cấu hình khác của phiên 3**, nếu không thì fingerprint đổi và cache không khớp. Phần còn phải tính gồm khoảng 15 shard `nliFT_f0`, 4 cột `nliFT_f1..f4` và tầng CPU. Ước lượng dưới 1 giờ; chưa kiểm chứng.
+  - Kiểm tra log phiên 4: phải có dòng `Đã nạp cache … N tệp` và không có dòng `bge0_orig: chấm 60/60 shard`.
+  - Đưa thay đổi `VIEWS = ["nllb13"]` (và mọi chỉnh sửa khác trên Kaggle) về `notebooks/v3_src/01_config.py` rồi build lại notebook, để repo khớp với bản đã chạy.
+
+## 2026-12-16 — v3.0.0 phiên 3 chạy xong (view `nllb13`, tiếp tục từ cache): 12 ZIP; OOF cao nhất `ltr_ft_nliFT`
+
+- **Nguồn kết quả:** người dùng báo "đã chạy xong phiên 3" và tải output Kaggle về `outputs/results (1)/` (ghi đè output phần đầu phiên 3). Manifest: `outputs/results (1)/submissions/manifest-cc27-v3.0.0-20261215T114613098033Z.json`. Log: `outputs/results (1)/v3_logs/pipeline.log`. Chưa có điểm Codabench.
+- **Cách đặt tên:** mục 15-12 gọi lần chạy tiếp này là "phiên 4". Người dùng gọi chung là phiên 3, nên từ mục này dùng "phiên 3" cho cả hai lần chạy view `nllb13` (phần đầu RUN_ID `…20261214T154416…`, phần tiếp RUN_ID `cc27-v3.0.0-20261215T114613098033Z`).
+- **Cache được nhận đúng:** log có `CACHE_IMPORT: … là thư mục output gốc, dùng …/cc27-cache` và `Đã nạp cache … 625 tệp`. Không có dòng chấm lại `bge0`, `minilm`, `qwen4`, `nli0` hay `bgeft`. Phần GPU thật sự chạy: 15/21 shard còn thiếu của `nliFT_f0`, đủ `nliFT_f1..f4`, `nli0_extra` và `nliFT_extra_f0..f4` (NLI bổ sung cho top 10 của từng thí nghiệm).
+- **Phương pháp (theo manifest):**
+  - Dữ liệu: corpus 394,269 abstract; 780 claim train và 176 claim test mỗi ngôn ngữ; sha256 của 5 file input có trong manifest.
+  - `VIEWS=["nllb13"]` (NLLB-200-distilled-1.3B @ `7be3e24`). `SEED=27`, `BRANCH_K=600`, `POOL_K=280`, `QWEN_POOL=60`, `NLI_POOL=30`, `FT_POOL=100`, 5 fold GroupKFold theo claim. Model và revision khác giữ như phiên 1. Fine-tune BGE: `FT_POSITIVE="SR"`, NEI làm negative, 4 layer cuối, 1 epoch, lr 1e-5. Fine-tune NLI: 2 epoch, 2 layer cuối. LightGBM LambdaRank giữ tham số như phiên 1.
+  - Chạy đủ 12 thí nghiệm, gồm 9 thí nghiệm của phiên 1 và `rrf_ft_qwen`, `ltr_ft`, `ltr_ft_nliFT`. Mốc so sánh: `rrf_v2_qwen`.
+  - Cross-fitting: điểm `bgeft`/`nliFT` trên train lấy từ model của fold không chứa claim đó. Điểm trên test là trung bình 5 model fold.
+  - Task 2 hiệu chỉnh trên các cặp train có annotation. `nli0`: window 0.5, bias −0.5 (macro-F1 trên cặp gold 0.528). `nliFT`: window 0.25, bias 0.0 (macro-F1 0.624).
+- **Thời gian:** `02_imports` 96 s; `05_retrieval` 1,281 s (truy hồi vẫn chạy lại dù có cache chỉ mục); `07_scorers` 4 s; `08_finetune_oof` 2,876 s; `10_experiments` 228 s; `11_task2` 279 s. Tổng ≈ 4,800 s (≈1.3 giờ, dài hơn ước lượng "dưới 1 giờ" của mục 15-12). Bộ nhớ GPU đỉnh 1.4 GB mỗi T4.
+- **Recall của pool trên train (scheme A):** như mục 15-12. @280: AR 0.649 / DE 0.710; @600: AR 0.738 / DE 0.795.
+- **OOF trên train (scheme A, 658 claim có S/R mỗi ngôn ngữ; Task 2 end-to-end):**
+
+| Thí nghiệm | OOF T1 AR | OOF T1 DE | OOF T1 TB | OOF T2 AR | OOF T2 DE | T1 TB phiên 1 (`nllb600`) |
+|---|---:|---:|---:|---:|---:|---:|
+| `rrf_v2` | 0.2935 | 0.3038 | 0.2987 | 0.3686 | 0.3816 | 0.2916 |
+| `rrf_v2_qwen` (mốc) | 0.3119 | 0.3193 | 0.3156 | 0.3744 | 0.3889 | 0.3108 |
+| `ltr_base` | 0.3310 | 0.3634 | 0.3472 | 0.3906 | 0.4179 | 0.3366 |
+| `ltr_qwen` | 0.3441 | 0.3705 | 0.3573 | 0.3970 | 0.4183 | 0.3516 |
+| `ltr_all` | 0.3611 | 0.3880 | 0.3746 | 0.4017 | 0.4314 | 0.3611 |
+| `ltr_all_SR` | 0.3566 | 0.3858 | 0.3712 | 0.4036 | 0.4326 | 0.3614 |
+| `ltr_all_B` | 0.3557 | 0.3880 | 0.3719 | 0.4026 | 0.4285 | 0.3572 |
+| `ltr_no_ret` | 0.3580 | 0.3882 | 0.3731 | 0.3970 | 0.4290 | 0.3614 |
+| `logreg_all` | 0.3629 | 0.3872 | 0.3751 | 0.4054 | 0.4321 | 0.3620 |
+| `rrf_ft_qwen` | 0.3410 | 0.3525 | 0.3468 | 0.3894 | 0.4059 | — |
+| `ltr_ft` | 0.3656 | 0.3914 | 0.3785 | 0.4045 | 0.4371 | — |
+| `ltr_ft_nliFT` | **0.3658** | **0.3952** | **0.3805** | **0.4577** | **0.4926** | — |
+
+  TB = trung bình AR và DE. Cột phiên 1 lấy từ bảng mục 14-12. Manifest phiên 1 không còn trong `outputs/`, nên không tính được bootstrap ghép cặp giữa hai view.
+
+- **Paired bootstrap OOF T1 trong phiên 3** (tôi tính từ `per_claim_t1_A`; 2,000 mẫu, CI 90%):
+
+| So sánh | AR: Δ [CI90] | DE: Δ [CI90] |
+|---|---|---|
+| `ltr_all` vs `rrf_v2_qwen` | +0.0493 [+0.037, +0.063] | +0.0687 [+0.055, +0.083] |
+| `rrf_ft_qwen` vs `rrf_v2_qwen` | +0.0291 [+0.021, +0.037] | +0.0332 [+0.023, +0.044] |
+| `ltr_qwen` vs `ltr_base` | +0.0132 [+0.006, +0.021] | +0.0071 [−0.001, +0.015] |
+| `ltr_all` vs `ltr_qwen` | +0.0170 [+0.009, +0.026] | +0.0175 [+0.010, +0.026] |
+| `ltr_ft` vs `ltr_all` | +0.0045 [−0.002, +0.011] | +0.0034 [−0.004, +0.011] |
+| `ltr_ft_nliFT` vs `ltr_ft` | +0.0002 [−0.005, +0.006] | +0.0038 [−0.003, +0.010] |
+| `ltr_ft_nliFT` vs `ltr_all` | +0.0047 [−0.003, +0.012] | +0.0072 [−0.001, +0.015] |
+| `logreg_all` vs `ltr_all` | +0.0018 [−0.006, +0.010] | −0.0008 [−0.009, +0.008] |
+| `ltr_no_ret` vs `ltr_all` | −0.0032 [−0.010, +0.003] | +0.0002 [−0.007, +0.007] |
+| `ltr_all_SR` vs `ltr_all` | −0.0045 [−0.011, +0.002] | −0.0022 [−0.009, +0.004] |
+
+- **Nhận xét:**
+  - **`nllb13` so với `nllb600`:** OOF T1 tăng ở mọi thí nghiệm so sánh được, ví dụ `ltr_all` AR +0.015, DE +0.012 và `ltr_base` TB +0.011. Mức tăng phù hợp với recall của pool tăng khoảng +0.03. Đây là so sánh điểm số giữa hai lần chạy, không có CI, nên chưa kết luận chắc.
+  - **Fine-tune BGE:** trong RRF, fine-tune giúp rõ (+0.03 cả hai ngôn ngữ, CI trên 0). Trong LTR, khi đã có Qwen và MiniLM, fine-tune chỉ thêm khoảng +0.004, CI chứa 0. Feature `bgeft_en` vẫn được LightGBM dùng nhiều, chỉ đứng sau `minilm_en`.
+  - **Fine-tune NLI:** không cải thiện Task 1. Với Task 2 end-to-end, `nliFT` tăng mạnh: AR 0.4045 → 0.4577 (+0.053), DE 0.4371 → 0.4926 (+0.056), so `ltr_ft_nliFT` với `ltr_ft` (cùng ranking gần như nhau). Tham số Task 2 hiệu chỉnh trên chính các cặp train, nên cả hai số đều hơi lạc quan. Tuy vậy điểm `nliFT` trên train là OOF và mức chênh lớn, nên nhiều khả năng mức tăng là thật.
+  - **Các biến thể nhãn và ranker** (`ltr_all_SR`, `ltr_all_B`, `ltr_no_ret`, `logreg_all`) vẫn không khác `ltr_all` có ý nghĩa, giống phiên 1.
+  - **Chọn theo OOF:** `ltr_ft_nliFT` cao nhất ở cả T1 lẫn T2. Ở T1 nó chỉ hơn `ltr_all` trong phạm vi nhiễu; lý do chính để chọn là Task 2.
+- **Thay đổi mã trong repo (đã cài đặt):** `notebooks/v3_src/01_config.py` đổi `VIEWS = ["nllb13"]`, `RUN_EXPERIMENTS` đủ 12 thí nghiệm cho khớp bản đã chạy. Đã build lại `notebooks/climatecheck-2027-v3.ipynb`. Nếu Kaggle còn sửa gì khác: manifest không cho thấy khác biệt nào khác trong `settings`.
+- **Trạng thái:** 12 thí nghiệm view `nllb13` đã chạy trên dữ liệu thật và đã xuất ZIP. Chưa nộp.
+- **Bước tiếp theo:**
+  - Nộp `ltr_ft_nliFT` làm ứng viên chính. Có thể nộp thêm `ltr_all` để đối chiếu test với `ltr_all` `nllb600` (0.3992) và đo tác động của view. Điểm Codabench chỉ dùng để ghi nhận, không dùng để chọn.
+  - Giữ `CACHE_IMPORT` trỏ vào output phiên 3. Thí nghiệm mới chỉ dùng cột có sẵn không phải chấm lại scorer, nhưng vẫn mất khoảng 25 phút cho `05_retrieval` (bước này chạy lại ở mỗi phiên).
+  - Đã chép manifest này sang `outputs/manifests/`, vì lần tải sau sẽ ghi đè `outputs/results (1)/` (manifest phiên 1 đã mất theo cách này). 12 ZIP cũng đã được chép ra `outputs/`.
+
+## 2026-12-16 — Codabench của 12 ZIP phiên 3 (`nllb13`): `ltr_ft_nliFT` Task 1 AR = 0.4278, cao nhất đến nay
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp danh sách submission trên Codabench. 13 submission 1114075–1114089, nộp 2026-12-16 02:15–02:22 (chưa biết múi giờ), tất cả Finished. Ảnh không có 1114078 và 1114080. Không rõ là ID của người khác hay submission bị xoá/lỗi.
+- **Chỉ số:** cột điểm là **Task 1 AR**. Mục 11-12 đã xác nhận điều này qua `AR-Task1-Score`. Chưa biết: điểm từng chỉ số, DE và Task 2.
+- **Phương pháp:** đúng 12 ZIP của run `cc27-v3.0.0-20261215T114613098033Z` ở mục trước, không thay đổi gì. Trên Codabench tên file bị cắt (ví dụ `ltr_all-2026.zip`), nên tôi ghép theo tên thí nghiệm. `ltr_ft_nliFT` được nộp hai lần (1114083 và 1114089), cả hai đều ra 0.4278, nên dự đoán xuất ra có tính tất định. Ảnh có dấu ✓ ở 1114089; tôi đoán đây là submission được chọn hiển thị trên leaderboard, chưa xác nhận.
+
+| Thí nghiệm | Submission | Codabench T1 AR (`nllb13`) | Phiên 1 `nllb600` (12-12/14-12) | Δ | OOF T1 AR (`nllb13`) |
+|---|---|---:|---:|---:|---:|
+| `rrf_v2` | 1114088 | 0.3532 | 0.3467 | +0.0065 | 0.2935 |
+| `rrf_v2_qwen` | 1114087 | 0.3817 | 0.3701 | +0.0116 | 0.3119 |
+| `ltr_base` | 1114082 | 0.3874 | 0.3760 | +0.0114 | 0.3310 |
+| `ltr_qwen` | 1114085 | 0.4090 | 0.3923 | +0.0167 | 0.3441 |
+| `ltr_all` | 1114076 | 0.4211 | 0.3992 | +0.0219 | 0.3611 |
+| `ltr_all_SR` | 1114081 | 0.4201 | 0.4004 | +0.0197 | 0.3566 |
+| `ltr_all_B` | 1114079 | 0.4170 | 0.3958 | +0.0212 | 0.3557 |
+| `ltr_no_ret` | 1114084 | 0.4234 | 0.4084 | +0.0150 | 0.3580 |
+| `logreg_all` | 1114077 | 0.4101 | 0.4038 | +0.0063 | 0.3629 |
+| `rrf_ft_qwen` | 1114086 | 0.4130 | — | — | 0.3410 |
+| `ltr_ft` | 1114075 | 0.4217 | — | — | 0.3656 |
+| `ltr_ft_nliFT` | 1114083, 1114089 | **0.4278** | — | — | **0.3658** |
+
+- **Nhận xét:**
+  - **`ltr_ft_nliFT` = 0.4278** là điểm Task 1 AR cao nhất từ trước đến nay. So với mốc V2.1.0-baseline (0.3742) cao hơn +0.054; so với `qwen4` v2 (0.3911) +0.037; so với điểm cao nhất trước đó (`ltr_no_ret` phiên 1, 0.4084) +0.019. Thí nghiệm này được chọn theo OOF trước khi nộp, không chọn theo Codabench.
+  - **Đổi view `nllb600` → `nllb13` tăng điểm test ở cả 9 thí nghiệm so được,** từ +0.006 đến +0.022, trung bình khoảng +0.015. Kết quả này khớp với OOF (mục trước) và với mức tăng recall của pool. Hai bằng chứng độc lập (OOF và test) cùng chiều, nên `nllb13` nên là view mặc định.
+  - **OOF xếp thứ tự đúng trên test:** tương quan Spearman giữa OOF T1 AR và Codabench trên 12 thí nghiệm là 0.85; riêng 9 biến thể LTR là 0.77. Thí nghiệm đứng đầu OOF cũng đứng đầu test. OOF vẫn thấp hơn Codabench khoảng 0.04–0.07, giống các phiên trước.
+  - **Fine-tune trên test:** `rrf_ft_qwen` hơn `rrf_v2_qwen` +0.031, khớp với OOF (+0.029). Trong LTR, `ltr_ft` chỉ hơn `ltr_all` +0.0006. Cũng khớp với OOF: bgeft giúp ít khi đã có Qwen và MiniLM.
+  - **Các khác biệt nhỏ giữa biến thể LTR (≤ 0.013) nằm trong nhiễu của 176 claim test.** Ví dụ `logreg_all` thấp nhất nhóm trên test, nhưng gần cao nhất trên OOF. Không dùng các chênh lệch này để chọn cấu hình.
+  - Task 2 là chỗ `nliFT` giúp mạnh nhất trên OOF, nhưng chưa có điểm Task 2 từ Codabench.
+- **Trạng thái:** 12 thí nghiệm view `nllb13` đã nộp. `ltr_ft_nliFT` là cấu hình chính hiện tại.
+- **Bước tiếp theo:**
+  - Lấy "Scoring output" của 1114089 (tab Logs) để có điểm từng chỉ số, DE và Task 2, nhất là Task 2 để kiểm chứng mức tăng của `nliFT`.
+  - Đặt `VIEWS = ["nllb13"]` làm mặc định cho các phiên sau (đã đổi trong `01_config.py`).
+  - Giới hạn lớn nhất vẫn là recall của pool: @280 chỉ đạt 0.65 (AR) / 0.71 (DE), trong khi @600 là 0.74 / 0.80. Hướng tiếp theo nên thử là tăng `POOL_K`, hoặc thêm view thứ hai (`llm_kw`) vào pool. Cả hai cách đều phải chấm lại scorer, tốn khoảng 8–9 giờ GPU. Đây mới là đề xuất, chưa cài đặt.
+
+## 2026-12-16 — Điểm chi tiết Codabench của `ltr_ft_nliFT` (phiên 3, `nllb13`)
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp tab Logs → "Scoring output" trên Codabench. Ảnh không có submission ID. Tôi ghép theo `AR-Task1-Score` = 0.427761, khớp với `ltr_ft_nliFT` (1114083 và 1114089, hai lần nộp cùng điểm). Hai lần nộp dùng cùng một file nên chỉ số chi tiết được coi là như nhau.
+- **Phương pháp và mã:** như mục "v3.0.0 phiên 3 chạy xong" (RUN_ID `cc27-v3.0.0-20261215T114613098033Z`). Không có thay đổi nào mới; mục này chỉ bổ sung chỉ số.
+- **Chỉ số tuyệt đối và chênh lệch** so với `baseline` v2.2.0 (1098803, đại diện cho V2.1.0-baseline, xem mục 11-12) và `qwen4` v2 (1097284):
+
+| Chỉ số | `ltr_ft_nliFT` | Δ vs `baseline` | Δ vs `qwen4` |
+|---|---:|---:|---:|
+| AR Task 1 | **0.427761** | +0.0535 | +0.0366 |
+| AR Recall@2 | 0.457831 | +0.0873 | +0.0452 |
+| AR Recall@5 | 0.419679 | +0.0497 | +0.0382 |
+| AR Recall@10 | 0.451788 | +0.0416 | +0.0396 |
+| AR B-pref | 0.381745 | +0.0354 | +0.0236 |
+| AR Task 2 | **0.476111** | +0.0450 | +0.0444 |
+| AR Macro-F1 | 0.655474 | +0.0456 | +0.0435 |
+| AR Weighted-F1 | 0.703305 | +0.0424 | +0.0344 |
+| DE Task 1 | **0.491866** | +0.0873 | +0.0708 |
+| DE Recall@2 | 0.527108 | +0.0904 | +0.0693 |
+| DE Recall@5 | 0.494880 | +0.1072 | +0.0988 |
+| DE Recall@10 | 0.527304 | +0.0929 | +0.0748 |
+| DE B-pref | 0.418171 | +0.0585 | +0.0404 |
+| DE Task 2 | **0.503574** | +0.0516 | +0.0501 |
+| DE Macro-F1 | 0.654851 | +0.0360 | +0.0357 |
+| DE Weighted-F1 | 0.687511 | +0.0285 | +0.0301 |
+
+- **Nhận xét:**
+  - **Cả 16 chỉ số đều cao hơn mọi run v2 đã có điểm chi tiết.** Task 1 = trung bình bốn chỉ số con; tôi tính lại và khớp với điểm báo cáo (AR 0.42776, DE 0.49187).
+  - **DE tăng mạnh hơn AR ở Task 1:** +0.071 so với +0.037 khi so với `qwen4`. Điều này khớp với OOF, nơi mức tăng so với mốc RRF ở DE cũng lớn hơn AR (+0.076 so với +0.054).
+  - **Task 2 tăng khoảng +0.045 (AR) và +0.050 (DE).** Đây là mức tăng Task 2 lớn nhất từ trước đến nay. Trước đây tốt nhất là `mt_nllb13b` ở AR (0.4527) và `rank_noft` ở DE (0.4670). Mức tăng khớp với OOF Task 2 (`ltr_ft_nliFT` hơn `ltr_ft` khoảng +0.055). Nhưng trên test chưa tách được phần do NLI fine-tune với phần do Task 1 tốt hơn (top 10 đúng hơn), vì chưa có điểm Task 2 của `ltr_ft` (dùng `nli0`, xếp hạng gần như giống hệt).
+  - Macro-F1 judged tăng khoảng +0.036 đến +0.046, nghĩa là nhãn trên các cặp có annotation cũng tốt hơn, không chỉ nhờ top 10 tốt hơn.
+- **Trạng thái:** `ltr_ft_nliFT` đã nộp, đã có điểm chi tiết; là cấu hình chính hiện tại.
+- **Bước tiếp theo:**
+  - Lấy "Scoring output" của `ltr_ft` (1114075) và `ltr_all` (1114076) để tách đóng góp của `nliFT` ở Task 2 trên test (chỉ để ghi nhận; việc chọn vẫn theo OOF). Không cần nộp thêm.
+  - Hướng chính tiếp theo vẫn là tăng recall của pool (xem mục trước).
+
+## 2026-12-17 — v4.0.0: prior từ annotation + ensemble + Task 2 stacking (OOF offline); mở rộng pool có delta-scoring (mock-test)
+
+- **Nguồn kết quả:** phân tích offline của tôi trên cache v3 phiên 3 (`outputs/results (1)/cc27-cache` và `v3_store/features.parquet`, RUN_ID `cc27-v3.0.0-20261215T114613098033Z`), chạy trên CPU. Đây không phải submission, và chưa chạy trên Kaggle.
+- **Mã nguồn:** `notebooks/climatecheck-2027-v4.ipynb` (v4.0.0), build từ `notebooks/v4_src/`. Script đo offline nằm ở `notebooks/v4_src/offline/`. Mô tả đầy đủ: `docs/experiments/v4_notebook.md`.
+- **Dữ liệu và validation:** giống v3 phiên 3: view `nllb13`, pool 280, 780 claim train mỗi ngôn ngữ, GroupKFold 5 fold theo `claim_id`, `SEED=27`. Harness offline tái lập đúng OOF trong manifest: `ltr_all` 0.3611 / 0.3880, `ltr_ft_nliFT` 0.3658 / 0.3952.
+- **Thay đổi so với `ltr_ft_nliFT` (v3):**
+  - Feature `prior` (6 cột): tỷ lệ claim train khác có annotation S/R, có annotation bất kỳ hoặc NEI với abstract; độ tương đồng TF-IDF lớn nhất và tổng độ tương đồng tới 20 claim train láng giềng có annotation với abstract. Tính lồng theo fold: model ngoài fold f không dùng nhãn của fold f, và dòng của claim fold g không dùng nhãn của fold g. Căn cứ: 31% cặp gold S/R là abstract có annotation với claim ở fold khác, trong khi chỉ có 2,382 abstract có annotation.
+  - LightGBM trung bình 5 seed (27–31, trung bình hạng phần trăm trong claim), logistic regression cùng feature, và `v4_ens` = trung bình hạng của hai model này.
+  - Task 2 `stack`: logistic regression 3 lớp, `class_weight="balanced"`, `C=0.5`, OOF theo fold, trên xác suất `nli0` + `nliFT` (đầy đủ và cửa sổ), log S/R, điểm Qwen/BGE/MiniLM và hạng trong thứ hạng của thí nghiệm.
+- **Chỉ số (OOF trên train; T1 scheme A, 658 claim mỗi ngôn ngữ; bootstrap ghép cặp 2,000 mẫu, CI 90%):**
+
+| Thí nghiệm | T1 AR | T1 DE | Δ AR vs `ltr_ft_nliFT` | Δ DE | T2 e2e AR | T2 e2e DE |
+|---|---:|---:|---|---|---:|---:|
+| `ltr_ft_nliFT` (v3, `nliFT` hiệu chỉnh) | 0.3658 | 0.3952 | — | — | 0.4577 | 0.4926 |
+| `ltr_v4` (prior, 5 seed) | 0.3709 | 0.4055 | +0.005 [−0.002, +0.012] | +0.010 [+0.004, +0.017] | — | — |
+| `logreg_v4` | 0.3751 | 0.4041 | +0.009 [+0.001, +0.018] | +0.009 [−0.001, +0.019] | — | — |
+| **`v4_ens` + `stack`** | **0.3770** | **0.4111** | **+0.011 [+0.005, +0.019]** | **+0.016 [+0.009, +0.023]** | **0.4881** | **0.5163** |
+| `v4_ens` + `nliFT` hiệu chỉnh | 0.3770 | 0.4111 | như trên | như trên | 0.4679 | 0.5098 |
+
+- **Nhận xét:**
+  - Tầng CPU của v4 tăng T1 OOF khoảng +0.011 (AR) / +0.016 (DE). CI ở cả hai ngôn ngữ nằm trên 0. Đây là mức tăng chắc chắn đầu tiên so với `ltr_ft_nliFT`.
+  - Task 2 e2e tăng +0.030 (AR) / +0.024 (DE) so với v3. Mức tăng này đến từ cả thứ hạng tốt hơn lẫn bộ `stack`. Số của v3 hơi lạc quan vì hiệu chỉnh trên chính train, còn `stack` hoàn toàn OOF. Chưa có CI cho Task 2.
+  - Biến thể LTR của v3 lệch nhau ±0.004 OOF chỉ vì đổi thứ tự cột. Vì vậy các chênh lệch nhỏ hơn mức này giữa hai biến thể đơn lẻ là nhiễu.
+  - Đã cân nhắc nhưng không làm: dùng claim ở ngôn ngữ kia khi dự đoán (AR/DE trùng `claim_id`). Leaderboard tách theo ngôn ngữ, và cách này gần với việc khôi phục claim gốc.
+- **Phần GPU (đã cài đặt, đã mock-test, chưa chạy thật, chưa đo tác động lên T1):** `POOL_EXT_K` (thêm ứng viên hạng 280..K của fusion), `NN_POOL_CLAIMS` (thêm abstract có annotation của claim láng giềng ở fold khác), `STAGE1` (cascade LightGBM OOF chọn thêm ứng viên cho Qwen/NLI/BGE-ft), `QWEN_EN_POOL` (Qwen trên bản dịch).
+  - Pool gốc và cascade zero-shot giữ đúng v3, nên cache v3 được dùng lại. Mỗi scorer chỉ chấm cặp mới (delta).
+  - Ước lượng trên train: `POOL_EXT_K=400` đưa recall pool từ 0.649 lên 0.691 (AR) và từ 0.710 lên 0.741 (DE). `NN_POOL_CLAIMS=20` chứa thêm +4.1% (AR) / +3.7% (DE) cặp gold đang ngoài pool. `STAGE1` nâng recall@60 từ 0.614 lên 0.632 (AR) và từ 0.663 lên 0.691 (DE).
+- **Mock-test (CPU, dữ liệu tổng hợp, model tí hon):**
+  - Phiên A (cờ GPU tắt): qua.
+  - Phiên B (bật mọi cờ, `CACHE_IMPORT` = phiên A): qua. Mỗi scorer chỉ chấm lớp delta, không fine-tune lại.
+  - Chạy lại phiên B trên chính cache của nó: không chấm lại shard nào, OOF giống hệt.
+  - `PriorIndex` trong notebook cho đúng giá trị feature như harness offline trên dữ liệu thật (sai khác tối đa 1e-7).
+- **Trạng thái:** tầng CPU đã kiểm chứng trên dữ liệu thật (OOF offline); chưa chạy Kaggle, chưa nộp. Phần GPU mới mock-test.
+- **Bước tiếp theo:**
+  - Phiên A trên Kaggle: `CACHE_IMPORT` = output v3 phiên 3, mọi cờ GPU tắt, ước lượng 40–60 phút. Log phải tái lập `ltr_ft_nliFT` 0.3658 / 0.3952 và cho `v4_ens` khoảng 0.377 / 0.411. Nếu khớp, `v4_ens` là ứng viên nộp chính.
+  - Phiên B (tùy chọn, ước lượng 4.5–5 giờ): `POOL_EXT_K=400`, `NN_POOL_CLAIMS=20`, `STAGE1=True`. Chọn theo OOF so với phiên A.
+
+## 2026-12-17 — Phân tích offline recall của pool (view `nllb13`) và đề xuất phiên 4
+
+- **Nguồn kết quả:** phân tích offline trên máy local, không phải submission. Người dùng yêu cầu đề xuất hướng tăng recall của pool cho phiên 4. Chi tiết ở `docs/experiments/v3_phien4_pool_recall.md`; mã và JSON ở `scripts/pool_recall/`.
+- **Phương pháp:**
+  - Dựng lại 4 nhánh truy hồi của phiên 3 tới độ sâu 2000, cho 1,560 claim train, từ cache Kaggle (BM25 FTS5, vector e5 corpus, bản dịch `nllb13`). Vector corpus khớp với cache (cos ≈ 1.0000). Pool@280 tái tạo được AR 0.6481 / DE 0.7101, so với manifest 0.6489 / 0.7101.
+  - Recall scheme A trên 658 claim có S/R mỗi ngôn ngữ. Mọi lựa chọn làm bằng CV 5 fold theo `claim_id` (seed 27), chỉ trên train.
+- **Kết quả chính (recall của pool, CV):**
+  - Hợp 4 nhánh ở độ sâu 280 đã chứa 0.768 (AR) / 0.807 (DE) cặp gold; ở độ sâu 1000 là 0.894 / 0.923. Có 232 (AR) / 197 (DE) cặp gold có hạng ≤ 280 ở ít nhất một nhánh nhưng vẫn bị loại khỏi pool. Phần mất chủ yếu do bước gộp.
+  - Gộp bằng logistic regression trên feature nhánh (union độ sâu 1000): @280 AR **0.728** / DE **0.761** (hiện tại 0.648 / 0.710); @400 0.764 / 0.802; @600 0.799 / 0.835.
+  - RRF với trọng số chọn bằng CV: @280 0.693 / 0.729. BM25-PRF và Rocchio cho `dense_orig` giúp RRF khoảng +0.015–0.02, nhưng không thêm gì khi đã dùng logreg. GBDT và mô hình riêng từng ngôn ngữ không hơn logreg.
+  - Có 110 (AR) / 87 (DE) cặp gold nằm ngoài top 2000 của mọi nhánh. Muốn lấy được chúng cần tín hiệu dense mới.
+- **Phát hiện về chi phí:** tên shard của score store là hash của toàn bộ danh sách cặp. Vì vậy đổi pool thì phải chấm lại mọi scorer. Pool logreg @280 chỉ có trung bình 118 cặp mới mỗi claim so với pool hiện tại (@400: 205), nên nếu dùng lại điểm theo cặp thì lượng phải chấm giảm nhiều.
+- **Đề xuất cho phiên 4 (trạng thái: đề xuất, chưa cài đặt):** (Đ1) gộp pool bằng logreg, cross-fit theo `FOLD`; (Đ2) dùng lại điểm theo cặp `(claim, doc_id)` từ shard phiên 3; `POOL_K = 400`. Mức tăng Task 1 chưa biết; kiểm chứng bằng OOF T1 so với phiên 3 qua paired bootstrap.
+
+## 2026-12-18 — Codabench của v4.0.0 phiên A (7 ZIP): `v4_ens` Task 1 AR = 0.4383, cao nhất đến nay
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp danh sách submission trên Codabench. 7 submission 1128156–1128169, nộp 2026-12-18 01:42–01:43 (chưa biết múi giờ), tất cả Finished. Ảnh không có các ID 1128157, 1128160, 1128162, 1128163, 1128165–1128167; chưa biết đó là submission của người khác hay đã bị xoá/lỗi.
+- **Chỉ số:** cột điểm là **Task 1 AR** (như các mục trước). Chưa có điểm từng chỉ số, DE và Task 2.
+- **Phương pháp:** notebook `notebooks/climatecheck-2027-v4.ipynb` (v4.0.0), đúng 7 thí nghiệm của `RUN_EXPERIMENTS` (`rrf_v2_qwen`, `ltr_all`, `ltr_ft_nliFT`, `ltr_v4`, `logreg_v4`, `v4_ens`, `v4_ens_nliFT`), nên tôi hiểu đây là phiên A (cờ GPU tắt, `CACHE_IMPORT` = output v3 phiên 3). Mô tả thay đổi so với v3: mục "2026-12-17 — v4.0.0" ở trên và `docs/experiments/v4_notebook.md`. Tôi ghép submission theo tên thí nghiệm vì tên file bị cắt.
+- **Chưa biết:** RUN_ID đầy đủ (tên file chỉ còn `…-20261…`), cấu hình cờ thực tế khi chạy, log và manifest của phiên chạy (chưa có trong `outputs/`), nên chưa đối chiếu được OOF trên Kaggle với số offline.
+
+| Thí nghiệm | Submission | Codabench T1 AR | Δ vs `ltr_ft_nliFT` v3 (0.4278) | Δ vs `ltr_ft_nliFT` cùng phiên (0.4336) | OOF T1 AR offline (12-17) |
+|---|---|---:|---:|---:|---:|
+| `rrf_v2_qwen` | 1128164 | 0.3817 | — | — | 0.3119 (v3) |
+| `ltr_all` | 1128158 | 0.4211 | — | — | 0.3611 |
+| `ltr_ft_nliFT` | 1128159 | 0.4336 | +0.0058 | — | 0.3658 |
+| `logreg_v4` | 1128156 | 0.4343 | +0.0065 | +0.0007 | 0.3751 |
+| `ltr_v4` | 1128161 | 0.4369 | +0.0091 | +0.0033 | 0.3709 |
+| **`v4_ens`** (T2 `stack`) | 1128169 | **0.4383** | **+0.0105** | **+0.0047** | **0.3770** |
+| `v4_ens_nliFT` (T2 `nliFT`) | 1128168 | 0.4383 | +0.0105 | +0.0047 | 0.3770 |
+
+- **Nhận xét:**
+  - **`v4_ens` = 0.4383 là điểm Task 1 AR cao nhất từ trước đến nay**: +0.0105 so với `ltr_ft_nliFT` v3 (0.4278), +0.0641 so với V2.1.0-baseline (0.3742). `v4_ens` được chọn theo OOF trước khi nộp.
+  - `v4_ens` và `v4_ens_nliFT` cùng điểm T1 là đúng kỳ vọng: hai thí nghiệm dùng chung thứ hạng, chỉ khác bộ gán nhãn Task 2. Muốn so `stack` với `nliFT` phải xem Task 2 trong "Scoring output".
+  - `rrf_v2_qwen` (0.3817) và `ltr_all` (0.4211) ra đúng điểm của v3 phiên 3. Phần dùng lại cache tái lập được kết quả cũ.
+  - **`ltr_ft_nliFT` lại ra 0.4336, khác 0.4278 của v3 (+0.0058) dù cấu hình thí nghiệm giống nhau.** Chưa rõ nguyên nhân. Ứng viên: feature `nliFT` trên test thay đổi do v4 chấm theo lớp (`oof_layers`, thêm `nliFT_extra` cho cặp top 10 mới) thay vì theo danh sách cặp như v3. `ltr_all` (chỉ dùng `nli0`, không dùng `nliFT`) không đổi, nên khả năng cao chênh lệch nằm ở `nliFT`. Chưa kiểm chứng. Vì vậy mức tăng "sạch" của tầng v4 nên so trong cùng phiên: `v4_ens` hơn `ltr_ft_nliFT` +0.0047, nhỏ hơn mức +0.011 trên OOF.
+  - Thứ tự trên test khớp OOF ở mức nhóm: `v4_ens` cao nhất; cả ba ranker v4 cao hơn `ltr_ft_nliFT`, cao hơn `ltr_all`, cao hơn `rrf_v2_qwen`. `ltr_v4` và `logreg_v4` đổi chỗ so với OOF, nhưng chênh lệch (≤ 0.003) nằm trong nhiễu của 176 claim test.
+  - Ảnh có dấu ✓ ở 1128156 (`logreg_v4`). Nếu dấu ✓ là submission hiển thị trên leaderboard (chưa xác nhận), cấu hình chính theo OOF là `v4_ens` (1128169).
+- **Trạng thái:** v4.0.0 phiên A đã chạy Kaggle và đã nộp 7 ZIP. Tầng CPU (prior, ensemble) đã kiểm chứng trên test; Task 2 `stack` đã nộp nhưng chưa có điểm Task 2. Phần GPU (phiên B) vẫn mới mock-test.
+- **Bước tiếp theo:**
+  - Lấy "Scoring output" của 1128169 (`v4_ens`) và 1128168 (`v4_ens_nliFT`) để có DE và Task 2, nhằm ghi nhận mức chênh `stack` so với `nliFT` (chỉ ghi nhận; lựa chọn vẫn theo OOF).
+  - Tải log/manifest phiên A vào `outputs/`: kiểm tra OOF `ltr_ft_nliFT` có tái lập 0.3658 / 0.3952 không và `v4_ens` có ra khoảng 0.377 / 0.411 không; tìm nguyên nhân `ltr_ft_nliFT` đổi điểm test.
+  - Phiên B (`POOL_EXT_K=400`, `NN_POOL_CLAIMS=20`, `STAGE1=True`, `CACHE_IMPORT` = output phiên A, ước lượng 4.5–5 giờ) là bước tăng recall pool tiếp theo; chọn theo OOF so với phiên A.
+
+## 2026-12-18 — Điểm chi tiết Codabench của `v4_ens` (1128169) và `v4_ens_nliFT` (1128168): `stack` tăng Task 2 AR +0.024, DE +0.014
+
+- **Nguồn kết quả:** người dùng báo qua hai ảnh chụp tab Logs → "Scoring output" trên Codabench, kèm ghi chú "169 và 168". Ảnh đầu là 1128169 (`v4_ens`, T2 `stack`), ảnh sau là 1128168 (`v4_ens_nliFT`, T2 `nliFT` hiệu chỉnh). Ảnh không ghi ID; tôi ghép theo thứ tự người dùng ghi. Hai ảnh có 8 chỉ số Task 1 giống hệt nhau, khớp với việc hai thí nghiệm dùng chung thứ hạng.
+- **Phương pháp và mã:** như mục trước (v4.0.0 phiên A). Không có thay đổi mới; mục này chỉ bổ sung chỉ số. Hai submission chỉ khác bộ gán nhãn Task 2 trên top 10.
+- **Định nghĩa:** Task2-Score = macro-F1 end-to-end trên mọi cặp gold; cặp gold ngoài top 10 tính là NEI (`docs/research/2026-12-11/01_climatecheck_prior_systems.md`). Đây đúng là chỉ số "T2 e2e" trong OOF. Macro-F1 và Weighted-F1 tính trên các cặp có annotation, chỉ để phân tích.
+- **Chỉ số tuyệt đối và chênh lệch** so với `ltr_ft_nliFT` v3 (1114089, mục 2026-12-16):
+
+| Chỉ số | `v4_ens` (`stack`) | `v4_ens_nliFT` | Δ `stack` − `nliFT` | Δ `v4_ens` vs `ltr_ft_nliFT` v3 | Δ `v4_ens_nliFT` vs v3 |
+|---|---:|---:|---:|---:|---:|
+| AR Task 1 | **0.438314** | 0.438314 | 0 | +0.0106 | +0.0106 |
+| AR Recall@2 | 0.481928 | 0.481928 | 0 | +0.0241 | +0.0241 |
+| AR Recall@5 | 0.428012 | 0.428012 | 0 | +0.0083 | +0.0083 |
+| AR Recall@10 | 0.460908 | 0.460908 | 0 | +0.0091 | +0.0091 |
+| AR B-pref | 0.382407 | 0.382407 | 0 | +0.0007 | +0.0007 |
+| AR Task 2 | **0.503972** | 0.480063 | **+0.0239** | **+0.0279** | +0.0040 |
+| AR Macro-F1 | 0.643740 | 0.648273 | −0.0045 | −0.0117 | −0.0072 |
+| AR Weighted-F1 | 0.682971 | 0.695222 | −0.0123 | −0.0203 | −0.0081 |
+| DE Task 1 | **0.491258** | 0.491258 | 0 | −0.0006 | −0.0006 |
+| DE Recall@2 | 0.539157 | 0.539157 | 0 | +0.0120 | +0.0120 |
+| DE Recall@5 | 0.473494 | 0.473494 | 0 | −0.0214 | −0.0214 |
+| DE Recall@10 | 0.526126 | 0.526126 | 0 | −0.0012 | −0.0012 |
+| DE B-pref | 0.426256 | 0.426256 | 0 | +0.0081 | +0.0081 |
+| DE Task 2 | **0.521532** | 0.507596 | **+0.0139** | **+0.0180** | +0.0040 |
+| DE Macro-F1 | 0.624999 | 0.651712 | −0.0267 | −0.0299 | −0.0031 |
+| DE Weighted-F1 | 0.646925 | 0.679642 | −0.0327 | −0.0406 | −0.0079 |
+
+- **Nhận xét:**
+  - **Task 2 của `v4_ens` cao nhất từ trước đến nay:** AR 0.5040, DE 0.5215. Trước đó cao nhất là `ltr_ft_nliFT` v3 (0.4761 / 0.5036).
+  - **`stack` hơn `nliFT` hiệu chỉnh trên test** +0.024 (AR) / +0.014 (DE), cùng chiều với OOF (+0.020 / +0.007). Vì thứ hạng giống hệt nhau, đây là so sánh sạch của riêng bộ gán nhãn Task 2.
+  - **Cũng như trên OOF, `stack` làm giảm macro-F1 trên cặp có annotation** (AR −0.005, DE −0.027) và giảm weighted-F1 nhiều hơn. Nghĩa là `stack` đánh đổi độ chính xác trên cặp có annotation để gán S/R tốt hơn cho cặp gold. Chỉ số chính thức là Task2-Score, nên đánh đổi này có lợi.
+  - **Phần Task 2 do thứ hạng:** giữ nguyên `nliFT`, đổi thứ hạng từ `ltr_ft_nliFT` v3 sang `v4_ens` tăng Task 2 +0.004 ở cả hai ngôn ngữ.
+  - **Task 1 DE không tăng so với v3 (−0.0006), trong khi OOF dự đoán DE tăng +0.016, nhiều hơn AR.** Recall@2 và B-pref tăng, nhưng Recall@5 giảm −0.021. AR tăng +0.011, đúng như OOF. Chưa rõ đây là nhiễu (176 claim test) hay prior/ensemble kém hơn trên DE test. Mục trước đã ghi `ltr_ft_nliFT` chạy trong v4 cho AR khác v3 (0.4336 so với 0.4278), nên cũng cần điểm DE của 1128159 để so trong cùng phiên.
+  - Kiểm tra: Task 1 = trung bình bốn chỉ số con; tôi tính lại và khớp với điểm báo cáo (AR 0.43831, DE 0.49126).
+- **Trạng thái:** `v4_ens` (ranker `v4_ens` + T2 `stack`) đã nộp, có điểm chi tiết, và là cấu hình chính hiện tại. Task 2 `stack` đã kiểm chứng trên test.
+- **Bước tiếp theo:**
+  - Lấy "Scoring output" của 1128159 (`ltr_ft_nliFT` chạy trong v4) để có DE Task 1 cùng phiên, xem DE thật sự có tăng nhờ tầng v4 không (chỉ ghi nhận, không dùng để chọn).
+  - Chọn 1128169 (`v4_ens`) làm submission hiển thị trên leaderboard, nếu dấu ✓ đúng là cơ chế đó.
+  - Phiên B (mở rộng pool) như các mục trước.
+
+## 2026-12-18 — Điểm chi tiết Codabench của `ltr_ft_nliFT` chạy trong v4 (1128159): so sánh cùng phiên cho thấy tầng v4 tăng T1 cả AR lẫn DE
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp tab Logs → "Scoring output" trên Codabench. Ảnh không ghi ID; tôi ghép với 1128159 (`ltr_ft_nliFT`, v4.0.0 phiên A) theo `AR-Task1-Score` = 0.433644, khớp với 0.4336 trong danh sách submission. Đây là submission tôi đã đề nghị lấy ở mục trước.
+- **Phương pháp và mã:** như mục "Codabench của v4.0.0 phiên A". Thí nghiệm có cùng cấu hình với `ltr_ft_nliFT` v3 (1114089): LightGBM 1 seed, feature `ALL + bgeft + nliFT`, T2 `nliFT` hiệu chỉnh. Mục này chỉ bổ sung chỉ số.
+- **Chỉ số:** `ltr_ft_nliFT` v4 (1128159), so với chính nó ở v3 (1114089) và với `v4_ens` cùng phiên (1128169):
+
+| Chỉ số | `ltr_ft_nliFT` v4 | Δ vs `ltr_ft_nliFT` v3 | Δ `v4_ens` (`stack`) vs `ltr_ft_nliFT` v4 | Δ `v4_ens_nliFT` vs `ltr_ft_nliFT` v4 |
+|---|---:|---:|---:|---:|
+| AR Task 1 | 0.433644 | +0.0059 | **+0.0047** | +0.0047 |
+| AR Recall@2 | 0.466867 | +0.0090 | +0.0151 | +0.0151 |
+| AR Recall@5 | 0.429819 | +0.0101 | −0.0018 | −0.0018 |
+| AR Recall@10 | 0.456270 | +0.0045 | +0.0046 | +0.0046 |
+| AR B-pref | 0.381620 | −0.0001 | +0.0008 | +0.0008 |
+| AR Task 2 | 0.475673 | −0.0004 | **+0.0283** | +0.0044 |
+| AR Macro-F1 | 0.651389 | −0.0041 | −0.0076 | −0.0031 |
+| AR Weighted-F1 | 0.700734 | −0.0026 | −0.0178 | −0.0055 |
+| DE Task 1 | 0.483981 | −0.0079 | **+0.0073** | +0.0073 |
+| DE Recall@2 | 0.524096 | −0.0030 | +0.0151 | +0.0151 |
+| DE Recall@5 | 0.476707 | −0.0182 | −0.0032 | −0.0032 |
+| DE Recall@10 | 0.521692 | −0.0056 | +0.0044 | +0.0044 |
+| DE B-pref | 0.413428 | −0.0047 | +0.0128 | +0.0128 |
+| DE Task 2 | 0.503381 | −0.0002 | **+0.0182** | +0.0042 |
+| DE Macro-F1 | 0.657635 | +0.0028 | −0.0326 | −0.0001 |
+| DE Weighted-F1 | 0.686806 | −0.0007 | −0.0399 | −0.0072 |
+
+- **Nhận xét:**
+  - **So trong cùng phiên, tầng v4 tăng Task 1 ở cả hai ngôn ngữ:** AR +0.005, DE +0.007. Cả hai cùng chiều với OOF (+0.011 / +0.016), nhưng chỉ khoảng một nửa mức đó. Kết luận "DE không tăng" ở mục trước là do so với v3: chính `ltr_ft_nliFT` đã giảm DE −0.008 giữa hai phiên.
+  - **Cùng một cấu hình `ltr_ft_nliFT`, giữa v3 và v4 Task 1 lệch AR +0.006, DE −0.008.** Độ lệch này cùng cỡ với mức tăng của tầng v4. Vì vậy so sánh giữa các phiên khác nhau không đáng tin ở mức < 0.01; phải so trong cùng phiên.
+  - Task 2 của `ltr_ft_nliFT` gần như không đổi giữa hai phiên (−0.0004 / −0.0002), dù Task 1 lệch. Như vậy nhãn `nliFT` trên các cặp gold đã vào top 10 gần như giống nhau, và phần lệch chủ yếu nằm ở thứ tự trong top 10.
+  - **Nguyên nhân lệch giữa hai phiên vẫn chưa rõ.** Giả thuyết ở mục trước (feature `nliFT` trên test đổi do chấm theo lớp) vẫn chưa được kiểm chứng. Cần thêm khả năng LightGBM không tất định giữa hai máy Kaggle. `ltr_all` có AR giống hệt giữa hai phiên, nhưng chưa có điểm DE của nó. Cần log phiên A để kiểm tra OOF của `ltr_ft_nliFT` có tái lập 0.3658 / 0.3952 không.
+  - Tách mức tăng Task 2 của `v4_ens` so với `ltr_ft_nliFT` trong cùng phiên (AR +0.028, DE +0.018): phần do thứ hạng khoảng +0.004 ở cả hai ngôn ngữ, phần còn lại (+0.024 / +0.014) do `stack`.
+- **Trạng thái:** không đổi. `v4_ens` là cấu hình chính. Tầng CPU của v4 đã kiểm chứng trên test bằng so sánh cùng phiên: T1 +0.005 (AR) / +0.007 (DE), T2 +0.028 / +0.018.
+- **Bước tiếp theo:**
+  - Tải log/manifest phiên A vào `outputs/` để đối chiếu OOF và tìm nguyên nhân `ltr_ft_nliFT` lệch giữa hai phiên.
+  - Ở các phiên sau, luôn chạy lại mốc `ltr_ft_nliFT` hoặc `v4_ens` trong cùng phiên để so sánh.
+  - Phiên B (mở rộng pool) như các mục trước.
+
+## 2026-12-18 — Đối chiếu log/manifest v4.0.0 phiên A: tìm ra nguyên nhân `ltr_ft_nliFT` lệch giữa v3 và v4; chuẩn bị phiên B
+
+- **Nguồn kết quả:** log và manifest phiên A do người dùng tải từ Kaggle, lưu ở `outputs/v4_0/` (`pipeline.log`, `V4_0_manifest.jsonl`). RUN_ID `cc27-v4.0.0-20261217T173610257236Z`, GPU 2×T4. Không phải submission mới.
+- **Cấu hình xác nhận từ log:** `CACHE_IMPORT` = `/kaggle/input/notebooks/tennh113/climatecheck-2027-v3-0-0/cc27-cache`, view `nllb13`, mọi cờ GPU v4 tắt (`Recall pool gốc → pool v4` không đổi: AR 0.6489, DE 0.7101; thêm trung bình ext 0, nn 0).
+- **OOF trên Kaggle (T1 scheme A; Δ so với `ltr_ft_nliFT` cùng phiên, CI 90%):**
+
+| Thí nghiệm | T1 AR | T1 DE | T2 e2e AR | T2 e2e DE | Δ AR | Δ DE | Offline 12-17 (AR / DE) |
+|---|---:|---:|---:|---:|---|---|---|
+| `rrf_v2_qwen` | 0.3119 | 0.3193 | 0.3744 | 0.3889 | −0.056 | −0.073 | 0.3119 / — |
+| `ltr_all` | 0.3611 | 0.3880 | 0.4017 | 0.4314 | −0.007 [−0.014, 0.000] | −0.004 [−0.012, +0.004] | 0.3611 / 0.3880 |
+| `ltr_ft_nliFT` | 0.3676 | 0.3919 | 0.4574 | 0.4927 | (mốc) | (mốc) | 0.3658 / 0.3952 |
+| `ltr_v4` | 0.3718 | 0.3993 | 0.4620 | 0.5009 | +0.004 [−0.002, +0.011] | +0.007 [+0.001, +0.014] | 0.3709 / 0.4055 |
+| `logreg_v4` | 0.3761 | 0.4049 | 0.4688 | 0.5004 | +0.009 [0.000, +0.017] | +0.013 [+0.004, +0.022] | 0.3751 / 0.4041 |
+| **`v4_ens`** (`stack`) | **0.3783** | **0.4106** | **0.4905** | **0.5143** | **+0.011 [+0.004, +0.017]** | **+0.019 [+0.012, +0.026]** | 0.3770 / 0.4111 |
+| `v4_ens_nliFT` | 0.3783 | 0.4106 | 0.4673 | 0.5093 | như trên | như trên | — |
+
+- **Phát hiện chính: cache v3 được gắn làm Input không đầy đủ.**
+  - Log ghi `Đã nạp cache … 682 tệp`. Cache v3 phiên 3 trên máy (`outputs/results (1)/cc27-cache`) có 835 tệp. Phần chênh đúng bằng 153 tệp: shard `nliFT_f3` (21), `nliFT_f4` (21), `nli0_extra` (46) và `nliFT_extra_f0–f4` (65). Bản output trên Kaggle của notebook `climatecheck-2027-v3-0-0` không phải bản đầy đủ của phiên 3 hoàn tất. Chưa biết vì sao (có thể gắn nhầm phiên bản output).
+  - Hệ quả: phiên A chấm lại `nliFT_f3` và `nliFT_f4` (2 × 21 shard, ≈ 19 phút; state fine-tune lấy từ cache, không huấn luyện lại). Điểm chấm lại lệch nhỏ so với v3 (GPU/lô khác), và LightGBM nhạy với các lệch này. Vì vậy `ltr_ft_nliFT` OOF ra 0.3676 / 0.3919 thay vì 0.3658 / 0.3952, và Codabench lệch AR +0.006 / DE −0.008. `ltr_all` không dùng `nliFT` nên tái lập đúng cả OOF lẫn Codabench. Đây là nguyên nhân của độ lệch ghi ở các mục trước; giả thuyết "chấm theo lớp làm đổi feature" bị loại vì lớp đầu có đúng số cặp như v3 (20,618 / 20,586).
+  - `nli0_extra` / `nliFT_extra` chỉ dùng cho Task 2 trên các cặp top 10 mới, không ảnh hưởng T1.
+- **Nhận xét về OOF:**
+  - So trong cùng phiên, `v4_ens` hơn `ltr_ft_nliFT` +0.011 (AR) / +0.019 (DE), CI ở cả hai ngôn ngữ nằm trên 0. Kết quả khớp số offline (+0.011 / +0.016).
+  - Trên Codabench, mức tăng cùng phiên là +0.005 / +0.007 (mục trước): cùng chiều, khoảng một nửa so với OOF.
+  - T2 e2e OOF `stack` hơn `nliFT` +0.023 (AR) / +0.005 (DE); trên test +0.024 / +0.014.
+- **Thay đổi notebook cho phiên B** (`notebooks/v4_src/` → build lại `notebooks/climatecheck-2027-v4.ipynb`; trạng thái: đã cài đặt, kiểm tra riêng phần gói ZIP bằng dữ liệu giả, chưa chạy mock đầy đủ vì máy không còn venv mock, chưa chạy Kaggle):
+  - Theo yêu cầu người dùng: khi chạy xong, gói mọi ZIP nộp bài, manifest và `pipeline.log` vào một tệp `/kaggle/working/submissions-<RUN_ID>.zip` để tải một lần (`12_export.py` tạo gói và kiểm tra SHA-256 từng ZIP; `runner.py` thêm log khi pipeline xong). ZIP bên trong giữ nguyên từng byte.
+  - Mặc định trong `01_config` chuyển sang phiên B: `POOL_EXT_K=400`, `NN_POOL_CLAIMS=20`, `STAGE1=True`, `QWEN_EN_POOL=0`. Nếu bật cờ GPU mà `CACHE_IMPORT` trống thì báo lỗi ngay.
+  - Không đổi thuật toán, thí nghiệm hay seed.
+- **Bước tiếp theo (phiên B):**
+  - Gắn output phiên A (notebook v4 vừa chạy) làm Input, điền `CACHE_IMPORT`. Kiểm tra log: `Đã nạp cache … N tệp` với N ≈ 840 trở lên; không có dòng `nliFT_f3: chấm 21/21`, `bgeft fold`, `nliFT fold`; các dòng delta `chấm a/b shard` có a < b.
+  - So sánh OOF `v4_ens` phiên B với phiên A (0.3783 / 0.4106). Hai phiên dùng chung điểm cache nên so trực tiếp được. Chọn theo OOF.
+
+## 2026-12-18 — Codabench của v4.0.0 phiên B (mở rộng pool, 7 ZIP): `v4_ens` Task 1 AR = 0.4535, cao nhất đến nay
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp danh sách submission trên Codabench: 7 submission 1130101–1130107, nộp 2026-12-18 08:23–08:25 (chưa biết múi giờ), đều Finished. Dấu ✓ nằm ở 1130107 (`v4_ens`). Tên ZIP trên Codabench bị cắt; tôi ghép thí nghiệm theo tên hiển thị. Log và manifest của lần chạy nằm ở `outputs/submissions-cc27-v4.0.0-20261217T191701151942Z/` (gói tải về mới của `12_export.py`).
+- **Lần chạy:** RUN_ID `cc27-v4.0.0-20261217T191701151942Z`, Kaggle GPU 2×T4, seed 27, view `nllb13`. Notebook `notebooks/climatecheck-2027-v4.ipynb` với mặc định phiên B ở mục trước. Tổng thời gian ≈ 5.6 giờ (ước lượng trước là 4.5–5 giờ): `07_scorers` 4.08 giờ, `08_finetune_oof` 59 phút, `05_retrieval` 21 phút, `10_experiments` 8 phút.
+- **Thay đổi so với phiên A** (`cc27-v4.0.0-20261217T173610257236Z`):
+  - Bật mở rộng pool: `POOL_EXT_K=400` (thêm trung bình 120 tài liệu/truy vấn từ hạng 281–400 của retrieval), `NN_POOL_CLAIMS=20` (thêm trung bình 68.3 tài liệu/truy vấn lấy từ claim train lân cận), `STAGE1=True` (cascade học được chọn cặp cho các scorer đắt). `QWEN_EN_POOL=0`.
+  - Score store tăng từ khoảng 535k lên 895,409 cặp. Chỉ chấm phần delta: `bge0`/`minilm`/`qwen4`/`nli0` chấm 60 trên 120 shard, `bgeft`/`nliFT` chấm 21 trên 42 shard mỗi fold. Log không có dòng huấn luyện lại fine-tune; state lấy từ cache.
+  - **Khác kế hoạch:** `CACHE_IMPORT` vẫn trỏ tới output v3 (`/kaggle/input/notebooks/tennh113/climatecheck-2027-v3-0-0/cc27-cache`), không phải output phiên A. Lần này cache nạp được 844 tệp (phiên A: 682), nên shard `nliFT_f3`/`nliFT_f4` của các cặp cũ là điểm gốc của v3. Ở phiên A các shard này đã bị chấm lại (mục trước). Hệ quả: so sánh A–B của các thí nghiệm dùng `nliFT` gộp hai hiệu ứng (pool mới và điểm `nliFT` khác). `rrf_v2_qwen` và `ltr_all` không dùng `nliFT`, nên so sánh A–B của chúng chỉ phản ánh pool mới.
+  - Không đổi thuật toán ranker, feature (66 cột), thí nghiệm, seed hay hiệu chỉnh Task 2 (`nli0` window 0.5 / bias −0.5; `nliFT` window 0.25 / bias 0.0, giống phiên A).
+- **Recall trên train (scheme A):**
+  - Pool: AR 0.6489 → **0.7248** (+0.076), DE 0.7101 → **0.7705** (+0.060). Để so sánh, pool retrieval thuần ở K=400 đạt 0.6912 / 0.7412, ở K=600 đạt 0.7381 / 0.7951.
+  - Cascade @100 (số cặp vào fine-tune, `ft_pool`): zero-shot (phiên A) 0.6424 / 0.7003 → học được (phiên B, OOF) **0.7128 / 0.7531**. @10: 0.3698 / 0.3825 → 0.4323 / 0.4615.
+- **OOF trên Kaggle (T1 scheme A; Δref so với `ltr_ft_nliFT` cùng phiên, CI 90%) và Codabench Task 1 AR:**
+
+| Thí nghiệm | ID | OOF T1 AR | OOF T1 DE | T2 e2e AR / DE | Δref AR / DE | Δ OOF vs phiên A (AR / DE) | Codabench T1 AR | Δ vs phiên A | Δ vs `ltr_ft_nliFT` cùng phiên |
+|---|---|---:|---:|---|---|---|---:|---:|---:|
+| `rrf_v2_qwen` | 1130105 | 0.3150 | 0.3239 | 0.3807 / 0.3902 | −0.060 / −0.078 | +0.0031 / +0.0046 | 0.3892 | +0.0075 | −0.0558 |
+| `ltr_all` | 1130102 | 0.3641 | 0.3936 | 0.4069 / 0.4353 | −0.011 / −0.009 | +0.0030 / +0.0056 | 0.4352 | +0.0141 | −0.0098 |
+| `ltr_ft_nliFT` | 1130103 | 0.3749 | 0.4022 | 0.4732 / 0.4969 | (mốc) | +0.0073 / +0.0103 | 0.4450 | +0.0114 | (mốc) |
+| `logreg_v4` | 1130101 | 0.3809 | 0.4079 | 0.4753 / 0.5044 | +0.006 [−0.004, +0.016] / +0.006 [−0.003, +0.015] | +0.0048 / +0.0030 | 0.4466 | +0.0123 | +0.0016 |
+| `ltr_v4` | 1130104 | 0.3790 | 0.4162 | 0.4724 / 0.5069 | +0.004 [−0.003, +0.010] / +0.014 [+0.007, +0.021] | +0.0072 / +0.0169 | 0.4528 | +0.0159 | +0.0078 |
+| **`v4_ens`** (T2 `stack`) | 1130107 | **0.3837** | **0.4176** | **0.4975 / 0.5213** | **+0.009 [+0.000, +0.017] / +0.015 [+0.008, +0.023]** | +0.0054 / +0.0070 | **0.4535** | **+0.0152** | **+0.0085** |
+| `v4_ens_nliFT` (T2 `nliFT`) | 1130106 | 0.3837 | 0.4176 | 0.4767 / 0.5128 | như trên | như trên | 0.4535 | +0.0152 | +0.0085 |
+
+- **Nhận xét:**
+  - **`v4_ens` phiên B = 0.4535 là Task 1 AR cao nhất từ trước đến nay:** +0.0152 so với `v4_ens` phiên A (0.4383), +0.0257 so với `ltr_ft_nliFT` v3 (0.4278), +0.0793 so với V2.1.0-baseline (0.3742). `v4_ens` cũng là cấu hình được chọn theo OOF (cao nhất cả AR lẫn DE).
+  - **Mở rộng pool tăng điểm test ở cả 7 thí nghiệm** (+0.0075 đến +0.0159 AR), cùng chiều với OOF (+0.003 đến +0.017). Bằng chứng sạch nhất là `ltr_all` (+0.014) và `rrf_v2_qwen` (+0.0075), vì hai thí nghiệm này không bị ảnh hưởng bởi khác biệt điểm `nliFT`. Mức tăng trên test lớn hơn mức tăng OOF (`ltr_all` +0.014 so với +0.003), chưa rõ vì sao; một ứng viên là pool test được hưởng lợi nhiều hơn từ `NN_POOL_CLAIMS` vì dùng toàn bộ 780 claim train làm lân cận, còn OOF chỉ dùng claim ngoài fold. Chưa kiểm chứng.
+  - **Trong cùng phiên, `v4_ens` hơn `ltr_ft_nliFT` +0.0085 trên test**, gần đúng mức OOF (+0.0087). Ở phiên A, mức này là +0.0047 trên test so với +0.011 trên OOF.
+  - Thứ tự trên test khớp OOF ở mức nhóm: `v4_ens` ≥ `ltr_v4` > `logreg_v4` ≈ `ltr_ft_nliFT` > `ltr_all` > `rrf_v2_qwen`. Theo OOF AR, `logreg_v4` hơn `ltr_v4`, nhưng trên test thì ngược lại (`ltr_v4` có OOF DE cao hơn nhiều). Chênh lệch ≤ 0.006 nằm trong nhiễu của 176 claim test.
+  - Recall @100 của cascade (0.713 / 0.753) đã gần bằng recall pool (0.725 / 0.770). Như vậy giới hạn chính bây giờ là pool, không phải cascade. Pool thuần ở K=600 còn cao hơn pool v4 (DE 0.795 so với 0.770).
+- **Trạng thái:** mở rộng pool (`POOL_EXT_K=400`, `NN_POOL_CLAIMS=20`, `STAGE1=True`) đã chạy Kaggle, đã nộp, đã kiểm chứng trên test. `v4_ens` phiên B (1130107, có dấu ✓) là cấu hình chính mới. Chưa có điểm DE và Task 2 của phiên B.
+- **Bước tiếp theo:**
+  - Lấy "Scoring output" của 1130107 (`v4_ens`) và 1130103 (`ltr_ft_nliFT`) để có DE Task 1 và Task 2 của phiên B, so trong cùng phiên (chỉ ghi nhận, không dùng để chọn).
+  - Lưu output Kaggle của phiên B làm cache cho các phiên sau. Phiên sau nên gắn output này vào `CACHE_IMPORT` để không phải chấm lại 895k cặp.
+  - Đề xuất (chưa cài đặt): mở rộng pool tiếp, ví dụ `POOL_EXT_K=600`, vì pool thuần K=600 còn cao hơn pool v4. Chi phí ước lượng tỷ lệ với số cặp mới; phiên B mất 4.1 giờ ở `07_scorers` cho khoảng 360k cặp mới. Chọn theo OOF so với phiên B.
+
+## 2026-12-18 — Điểm chi tiết Codabench phiên B: `v4_ens` (1130107) và `ltr_ft_nliFT` (1130103); T1 tăng ở cả AR lẫn DE, Task 2 gần như đứng yên
+
+- **Nguồn kết quả:** người dùng báo qua hai ảnh chụp tab Logs → "Scoring output" trên Codabench. Ảnh không ghi ID; tôi ghép theo `AR-Task1-Score`. Ảnh 1 (0.453516) có thể là 1130107 (`v4_ens`) hoặc 1130106 (`v4_ens_nliFT`), vì hai thí nghiệm có chung thứ hạng. Tôi chọn 1130107 vì Task 2 (0.5036) và macro-F1 thấp giống kiểu của `stack` ở phiên A (`stack` 0.5040, `nliFT` 0.4801). Ảnh 2 (0.445020) khớp với 1130103 (`ltr_ft_nliFT`, 0.4450). Đây là hai submission tôi đề nghị lấy ở mục trước.
+- **Phương pháp và mã:** như mục "Codabench của v4.0.0 phiên B". Không có thay đổi mới; mục này chỉ bổ sung chỉ số.
+- **Chỉ số tuyệt đối và chênh lệch** (cùng phiên B; so với chính thí nghiệm đó ở phiên A, mục 2026-12-18 về 1128169 và 1128159):
+
+| Chỉ số | `v4_ens` B (`stack`) | `ltr_ft_nliFT` B | Δ `v4_ens` − `ltr_ft_nliFT` (phiên B) | Δ `v4_ens` B − A | Δ `ltr_ft_nliFT` B − A |
+|---|---:|---:|---:|---:|---:|
+| AR Task 1 | **0.453516** | 0.445020 | +0.0085 | **+0.0152** | +0.0114 |
+| AR Recall@2 | 0.500000 | 0.454819 | +0.0452 | +0.0181 | −0.0120 |
+| AR Recall@5 | 0.440763 | 0.444880 | −0.0041 | +0.0128 | +0.0151 |
+| AR Recall@10 | 0.476437 | 0.478311 | −0.0019 | +0.0155 | +0.0220 |
+| AR B-pref | 0.396864 | 0.402071 | −0.0052 | +0.0145 | +0.0205 |
+| AR Task 2 | **0.503561** | 0.480759 | **+0.0228** | −0.0004 | +0.0051 |
+| AR Macro-F1 | 0.630350 | 0.648000 | −0.0177 | −0.0134 | −0.0034 |
+| AR Weighted-F1 | 0.675261 | 0.697677 | −0.0224 | −0.0077 | −0.0031 |
+| DE Task 1 | **0.504108** | 0.498010 | +0.0061 | **+0.0129** | +0.0140 |
+| DE Recall@2 | 0.539157 | 0.542169 | −0.0030 | 0.0000 | +0.0181 |
+| DE Recall@5 | 0.495783 | 0.497289 | −0.0015 | +0.0223 | +0.0206 |
+| DE Recall@10 | 0.544356 | 0.531077 | +0.0133 | +0.0182 | +0.0094 |
+| DE B-pref | 0.437137 | 0.421504 | +0.0156 | +0.0109 | +0.0081 |
+| DE Task 2 | **0.523720** | 0.500868 | **+0.0229** | +0.0022 | −0.0025 |
+| DE Macro-F1 | 0.620994 | 0.646226 | −0.0252 | −0.0040 | −0.0114 |
+| DE Weighted-F1 | 0.645120 | 0.674072 | −0.0290 | −0.0018 | −0.0127 |
+
+- **Nhận xét:**
+  - **Task 1 DE của `v4_ens` = 0.5041 là cao nhất từ trước đến nay**, lần đầu vượt 0.50 (phiên A 0.4913, `ltr_ft_nliFT` v3 0.4918). Mở rộng pool tăng T1 ở cả hai ngôn ngữ: AR +0.015, DE +0.013 so với phiên A. Ở `ltr_ft_nliFT` mức tăng là +0.011 / +0.014. Phần lớn mức tăng nằm ở Recall@5, Recall@10 và B-pref, đúng kiểu tác động của pool có recall cao hơn.
+  - **Trong cùng phiên B, tầng v4 tăng T1 +0.0085 (AR) / +0.0061 (DE).** Phiên A ghi nhận +0.0047 / +0.0073. Ở AR, mức tăng tập trung ở Recall@2 (+0.045); các chỉ số còn lại hơi giảm. Ở DE, mức tăng đến từ Recall@10 và B-pref.
+  - **Task 2 gần như không tăng dù T1 tăng:** `v4_ens` −0.0004 (AR) / +0.0022 (DE); `ltr_ft_nliFT` +0.005 / −0.003. Trên OOF, T2 e2e của `v4_ens` tăng +0.007 ở cả hai ngôn ngữ. Macro-F1 trên cặp có annotation giảm (`v4_ens` AR −0.013). Có nghĩa là cặp gold mới vào top 10 chưa được gán S/R đúng đủ để nâng Task2-Score. Một khả năng là các cặp này có ít tín hiệu NLI hơn: chúng chỉ được chấm thêm qua `nli0_extra` / `nliFT_extra` (326 cặp), không nằm trong `nli_pool` ban đầu. Chưa kiểm chứng. Task 2 AR cao nhất vẫn là `v4_ens` phiên A (0.5040, chỉ hơn 0.0004); DE cao nhất là phiên B (0.5237).
+  - Chênh lệch do `stack` cùng phiên: v4_ens − ltr_ft_nliFT Task 2 +0.023 / +0.023. Phần do thứ hạng chưa tách được, vì chưa có điểm chi tiết của 1130106 (`v4_ens_nliFT`).
+  - Kiểm tra: Task 1 = trung bình bốn chỉ số con; tôi tính lại và khớp (AR 0.45352, DE 0.50411).
+- **Trạng thái:** `v4_ens` phiên B (1130107) là cấu hình chính: T1 cao nhất ở cả AR lẫn DE, Task 2 ngang phiên A. Mở rộng pool đã kiểm chứng trên test cho Task 1; với Task 2, mở rộng pool chưa cho thấy lợi ích.
+- **Bước tiếp theo:**
+  - Nếu cần tách phần Task 2 do thứ hạng và phần do `stack`: lấy điểm chi tiết của 1130106 (`v4_ens_nliFT`). Chỉ để ghi nhận.
+  - Phân tích trên OOF (không dùng điểm test): T2 e2e tách theo cặp gold vào top 10 từ pool cũ và từ pool mở rộng (`ext` / `nn`); xem các cặp mới có đủ điểm `nli0`/`nliFT` không. Nếu thiếu, đề xuất mở rộng `nli_pool` / chấm NLI cho mọi cặp top 10 trước khi `stack`.
+  - Các bước của mục trước (lưu cache phiên B; đề xuất `POOL_EXT_K=600`) giữ nguyên.
+
+## 2026-12-18 — v4.1.0: LLM gán nhãn Task 2 (G3), đã cài đặt và mock-test
+
+- **Nguồn:** người dùng yêu cầu viết mã G3 (LLM gán nhãn Task 2). Đây không phải submission; chưa có kết quả trên dữ liệu thật.
+- **Mã nguồn:** `notebooks/v4_src/` (VERSION 4.1.0), build ra `notebooks/climatecheck-2027-v4-1.ipynb`. `notebooks/climatecheck-2027-v4.ipynb` giữ nguyên là mã v4.0.0 đúng như đã chạy phiên A/B. Mô tả đầy đủ: `docs/experiments/v4_notebook.md`, mục 7.
+- **Lý do:** phiên B tăng Task 1 nhưng Task 2 gần như đứng yên (AR −0.0004, DE +0.002), trong khi tầng gán nhãn (`stack` so với `nliFT`) đã cho thấy tác động lớn trên test (+0.024 / +0.014).
+- **Thay đổi so với v4.0.0 phiên B** (thứ hạng, feature T1, pool, seed 27 giữ nguyên):
+  - Scorer mới `llm_t2`: `Qwen/Qwen3-4B-Instruct-2507`, fp16, zero-shot. Prompt có claim gốc, bản dịch `nllb13` của chính claim đó và abstract; ba lựa chọn A/B/C. Điểm là softmax trên logit của 3 token đáp án ở vị trí sinh đầu tiên (không generate). `LLM_T2_LENGTH=1024` (chỉ cắt abstract), `LLM_T2_BATCH=4`.
+  - Chấm hai lớp: mọi cặp train có annotation (≈ 6k) và top 10 test (≈ 3.5k). Cache theo shard như các scorer khác.
+  - `t2="stack_llm"`: như `stack`, thêm 5 cột từ LLM. Thí nghiệm mới `v4_ens_llm` = thứ hạng `v4_ens` + `stack_llm`. `RUN_EXPERIMENTS` gồm 7 thí nghiệm cũ + `v4_ens_llm`.
+  - Bootstrap theo claim (2,000 mẫu) cho chênh lệch Task 2 e2e OOF của `v4_ens_llm` so với `v4_ens` (`t2_vs_base` trong manifest). Chẩn đoán thêm macro-F1 của LLM zero-shot đứng một mình.
+- **Kiểm tra:**
+  - Tokenizer thật của Qwen3-4B-Instruct-2507 (chỉ tải tokenizer): `A`/`B`/`C` là token đơn 32/33/34 và đúng là token đầu tiên model sinh ra sau chat template. Phần prompt ngoài abstract ≈ 200 token (p95 ≈ 260); abstract trung vị ≈ 300 token; ≈ 5.6% abstract bị cắt (đo trên abstract của file train).
+  - Mock (CPU, model tí hon, cache mock phiên B): qua. Không scorer cũ nào chấm lại; OOF của 7 thí nghiệm cũ trùng mock phiên B. Chạy lại trên chính cache đó: không chấm lại shard nào, CSV của mọi ZIP giống hệt từng byte.
+- **Trạng thái:** đã cài đặt · mock-test. Chưa chạy Kaggle, chưa nộp. Chưa biết: chất lượng zero-shot trên dữ liệu thật, thông lượng/bộ nhớ trên T4, tác động lên Task 2.
+- **Bước tiếp theo:**
+  - Chạy `climatecheck-2027-v4-1.ipynb` trên Kaggle với `CACHE_IMPORT` = output phiên B, giữ nguyên các cờ phiên B; ước lượng 1–1.5 giờ. `v4_ens` trong log phải ra đúng OOF phiên B (T1 0.3837 / 0.4176, T2 e2e 0.4975 / 0.5213).
+  - Chọn `v4_ens_llm` chỉ khi Task 2 e2e OOF tăng và CI 90% nằm trên 0 ở ít nhất một ngôn ngữ, không giảm rõ ở ngôn ngữ kia. Không chọn theo Codabench.
+
+## 2026-12-18 — Codabench của v4.0.0 phiên C (`POOL_EXT_K=600`, 7 ZIP): `v4_ens` Task 1 AR = 0.4401, thấp hơn phiên B; OOF nhích nhẹ
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp danh sách submission trên Codabench: 7 submission 1131043 và 1131045–1131050, nộp 2026-12-18 17:33–17:34, đều Finished. Dấu ✓ đang ở 1131049 (`v4_ens_nliFT`). Ảnh chỉ có Task 1 AR; chưa có DE và Task 2.
+- **Ghép với lần chạy:** tên ZIP trong ảnh bị cắt, không thấy RUN_ID. Tôi ghép với `cc27-v4.0.0-20261218T014612802861Z` (`outputs/submissions-cc27-v4.0.0-20261218T014612802861Z/`) vì gói này được tải về máy lúc 17:32. Lần chạy còn lại trong ngày (`…T103223719340Z`, mục sau) mới bắt đầu lúc 17:32 giờ Việt Nam; ngoài ra `rrf_v2_qwen` của nó giống hệt từng byte với phiên B (0.3892), khác 0.3915 trong ảnh.
+- **Phương pháp:** Kaggle 2×T4, seed 27, view `nllb13`, notebook v4.0.0. **Thay đổi duy nhất trong cấu hình so với phiên B: `POOL_EXT_K` 400 → 600.** Pool có 1,274,424 cặp (phiên B: 895,409). Tổng thời gian 8.6 giờ (phiên B: 5.6 giờ), riêng `07_scorers` 6.7 giờ.
+- **Recall trên train (scheme A, AR / DE):** pool 0.7248 / 0.7705 → **0.7674 / 0.8179**; cascade học được @100 0.7128 / 0.7531 → 0.7429 / 0.7897; @10 0.4323 / 0.4615 → 0.4354 / 0.4734.
+- **Chỉ số:**
+
+| Thí nghiệm | ID | OOF T1 AR / DE | OOF T2 e2e AR / DE | Δ OOF T1 vs phiên B | Codabench T1 AR | Δ vs phiên B | Δ vs phiên A |
+|---|---|---|---|---|---:|---:|---:|
+| `rrf_v2_qwen` | 1131048 | 0.3161 / 0.3226 | 0.3820 / 0.3890 | +0.0011 / −0.0014 | 0.3915 | +0.0023 | +0.0098 |
+| `ltr_all` | 1131045 | 0.3741 / 0.3954 | 0.4122 / 0.4341 | +0.0100 / +0.0018 | 0.4385 | +0.0033 | +0.0174 |
+| `ltr_ft_nliFT` | 1131046 | 0.3752 / 0.4109 | 0.4682 / 0.5008 | +0.0003 / +0.0086 | 0.4438 | −0.0012 | +0.0102 |
+| `logreg_v4` | 1131043 | 0.3849 / 0.4126 | 0.4803 / 0.5049 | +0.0040 / +0.0046 | 0.4384 | −0.0082 | +0.0041 |
+| `ltr_v4` | 1131047 | 0.3818 / 0.4199 | 0.4752 / 0.5086 | +0.0028 / +0.0037 | **0.4493** | −0.0035 | +0.0124 |
+| `v4_ens` (T2 `stack`) | 1131050 | 0.3847 / 0.4225 | 0.5009 / 0.5227 | +0.0011 / +0.0049 | 0.4401 | **−0.0134** | +0.0018 |
+| `v4_ens_nliFT` (T2 `nliFT`) | 1131049 | 0.3847 / 0.4225 | 0.4783 / 0.5133 | +0.0011 / +0.0049 | 0.4401 | −0.0134 | +0.0018 |
+
+- **Nhận xét:**
+  - **Recall pool tăng rõ (+0.043 / +0.047) nhưng hầu như không chuyển thành điểm T1.** OOF của `v4_ens` chỉ tăng +0.001 (AR) / +0.005 (DE). Chưa có CI ghép cặp giữa hai phiên vì manifest không lưu điểm từng claim; để tham khảo, CI 90% của các so sánh trong cùng phiên rộng khoảng ±0.008.
+  - **Trên test AR, ba thí nghiệm dùng feature `prior` (`logreg_v4`, `ltr_v4`, `v4_ens`) giảm 0.004–0.013, còn ba thí nghiệm không dùng `prior` đổi trong ±0.003.** Đây là quan sát, chưa phải nguyên nhân.
+  - Top 10 test AR của `v4_ens` ở hai phiên trùng trung bình 9.1/10 tài liệu; 65/176 claim có tập top 10 giống hệt. Mức giảm 0.0134 đến từ một số ít thay đổi trên 176 claim, nên có thể một phần là nhiễu. Cũng vì vậy không nên đọc mức tăng +0.0152 của phiên B so với phiên A như một con số chính xác.
+  - Trong phiên C, `v4_ens` thấp hơn `ltr_ft_nliFT` trên test AR (−0.0037), trái chiều với OOF (+0.0095, CI [+0.002, +0.018]). Ở phiên A và B, `v4_ens` đều cao hơn.
+  - Nhận định ở mục phiên B "giới hạn chính bây giờ là pool" không được kết quả này ủng hộ: nới pool thêm gần như không tăng T1. Điểm nghẽn có vẻ nằm ở khâu xếp hạng (recall cascade @100 là 0.743 nhưng Recall@10 OOF AR của `v4_ens` chỉ 0.475).
+- **Đính chính mục "Codabench của v4.0.0 phiên B":** mục đó ghi phiên B nạp cache v3 thay vì output phiên A. **Điều này sai.** Đường dẫn Input trên Kaggle giữ nguyên tên `climatecheck-2027-v3-0-0`, nhưng nội dung là output của phiên liền trước: 682 tệp (phiên A nạp) + 162 shard phiên A chấm = 844 tệp (phiên B nạp). Cùng cách đếm, phiên C nạp 1,482 tệp ≈ 844 + 637 shard của phiên B. Vậy phiên B đã chạy đúng kế hoạch, dùng chung điểm `nliFT` với phiên A, và so sánh A–B không bị lẫn khác biệt điểm `nliFT` như mục đó cảnh báo.
+- **Múi giờ Codabench:** ảnh ghi 17:34, trùng với giờ Việt Nam ngay sau khi tải gói về (17:32). Giờ trong ảnh vì vậy là UTC+7.
+- **Trạng thái:** `POOL_EXT_K=600` đã chạy Kaggle, đã nộp. Đề xuất giữ phiên B (`POOL_EXT_K=400`) làm cấu hình chính: mức tăng OOF của phiên C nhỏ, chưa chứng minh được là vượt nhiễu, trong khi tốn thêm 3 giờ GPU. Lý do không phải là điểm Codabench thấp hơn.
+- **Bước tiếp theo:**
+  - Kiểm tra dấu ✓: nếu đó là bài hiển thị trên leaderboard thì hiện là 1131049 (`v4_ens_nliFT` phiên C), không phải cấu hình chính 1130107 (`v4_ens` phiên B).
+  - Lấy "Scoring output" của 1131050 để có DE và Task 2 (chỉ ghi nhận).
+  - Không mở rộng pool thêm. Ưu tiên v4.1 (LLM gán nhãn Task 2) với các cờ phiên B.
+  - Đề xuất (chưa cài đặt): lưu điểm OOF từng claim vào gói tải về, để tính được CI ghép cặp giữa các phiên.
+
+## 2026-12-18 — v4.0.0 phiên D (`QWEN_EN_POOL=30`): OOF không tăng so với phiên B
+
+- **Nguồn kết quả:** log và manifest người dùng tải từ Kaggle (`outputs/submissions-cc27-v4.0.0-20261218T103223719340Z/`), RUN_ID `cc27-v4.0.0-20261218T103223719340Z`. Chưa thấy submission nào của lần chạy này.
+- **Phương pháp:** như phiên B (`POOL_EXT_K=400`, `NN_POOL_CLAIMS=20`, `STAGE1=True`, seed 27), **chỉ đổi `QWEN_EN_POOL` 0 → 30**: Qwen3-Reranker-4B chấm thêm claim bản dịch tiếng Anh (79,724 cặp, 4 feature mới). Cache nạp 2,127 tệp; mọi scorer cũ chấm lại 0 shard. Tổng thời gian 3.5 giờ, trong đó `07_scorers` 2.9 giờ.
+- **OOF (T1 scheme A, T2 e2e):**
+
+| Thí nghiệm | T1 AR / DE | Δ T1 vs phiên B | T2 e2e AR / DE |
+|---|---|---|---|
+| `rrf_v2_qwen` | 0.3150 / 0.3239 | 0 / 0 | 0.3807 / 0.3902 |
+| `ltr_all` | 0.3610 / 0.3887 | −0.0031 / −0.0049 | 0.4072 / 0.4287 |
+| `ltr_ft_nliFT` | 0.3757 / 0.3983 | +0.0007 / −0.0039 | 0.4672 / 0.4972 |
+| `logreg_v4` | 0.3820 / 0.4047 | +0.0011 / −0.0033 | 0.4763 / 0.5029 |
+| `ltr_v4` | 0.3832 / 0.4141 | +0.0041 / −0.0020 | 0.4756 / 0.5058 |
+| `v4_ens` | 0.3844 / 0.4154 | +0.0007 / −0.0022 | 0.4943 / 0.5216 |
+| `v4_ens_nliFT` | 0.3844 / 0.4154 | +0.0007 / −0.0022 | 0.4755 / 0.5104 |
+
+- **Nhận xét:** thêm điểm Qwen trên bản dịch không cải thiện OOF: `v4_ens` gần như không đổi ở AR và giảm nhẹ ở DE; T2 e2e −0.003 (AR) / +0.000 (DE). Các chênh lệch đều nhỏ, chưa có CI ghép cặp giữa hai phiên.
+- **Trạng thái:** đã chạy Kaggle, chưa nộp. Theo OOF không có lý do chọn cấu hình này; giữ `QWEN_EN_POOL=0`.
+- **Bước tiếp theo:** chạy v4.1 với cờ phiên B. Cache mới nhất dùng được luôn: phiên D đã nạp nó với pool của phiên B mà không phải chấm lại shard cũ nào.
+
+## 2026-12-19 — Codabench của v4.0.0 phiên D (`QWEN_EN_POOL=30`): không tăng so với phiên B; CI ghép cặp OOF giữa các phiên
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp danh sách submission trên Codabench (1131596–1131867, nộp 2026-12-18 23:15 đến 2026-12-19 03:22), đều Finished, kèm nhận xét "kéo pool mạnh hơn không tăng và G1 không tăng". Cột điểm là Task 1 AR; chưa có DE và Task 2. Ảnh bị cắt ở cuối danh sách.
+- **Ghép với lần chạy** (tên ZIP bị cắt, không thấy RUN_ID):
+  - 1131596, 1131599, 1131857–1131859, 1131861 có điểm trùng hệt phiên C (`POOL_EXT_K=600`, mục 1131043–1131050), nên là bài phiên C nộp lại, không phải kết quả mới.
+  - 1131862–1131865 và 1131867 khác mọi phiên cũ. Tôi ghép với phiên D (`cc27-v4.0.0-20261218T103223719340Z`) bằng phép loại trừ: đây là lần chạy duy nhất có trên máy mà chưa có điểm. Có thể xác nhận bằng `rrf_v2_qwen`: của phiên D giống hệt phiên B nên phải ra đúng 0.3892.
+- **Phương pháp:** như mục "v4.0.0 phiên D"; so với phiên B chỉ đổi `QWEN_EN_POOL` 0 → 30.
+- **Codabench T1 AR của phiên D:**
+
+| Thí nghiệm | ID | T1 AR | Δ vs phiên B | Δ OOF T1 AR vs phiên B |
+|---|---|---:|---:|---:|
+| `ltr_all` | 1131863 | 0.4420 | +0.0068 | −0.0031 |
+| `ltr_ft_nliFT` | 1131864 | 0.4481 | +0.0031 | +0.0007 |
+| `logreg_v4` | 1131862 | 0.4456 | −0.0010 | +0.0011 |
+| `ltr_v4` | 1131865 | 0.4518 | −0.0010 | +0.0041 |
+| `v4_ens_nliFT` | 1131867 (dấu ✓) | 0.4528 | −0.0007 | +0.0007 |
+
+  Ảnh không có `v4_ens` của phiên D. Nó cùng thứ hạng với `v4_ens_nliFT` nên T1 phải là 0.4528.
+- **CI ghép cặp OOF T1 so với phiên B** (bootstrap theo claim, 5,000 mẫu, CI 90%, 658 claim; TB = trung bình AR và DE theo từng claim). Tính từ `per_claim_t1_A` trong manifest. **Đính chính mục phiên C và D:** hai mục đó ghi không tính được CI giữa các phiên vì manifest không lưu điểm từng claim; điều này sai, manifest có trường `per_claim_t1_A`.
+
+| `v4_ens` so với phiên B | Δ AR | Δ DE | Δ TB |
+|---|---|---|---|
+| Phiên C (`POOL_EXT_K=600`) | +0.0011 [−0.005, +0.007] | +0.0049 [−0.002, +0.012] | +0.0030 [−0.001, +0.007] |
+| Phiên D (`QWEN_EN_POOL=30`) | +0.0007 [−0.003, +0.005] | −0.0022 [−0.007, +0.002] | −0.0007 [−0.004, +0.002] |
+
+- **Nhận xét:**
+  - Phiên D: OOF và test cùng cho kết quả gần 0 ở cấu hình chính. Qwen trên bản dịch không thêm tín hiệu mới cho `v4_ens`.
+  - Phiên C: OOF có thể nhích nhẹ nhưng CI chứa 0.
+  - Khoảng trống lớn nằm ở xếp hạng: ở phiên B, top 30 của cascade học được chứa 0.624 / 0.658 cặp gold, còn Recall@10 OOF của `v4_ens` là 0.473 / 0.516 (AR / DE).
+- **Trạng thái:** phiên D đã nộp. Giữ phiên B (`POOL_EXT_K=400`, `QWEN_EN_POOL=0`, `v4_ens`, 1130107) làm cấu hình chính, dựa trên OOF. Dừng hướng mở rộng pool và Qwen bản dịch.
+- **Bước tiếp theo:**
+  - Dấu ✓ đang ở 1131867; nếu đó là bài hiển thị trên leaderboard thì đổi về 1130107.
+  - Chạy v4.1 (LLM gán nhãn Task 2) với cờ phiên B.
+  - Đề xuất (chưa cài đặt): scorer mới cho xếp lại top 30, ví dụ fine-tune Qwen3-Reranker theo fold.
+
+## 2026-12-19 — v4.2.0: fine-tune Qwen3-Reranker-4B (LoRA) cho top 30, đã cài đặt và mock-test
+
+- **Nguồn:** người dùng yêu cầu viết mã. Đây không phải submission; chưa có kết quả trên dữ liệu thật.
+- **Mã nguồn:** `notebooks/v4_src/` (VERSION 4.2.0), build ra `notebooks/climatecheck-2027-v4-2.ipynb`. Notebook v4.0.0 và v4.1.0 giữ nguyên. Mô tả đầy đủ: `docs/experiments/v4_notebook.md`, mục 8.
+- **Lý do:** mở rộng pool và Qwen bản dịch không tăng T1; khoảng trống nằm ở xếp hạng trong top 30.
+- **Thay đổi so với v4.0.0 phiên B** (pool, seed 27, fold, feature cũ giữ nguyên):
+  - Scorer mới `qwenft`: Qwen3-Reranker-4B đóng băng fp16 + LoRA (12 layer cuối, hạng 16, alpha 32), loss listwise, nhóm 4 tài liệu, tối đa 2 nhóm mỗi claim, 1 epoch, LR 1e-4. Học 5 fold theo `claim_id`, chấm top 30 của cascade học được; test lấy trung bình 5 model.
+  - Cổng dừng sớm sau fold 0 và 1: nếu `qwenft` không hơn Qwen zero-shot khi xếp lại top 30 thì bỏ phần còn lại.
+  - Thí nghiệm `ltr_v4_qft`, `logreg_v4_qft`, `v4_ens_qft`: chỉ thêm nhóm feature `qwenft`. Manifest có Δ T1 ghép cặp so với thí nghiệm nền (`vs_base`).
+- **Kiểm tra (CPU, mock):** chạy đủ, chạy lại trên cache, cổng không đạt, và dừng vì hết ngân sách rồi chạy tiếp đều qua; CSV chạy tiếp trùng từng byte với chạy liền mạch. LoRA fp16 trên Qwen3 tí hon cho gradient lệch tối đa 0.23% so với fp32.
+- **Trạng thái:** đã cài đặt · mock-test. Chưa chạy GPU, chưa nộp. Chưa biết: bộ nhớ và tốc độ huấn luyện trên T4, tác động lên T1.
+- **Bước tiếp theo:** chạy trên Kaggle với cờ phiên B, ước lượng ≈ 7.5 giờ (≈ 2.5 giờ nếu cổng không đạt). Chọn `v4_ens_qft` khi CI 90% của Δ T1 OOF trung bình hai ngôn ngữ so với `v4_ens` nằm trên 0.
+
+## 2026-12-19 — Phân tích offline trên pool A (ablation prior, CI Task 2, lỗi) và v4.3.0
+
+- **Nguồn:** chạy local trên CPU với dữ liệu thật, theo yêu cầu của người dùng. Không phải submission, không dùng điểm Codabench.
+- **Dữ liệu:** feature của v3 phiên 3 (pool A, 280 ứng viên, NLLB 1.3B), 780 claim train, 658 claim có S/R, 5 fold theo `claim_id`. **Không phải pool B của cấu hình chính**, vì feature pool B chỉ có trên Kaggle.
+- **Phương pháp:** LightGBM 5 seed (27–31, lặp lại với 32–36), logistic regression và ensemble như v4; bỏ từng phần của nhóm `prior`. CI 95%, bootstrap ghép cặp theo claim, 10,000 mẫu, chưa hiệu chỉnh so sánh nhiều lần. Mã: `scripts/paper/run_prior_ablation.py`, `export_local_oof.py`, `analyze_errors.py`, `pick_examples.py`.
+- **Kết quả** (đầy đủ ở `docs/paper/analysis_poolA.md`):
+
+| So sánh | Δ AR | Δ DE | Δ TB |
+|---|---|---|---|
+| T1: `v4_ens` − bỏ prior | +0.0030 [−0.0035, +0.0093] | +0.0121 [+0.0050, +0.0192] | +0.0075 [+0.0023, +0.0129] |
+| T1: như trên, bộ seed khác | +0.0069 [+0.0006, +0.0135] | +0.0126 [+0.0063, +0.0190] | +0.0097 [+0.0048, +0.0147] |
+| T1: 5 seed so với 1 seed, không prior | +0.0019 [−0.0038, +0.0076] | +0.0046 [−0.0010, +0.0100] | +0.0032 [−0.0009, +0.0073] |
+| T2 e2e: `stack` − `nliFT` (hiệu chỉnh lồng fold) | +0.0277 [+0.0143, +0.0422] | +0.0098 [−0.0032, +0.0237] | +0.0188 [+0.0075, +0.0306] |
+| T2 e2e: NLI fine-tune − zero-shot (lồng fold) | +0.0515 [+0.0358, +0.0676] | +0.0594 [+0.0409, +0.0783] | +0.0555 [+0.0402, +0.0709] |
+
+- **Nhận xét:**
+  - Prior có ích cho T1 ở DE và trung bình hai ngôn ngữ; ở AR chỉ một trong hai bộ seed có CI trên 0. Prior không làm T2 tăng rõ.
+  - Prior tăng điểm 346 claim có abstract S/R từng được gán nhãn ở fold khác (TB +0.024) nhưng giảm 312 claim còn lại (TB −0.011 [−0.018, −0.005]). Nhóm chia theo gold nên chỉ để giải thích.
+  - Nếu gán đúng mọi cặp trong top 10, T2 e2e cũng chỉ đạt 0.626 AR / 0.661 DE (hiện 0.487 / 0.516).
+- **Kiểm tra:** T1 khớp harness; T2 và trần khớp `sklearn`. Điểm `v4_ens` (0.3768 / 0.4112) lệch tối đa 0.0002 so với lần chạy offline trước (0.3770 / 0.4111).
+- **v4.3.0:** notebook `notebooks/climatecheck-2027-v4-3.ipynb`, thêm ba thí nghiệm bỏ prior, CI Task 2 và xuất dự đoán OOF. Thuật toán và cờ GPU không đổi. Trạng thái: đã cài đặt · mock-test trên CPU. Chưa chạy Kaggle, chưa nộp.
+- **Bước tiếp theo:** chạy v4.3 với cờ phiên B và `CACHE_IMPORT` là output phiên B hoặc sau, để có cùng các số này trên pool B.
+
+## 2026-12-19 — Thử model dense mạnh hơn (jina-v5-small) cho pool: recall và T1 OOF đều tăng, đo offline
+
+- **Nguồn:** chạy local trên GPU RTX 5050 với dữ liệu thật, theo yêu cầu của người dùng. Không phải submission, không dùng điểm Codabench. Mã: `scripts/dense_trial/`; log, vector và điểm: `outputs/dense_trial/` (không đưa vào git).
+- **Dữ liệu:** toàn corpus, 780 claim train mỗi ngôn ngữ, 658 claim có S/R; bản dịch `nllb13`, 5 fold theo `claim_id`. Bootstrap ghép cặp theo claim, 2,000 mẫu, **CI 90%**, chưa hiệu chỉnh so sánh nhiều lần.
+- **Bước 1, sàng lọc** (mọi abstract gold S/R + 20k abstract ngẫu nhiên), recall@280 AR / DE:
+
+| Model | Truy vấn là bản dịch | Truy vấn là claim gốc | Giấy phép |
+|---|---|---|---|
+| mE5-base (đang dùng) | 0.571 / 0.582 | 0.214 / 0.388 | |
+| Qwen3-Embedding-0.6B | 0.688 / 0.709 | 0.453 / 0.623 | Apache-2.0 |
+| arctic-embed-l-v2.0 | 0.705 / 0.729 | 0.438 / 0.677 | Apache-2.0 |
+| harrier-oss-v1-0.6b | 0.724 / 0.736 | 0.576 / 0.651 | MIT |
+| **jina-embeddings-v5-text-small** | **0.742 / 0.762** | **0.659 / 0.739** | CC-BY-NC-4.0 |
+
+- **Bước 2, recall pool trên toàn corpus.** Giữ pool gốc 280, nối thêm ứng viên xếp theo logistic regression ngoài fold trên 4 nhánh cũ + 2 nhánh jina (claim gốc, bản dịch):
+
+| Pool | Cỡ TB | Recall AR / DE |
+|---|---|---|
+| Gốc (pool A) | 280 | 0.649 / 0.710 |
+| Gốc + 120 RRF + láng giềng (phiên B) | 468 | 0.725 / 0.770 |
+| **Gốc + 120 jina** | **400** | **0.800 / 0.845** |
+| Gốc + 120 jina + láng giềng | 466 | 0.816 / 0.860 |
+
+- **Bước 3, T1 OOF (scheme A, ens LightGBM 5 seed + logreg).** Mọi pool dùng cùng ranker thử, chỉ có cross-encoder zero-shot, độ dài và prior, **không có** Qwen, BGE fine-tune và NLI:
+
+| Ranker thử | Phiên B AR / DE | Gốc + 120 jina AR / DE | Δ AR | Δ DE | Δ TB |
+|---|---|---|---|---|---|
+| MiniLM | 0.3347 / 0.3593 | 0.3473 / 0.3755 | +0.0126 [+0.0051, +0.0198] | +0.0163 [+0.0086, +0.0241] | chưa tính CI |
+| MiniLM + BGE | 0.3484 / 0.3787 | 0.3567 / 0.3880 | +0.0083 [+0.0012, +0.0159] | +0.0093 [+0.0003, +0.0184] | **+0.0088 [+0.0024, +0.0158]** |
+
+- **Các so sánh khác** (MiniLM + BGE, Δ TB): pool phiên B so với gốc +0.0008 [−0.0052, +0.0067]; jina so với +120 RRF cùng cỡ +0.0070 [−0.0005, +0.0147], CI chứa 0; thêm láng giềng vào pool jina +0.0007 [−0.0027, +0.0041].
+- **Kết quả âm:**
+  - Cosine jina làm feature xếp hạng trên pool 280 (đủ feature của `v4_ens`) không giúp: AR +0.0001 [−0.0035, +0.0037], DE −0.0041 [−0.0087, +0.0008].
+  - Thêm 188 ứng viên jina không hơn 120 (MiniLM: 0.3444 / 0.3742 so với 0.3473 / 0.3755).
+- **Kiểm tra:** pool phiên B dựng lại ở local khớp cỡ 468 và recall 0.7248 / 0.7705 của Kaggle. Điểm cross-encoder local khớp Kaggle trên 2,000 cặp (tương quan ≥ 0.999999).
+- **Nhận xét:**
+  - Kết luận "dừng mở rộng pool" ở mục phiên D chỉ đúng với mở rộng bằng RRF trên các nhánh cũ. Ứng viên do nhánh dense mạnh hơn tìm ra có ích.
+  - Mức tăng nhỏ lại khi ranker mạnh lên (TB từ khoảng +0.014 xuống +0.009), nên với `v4_ens` đầy đủ có thể còn nhỏ hơn. Chưa biết là bao nhiêu.
+- **Trạng thái:** đã kiểm chứng offline trên train. Chưa cài vào notebook, chưa chạy Kaggle, chưa nộp.
+- **Chưa biết:** jina chạy fp16 trên T4 (local dùng bf16) có ổn không; phần pool của test chưa được dựng.
+- **Đề xuất:** thêm cờ pool mới cho notebook v4: thay phần RRF 281–400 và láng giềng bằng 120 ứng viên jina, nạp vector đã tính (≈ 0.8 GB) qua Kaggle Dataset. Chỉ chọn làm cấu hình chính khi Δ T1 OOF trung bình so với `v4_ens` phiên B có CI 90% trên 0.
+
+## 2026-12-19 — v4.4.0: pool có ứng viên jina, đã cài đặt và mock-test
+
+- **Nguồn:** người dùng yêu cầu viết mã. Không phải submission; chưa có kết quả xếp hạng trên cấu hình đầy đủ.
+- **Mã nguồn:** `notebooks/v4_src/` (VERSION 4.4.0), build ra `notebooks/climatecheck-2027-v4-4.ipynb`. Các notebook v4.0.0–v4.3.0 giữ nguyên. Mô tả đầy đủ: `docs/experiments/v4_notebook.md`, mục 10.
+- **Thay đổi so với v4.0.0 phiên B:** chỉ đổi pool. Bỏ 120 ứng viên RRF và láng giềng, thêm 120 ứng viên do logistic regression ngoài fold chọn từ 4 nhánh cũ và 2 nhánh `jina-embeddings-v5-text-small`. Seed 27, view `nllb13`, fold, scorer, feature và ranker giữ nguyên.
+- **Dữ liệu jina:** tính local (bf16), đóng gói thành `outputs/dense_trial/kaggle/cc27-jina5s-branches.npz` (23 MB), gắn vào Kaggle dưới dạng Dataset riêng tư.
+- **Kiểm tra:**
+  - Dữ liệu thật, claim train, chạy đúng mã chọn pool của notebook: recall pool 0.6481 / 0.7101 → 0.7952 / 0.8399 (AR / DE). Phiên B: 0.7248 / 0.7705.
+  - Trung bình 50.5/120 ứng viên mới mỗi claim đã có điểm trong cache phiên C, nên không phải chấm lại.
+  - Mock (CPU): tắt jina thì CSV trùng từng byte với v4.3; chạy lại trên cache không chấm lại shard nào; kết hợp với `qwenft` không phải học lại LoRA.
+- **Trạng thái:** đã cài đặt · mock-test. Chưa chạy Kaggle, chưa nộp. Chưa biết: thời gian thật (ước lượng 4–4.5 giờ) và tác động lên T1 của `v4_ens`.
+- **Bước tiếp theo:** chạy trên Kaggle với `CACHE_IMPORT` = output phiên D, rồi so với phiên B bằng `scripts/paper/compare_runs.py`. Chọn pool jina khi CI 90% của Δ T1 trung bình hai ngôn ngữ nằm trên 0.
+
+## 2026-12-19 — v4.1.0 và v4.3.0 chạy xong trên Kaggle: LLM tăng Task 2 OOF, prior có ích trên pool B
+
+- **Nguồn kết quả:** gói người dùng tải từ Kaggle (manifest, log, dự đoán OOF). RUN_ID `cc27-v4.1.0-20261219T030731400450Z` (1.06 giờ) và `cc27-v4.3.0-20261219T030338952774Z` (1.14 giờ). Chưa có điểm Codabench.
+- **Phương pháp:** cờ phiên B (`POOL_EXT_K=400`, `NN_POOL_CLAIMS=20`, `STAGE1=True`, `QWEN_EN_POOL=0`), view `nllb13`, seed 27, 5 fold theo `claim_id`, 2×T4. Cache nạp 2,127 tệp.
+- **Thay đổi so với phiên B:**
+  - Cả hai: thêm `v4_ens_llm` = thứ hạng `v4_ens` + `stack` có xác suất của `Qwen3-4B-Instruct-2507` zero-shot (revision `cdbee75`, 9,566 cặp, khoảng 28 phút, đỉnh bộ nhớ 9.07 GB mỗi GPU).
+  - Riêng v4.3: ba thí nghiệm bỏ nhóm feature `prior` và xuất dự đoán OOF.
+- **Kiểm tra:** các thí nghiệm chung cho CSV trùng từng byte với phiên B; `v4_ens_llm` trùng từng byte giữa hai phiên. `v4_ens` đúng OOF phiên B.
+- **OOF** (CI 90%, bootstrap theo claim; `*` = CI không chứa 0):
+
+| Thí nghiệm | T1 AR / DE | T2 e2e AR / DE |
+|---|---|---|
+| `v4_ens` (phiên B) | 0.3837 / 0.4176 | 0.4975 / 0.5213 |
+| **`v4_ens_llm`** | 0.3837 / 0.4176 | **0.5072 / 0.5366** |
+| `v4_ens_np` (bỏ prior) | 0.3788 / 0.4025 | 0.4902 / 0.5130 |
+| `ltr_v4_np` | 0.3794 / 0.4058 | 0.4734 / 0.4976 |
+| `logreg_v4_np` | 0.3736 / 0.3951 | 0.4604 / 0.4981 |
+
+| So sánh | Δ AR | Δ DE | Δ TB |
+|---|---|---|---|
+| T2: `v4_ens_llm` − `v4_ens` | +0.0097 [+0.0006, +0.0190]* | +0.0153 [+0.0061, +0.0240]* | CI 95%: +0.0125 [+0.0036, +0.0217]* |
+| T1: `v4_ens_np` − `v4_ens` | −0.0049 [−0.0109, +0.0010] | −0.0151 [−0.0206, −0.0095]* | −0.0100 [−0.0145, −0.0054]* |
+
+- **Nhận xét:**
+  - `v4_ens_llm` đạt quy tắc chọn đặt trước ở cả hai ngôn ngữ. Ở AR biên dưới CI 90% sát 0, còn CI 95% chứa 0 ([−0.0011, +0.0205]), nên mức tăng ở AR chưa chắc bằng DE.
+  - LLM đổi 273/1,760 nhãn test AR và 301/1,760 nhãn test DE; thứ hạng giữ nguyên.
+  - LLM một mình, không hiệu chỉnh, đạt macro-F1 0.609 / 0.631 trên cặp train có annotation; `stack` 0.618 và `stack_llm` 0.639 (gộp hai ngôn ngữ).
+  - Trên pool B, prior cũng giúp Task 2 (TB +0.0078, CI 95% [+0.0027, +0.0131]). Trên pool A không thấy rõ điều này.
+  - Prior vẫn lợi cho 346 claim có abstract đã gán nhãn ở fold khác (TB +0.027) và hại 312 claim còn lại (−0.009).
+  - Trên pool B, ensemble không hơn rõ LightGBM đơn (TB +0.0030 [−0.0023, +0.0084], CI 95%).
+- **Phân tích đầy đủ trên pool B:** `docs/paper/analysis_poolB.md`.
+- **Trạng thái:** LLM gán nhãn Task 2 đã chạy Kaggle và kiểm chứng OOF, chưa nộp. Chọn `v4_ens_llm` làm cấu hình chính thay `v4_ens` phiên B, dựa trên OOF.
+- **Bước tiếp theo:**
+  - Nộp `v4_ens_llm` (cấu hình chính) và `v4_ens_np` (số test cho ablation prior, chỉ để báo cáo). Các ZIP còn lại trùng phiên B, không cần nộp lại.
+  - Chạy v4.4 (pool jina) và v4.2 (`qwenft`) với `CACHE_IMPORT` = output v4.3, để có sẵn điểm LLM của cặp train.
+
+## 2026-12-19 — Codabench của v4.3.0: `v4_ens_llm` (1132402) Task 2 AR 0.5188 / DE 0.5280, cao nhất đến nay; bản bỏ prior (1132403) thấp hơn nhẹ
+
+- **Nguồn kết quả:** người dùng báo qua ảnh chụp danh sách submission và hai ảnh "Scoring output", nộp 2026-12-19 12:18, đều Finished. Ghép ảnh với ID theo `AR-Task1-Score` (0.4535 và 0.4471).
+- **Phương pháp:** như mục "v4.1.0 và v4.3.0 chạy xong trên Kaggle", RUN_ID `cc27-v4.3.0-20261219T030338952774Z`. So với mốc 1130107 (`v4_ens` phiên B): 1132402 chỉ đổi nhãn Task 2; 1132403 chỉ bỏ nhóm feature `prior`.
+- **Chỉ số** (Δ so với 1130107):
+
+| Chỉ số | `v4_ens` B (1130107) | `v4_ens_llm` (1132402) | Δ | `v4_ens_np` (1132403) | Δ |
+|---|---:|---:|---:|---:|---:|
+| AR Task 1 | 0.453516 | 0.453516 | 0 | 0.447111 | −0.0064 |
+| AR Recall@2 | 0.500000 | 0.500000 | 0 | 0.475904 | −0.0241 |
+| AR Recall@5 | 0.440763 | 0.440763 | 0 | 0.447390 | +0.0066 |
+| AR Recall@10 | 0.476437 | 0.476437 | 0 | 0.471627 | −0.0048 |
+| AR B-pref | 0.396864 | 0.396864 | 0 | 0.393524 | −0.0033 |
+| AR Task 2 | 0.503561 | **0.518829** | **+0.0153** | 0.497861 | −0.0057 |
+| AR Macro-F1 | 0.630350 | 0.670350 | +0.0400 | 0.635586 | +0.0052 |
+| AR Weighted-F1 | 0.675261 | 0.703142 | +0.0279 | 0.681779 | +0.0065 |
+| DE Task 1 | 0.504108 | 0.504108 | 0 | 0.502974 | −0.0011 |
+| DE Recall@2 | 0.539157 | 0.539157 | 0 | 0.545181 | +0.0060 |
+| DE Recall@5 | 0.495783 | 0.495783 | 0 | 0.491968 | −0.0038 |
+| DE Recall@10 | 0.544356 | 0.544356 | 0 | 0.540883 | −0.0035 |
+| DE B-pref | 0.437137 | 0.437137 | 0 | 0.433867 | −0.0033 |
+| DE Task 2 | 0.523720 | **0.527971** | **+0.0043** | 0.521676 | −0.0020 |
+| DE Macro-F1 | 0.620994 | 0.627667 | +0.0067 | 0.617274 | −0.0037 |
+| DE Weighted-F1 | 0.645120 | 0.647316 | +0.0022 | 0.638657 | −0.0065 |
+
+- **Nhận xét:**
+  - LLM gán nhãn tăng Task 2 ở cả hai ngôn ngữ, cùng chiều với OOF (+0.0097 / +0.0153). Độ lớn đảo lại: test tăng nhiều ở AR, ít ở DE.
+  - Khác với `stack`, LLM cũng tăng Macro-F1 và Weighted-F1 trên cặp có annotation. Với AR, hai chỉ số này (0.670 / 0.703) cao hơn cả `ltr_ft_nliFT` phiên B (0.648 / 0.698); với DE thì vẫn thấp hơn (0.628 / 0.647 so với 0.646 / 0.674).
+  - Bỏ prior làm giảm Task 1 ở cả hai ngôn ngữ, cùng chiều với OOF (−0.0049 / −0.0151), nhưng ở DE mức giảm trên test rất nhỏ. Ở AR, phần giảm chủ yếu đến từ Recall@2.
+  - Test chỉ có 176 claim mỗi ngôn ngữ và không có CI, nên các chênh lệch cỡ này chỉ xác nhận chiều, không xác nhận độ lớn.
+- **Kiểm tra:** Task 1 bằng trung bình bốn chỉ số con; Task 1 của 1132402 trùng 1130107, đúng như thiết kế.
+- **Trạng thái:** `v4_ens_llm` đã nộp, là cấu hình chính (chọn theo OOF trước khi nộp). Ablation prior đã có số test.
+- **Bước tiếp theo:**
+  - Dấu ✓ trong ảnh đang ở 1132403 (bản bỏ prior). Nếu đó là bài hiển thị trên leaderboard thì chuyển sang 1132402.
+  - Chạy v4.4 (pool jina) và v4.2 (`qwenft`) với `CACHE_IMPORT` = output v4.3.
+
+## 2026-12-19 — v4.4.0 (pool jina) chạy xong trên Kaggle: T1 OOF của `v4_ens` tăng ở cả hai ngôn ngữ, đạt quy tắc chọn
+
+- **Nguồn kết quả:** gói người dùng tải từ Kaggle (manifest, log, dự đoán OOF). RUN_ID `cc27-v4.4.0-20261219T051838683230Z`, 2.80 giờ (ước lượng trước là 4–4.5). Chưa nộp, chưa có điểm Codabench.
+- **Phương pháp:** pool gốc 280 + 120 ứng viên jina (`JINA_POOL=120`, `POOL_EXT_K=0`, `NN_POOL_CLAIMS=0`), `STAGE1=True`, `QWEN_EN_POOL=0`, view `nllb13`, seed 27, 5 fold theo `claim_id`, 2×T4. Sáu thí nghiệm, **không có `v4_ens_llm`**.
+- **Thay đổi so với phiên B:** chỉ đổi pool. Đối chiếu manifest: phiên bản mô hình, thư viện, mã băm dữ liệu và các cờ khác đều giống.
+- **Kiểm tra:** log không có lỗi và không học lại fold nào; 42% cặp mới của BGE/MiniLM lấy lại điểm cũ, đúng dự kiến. ZIP `v4_ens` có 176 claim × 10 hạng mỗi ngôn ngữ, không trùng abstract.
+- **Recall pool** (AR / DE): 0.7937 / 0.8387 với 400 ứng viên mỗi claim; phiên B 0.7248 / 0.7705 với 468.
+- **OOF** (mốc là cùng thí nghiệm ở phiên B):
+
+| Thí nghiệm | T1 AR / DE phiên B | T1 AR / DE pool jina | Δ T1 TB [CI 90%] | T2 e2e AR / DE pool jina |
+|---|---|---|---|---|
+| **`v4_ens`** | 0.3837 / 0.4176 | **0.3979 / 0.4307** | **+0.0136 [+0.0070, +0.0202]** | 0.5062 / 0.5306 |
+| `logreg_v4` | 0.3809 / 0.4079 | 0.3957 / 0.4254 | +0.0161 [+0.0094, +0.0231] | 0.4902 / 0.5183 |
+| `ltr_v4` | 0.3790 / 0.4162 | 0.3869 / 0.4246 | +0.0082 [+0.0011, +0.0152] | 0.4764 / 0.5151 |
+| `ltr_ft_nliFT` | 0.3749 / 0.4022 | 0.3813 / 0.4126 | +0.0084 [+0.0014, +0.0157] | 0.4763 / 0.5073 |
+| `rrf_v2_qwen` | 0.3150 / 0.3239 | 0.3163 / 0.3223 | −0.0002 [−0.0058, +0.0055] | 0.3874 / 0.3894 |
+
+- **Từng ngôn ngữ, `v4_ens`:** T1 AR +0.0142 [+0.0064, +0.0220], DE +0.0131 [+0.0042, +0.0221] (CI 90%). CI 95% cũng trên 0 ở AR, DE và TB.
+- **Task 2 e2e** (bootstrap theo claim, 10,000 mẫu, CI 90%):
+
+| So sánh | Δ AR | Δ DE | Δ TB |
+|---|---|---|---|
+| `v4_ens` pool jina − `v4_ens` phiên B | +0.0087 [+0.0012, +0.0163] | +0.0093 [+0.0017, +0.0170] | +0.0090 [+0.0031, +0.0150] |
+| `v4_ens` pool jina − `v4_ens_llm` phiên B | −0.0010 [−0.0126, +0.0105] | −0.0060 [−0.0172, +0.0050] | −0.0035 [−0.0129, +0.0058] |
+
+- **Nhận xét:**
+  - Δ T1 TB có CI 90% trên 0, nên pool jina đạt quy tắc chọn đặt trước và thay pool B trong cấu hình chính.
+  - Task 2 chưa hơn bài đã nộp `v4_ens_llm`, vì phiên này thiếu LLM gán nhãn. Cấu hình cần nộp là pool jina + `v4_ens_llm`, chưa chạy.
+  - Recall pool tăng +0.069 / +0.068 nhưng R@10 của `v4_ens` chỉ tăng +0.017 / +0.012. Tỷ lệ cặp S của AR nằm ngoài pool giảm từ 27.0% xuống 19.2%, còn tỷ lệ kẹt ở hạng > 30 tăng từ 9.5% lên 14.7%. Phần mất thêm giờ nằm ở xếp hạng.
+  - RRF không hưởng lợi từ pool mới; các ranker học được đều tăng ở TB.
+  - Trên pool này ensemble hơn LightGBM đơn (TB +0.0085, CI 95% [+0.0033, +0.0139]), khác với phiên B.
+  - Pool jina và các cấu hình trước đều được chọn trên cùng 5 fold, nên mức tăng OOF có thể hơi lạc quan.
+- **Phân tích đầy đủ:** `docs/paper/analysis_poolJ.md`. So Task 2 giữa hai phiên: `scripts/paper/compare_runs_t2.py`.
+- **Trạng thái:** đã chạy Kaggle và kiểm chứng OOF, chưa nộp.
+- **Bước tiếp theo:**
+  - Chạy lại notebook v4.4 với `CACHE_IMPORT` = output của phiên này và thêm `"v4_ens_llm"` vào `RUN_EXPERIMENTS`, rồi nộp `v4_ens_llm`. Ước lượng khoảng 45–60 phút.
+  - Sau đó chạy `qwenft` (v4.2) trên pool jina, vì phần còn mất nằm ở xếp hạng.
+
+## 2026-12-19 — v4.2.0 lỗi khi nạp model trên Kaggle; sửa ở v4.2.1 và v4.4.1 (mock-test)
+
+- **Nguồn:** traceback người dùng gửi lúc 13:17. Không phải submission, không có kết quả `qwenft`.
+- **Lỗi:** v4.2.0 dừng ở bước học `qwenft`, trước khi học bước nào: `NotImplementedError: Cannot copy out of meta tensor`.
+- **Nguyên nhân:** hai luồng (mỗi GPU một luồng) cùng gọi `from_pretrained`. Checkpoint Qwen3-Reranker-4B không có `lm_head` riêng (dùng chung embedding), và bước gắn hai trọng số này bị tranh chấp nên `lm_head` kẹt ở thiết bị meta. Thử trên Qwen3 tí hon với `transformers` 5.20.2 (bản trên Kaggle): hai luồng hỏng 120/120 lần, có khóa thì đúng 120/120.
+- **Sửa:** khóa để các luồng nạp model lần lượt, dừng sớm nếu còn trọng số ở thiết bị meta, và ghi rõ fp32 khi khởi tạo LoRA. Thuật toán và tham số không đổi.
+- **Notebook:**
+  - `notebooks/climatecheck-2027-v4-2.ipynb` sửa tại chỗ thành v4.2.1 (pool B).
+  - `notebooks/climatecheck-2027-v4-4-1.ipynb` (mới, v4.4.1): pool jina, mặc định chạy thêm `v4_ens_llm`, ba thí nghiệm `_qft` và `v4_ens_qft_llm` (thứ hạng `v4_ens_qft` + nhãn LLM). Notebook v4.4.0 giữ nguyên.
+- **Kiểm tra (mock CPU, hai luồng giả lập hai GPU):**
+  - v4.2.0 hỏng với đúng lỗi trên; v4.2.1 và v4.4.1 chạy hết.
+  - v4.2.1 chạy hai luồng và một luồng: LoRA cả 5 fold và CSV cả 8 thí nghiệm trùng nhau.
+  - v4.4.1 so với v4.4.0: CSV của 6 thí nghiệm chung trùng từng byte.
+- **Trạng thái:** đã cài đặt · mock-test. Chưa chạy GPU sau khi sửa. Chưa biết: bộ nhớ và tốc độ học LoRA 4B trên T4.
+- **Bước tiếp theo:** chạy v4.4.1 với `CACHE_IMPORT` = output v4.4.0 (RUN_ID `cc27-v4.4.0-20261219T051838683230Z`) và Dataset jina. Lượt này thay cho lượt ngắn chỉ có `v4_ens_llm` và lượt v4.2 riêng đã đề xuất ở mục trước.
+
+## 2026-12-20 — v5.0.0: tách pipeline thành 9 notebook độc lập, thêm 5 nhánh truy hồi và agent (đã cài đặt · mock-test · một phần trên dữ liệu thật)
+
+- **Nguồn:** chạy trên máy. Không phải submission, chưa chạy Kaggle, **chưa có T1/T2**.
+- **Phương pháp:** mỗi notebook làm một bước và trao đổi qua tệp Parquet cùng định dạng (`claim_id, lang, abstract_id, score, rank, retriever`, tối đa 600 abstract mỗi claim).
+  - `00` dữ liệu dùng chung: 394,269 abstract, 1,912 claim, 6,046 nhãn, dùng lại bản dịch NLLB-1.3B của V4.4 và 5 fold cũ.
+  - `01` BM25, BM25 từ hiếm, BM25-RM3, SPLADE. `02` e5, jina-v5-small, Qwen3-Embedding-0.6B. `03` PageRank trên đồ thị thực thể. `04` ColBERTv2. `05` HyDE, nhiều truy vấn, tách mệnh đề.
+  - `06` gộp ứng viên ngoài fold (pool `V44`, `E0`–`E4`, kích thước 400). `07` agent dùng LLM để quyết định tìm thêm (`E5`, kèm `E5_control`). `08` rerank, gán nhãn, xuất ZIP.
+- **Thay đổi so với v4.4.1:** scorer, feature, ranker và bộ gán nhãn giữ nguyên. Pool đọc từ notebook 06/07; điểm phần mở rộng được lưu theo từng cặp để dùng lại giữa các pool. v4.4.1 chưa từng chạy trên Kaggle; `08` với `POOL_EXPERIMENT="V44"` thay cho lượt đó.
+- **Kết quả recall, dữ liệu thật, toàn corpus (train):**
+
+| Pool (400) | AR | DE | Δ TB so với dòng trên [CI 90%] |
+|---|---|---|---|
+| `V44` | 0.7956 | 0.8402 | khớp V4.4 offline (0.7952 / 0.8399) |
+| + BM25-RM3 | 0.8050 | 0.8468 | +0.0080 [+0.0033, +0.0128] |
+| + graph | 0.8041 | 0.8456 | −0.0011 [−0.0042, +0.0019] |
+
+| Nhánh, recall@600 | AR | DE |
+|---|---|---|
+| jina, truy vấn dịch | 0.811 | 0.832 |
+| jina, truy vấn gốc | 0.759 | 0.807 |
+| BM25 | 0.689 | 0.740 |
+| BM25-RM3 | 0.696 | 0.738 |
+| graph | 0.449 | 0.465 |
+
+- **Chạy thử checkpoint thật trên tập con (12,217 abstract, 132 claim):** recall@50 AR / DE: ColBERT 0.931 / 0.935, SPLADE 0.911 / 0.932, jina 0.903 / 0.877, Qwen3 0.880 / 0.857, HyDE 0.864 / 0.894, BM25 0.748 / 0.796. LLM ở đây là Qwen3-0.6B, không phải bản 4B. Số này không so được với toàn corpus.
+- **Mock:** chuỗi 00 → 08 chạy hết. Với cùng cache và pool V4.4, `08` cho bảng feature trùng từng bit và CSV `ltr_*`, `rrf` trùng; `logreg_v4` và ensemble lệch 6–13 trên 240 dòng do sai số số học.
+- **Nhận xét:** graph chưa cho thấy lợi ích. RM3 tăng recall ít. ColBERT và SPLADE đáng chạy trên toàn corpus. Recall tăng chưa chắc kéo theo T1 (xem mục v4.4).
+- **Chưa biết:** T1 OOF của mọi pool V5; SPLADE, ColBERT, Qwen3-Embedding, nhánh sinh và agent trên toàn corpus; hành vi của bản LLM 4B với ngưỡng của agent; thời gian và bộ nhớ thật trên T4.
+- **Đổi đường dẫn:** các mục cũ trong nhật ký này vẫn ghi đường dẫn cũ. `notebooks/climatecheck-2027*.ipynb`, `notebooks/v3_src/`, `notebooks/v4_src/` nay nằm trong `notebooks/archive/`. Thư mục `ClimateCheck2027_Context_Handoff_Updated/` nay ở `docs/handoff/2026-12-10/original/`.
+- **Bước tiếp theo:** chạy theo thứ tự ở `docs/experiments/v5_notebooks.md`; ưu tiên `08` với pool `V44` để có mốc `v4_ens_llm` và `qwenft`.
+
+## 2026-12-20 — v5.0.0 notebook 08 lỗi khi đọc claim trên Kaggle; sửa để chỉ cần output notebook 00 (mock-test)
+
+- **Nguồn:** traceback người dùng gửi (RUN_ID `cc27-v5.0.0-V44-20261220T070715270537Z`, 2×T4). Không phải submission, chưa có kết quả.
+- **Lỗi:** `FileNotFoundError: Kiểm tra đường dẫn test/ar`, ở bước đọc dữ liệu, trước khi chấm điểm.
+- **Nguyên nhân:** 08 đọc lại dữ liệu gốc của cuộc thi dù notebook 00 đã chuẩn hóa. Corpus và claim nằm ở hai Dataset khác nhau; lần này 08 tìm được corpus nhưng không thấy tệp claim nào. Nhiều khả năng Dataset claim chưa được gắn (suy từ log, chưa xem danh sách Input).
+- **Sửa:** 08 đọc corpus, claim, nhãn và fold từ `shared/` của notebook 00, không cần gắn dữ liệu gốc. Thiếu tệp thì dừng ngay ở bước `checks`. Thuật toán và tham số không đổi.
+- **Kiểm tra:**
+  - Dữ liệu thật: corpus, claim, nhãn, fold và thứ tự của chúng trùng hoàn toàn với cách đọc cũ. Khóa chỉ mục BM25 tính từ mã băm của V4.4 trùng tên tệp trong cache V3.
+  - Mock: 22/22 CSV nộp bài của bản trước và sau khi sửa trùng từng byte.
+  - Dữ liệu thật, toàn corpus, chạy trên máy từ bước đọc dữ liệu đến dựng pool, chỉ với output 00, 06 và cache: chạy hết. Recall pool `V44` 0.7956 / 0.8402 (AR / DE), khớp notebook 06. Pool gốc tính lại lệch 984 / 535,360 ứng viên (0.18%, ngưỡng dừng 2%). Tìm BM25 và e5 mất khoảng 18 phút trên máy.
+- **Đã biết thêm từ log:** 00 và 06 đã có output trên Kaggle; cache nạp được 2,851 tệp (v4.4.0 nạp 2,210 tệp ở đầu phiên).
+- **Trạng thái:** đã cài đặt · mock-test. Các bước chấm điểm của 08 chưa chạy trên GPU với dữ liệu thật.
+
+## 2026-12-21 — v5.0.0, pool `V44` (6 nhánh của V4.4, chưa phải 5 nhánh mới): `ltr_v4_qft` T1 AR = 0.4530; qwenft chưa đạt quy tắc chọn
+
+- **Nguồn kết quả:** ảnh chụp danh sách submission người dùng gửi: 11 submission 1135782–1135800, nộp 2026-12-21 00:33–00:35 (chưa biết múi giờ), đều Finished. OOF lấy từ gói `outputs/submissions-cc27-v5.0.0-V44-20261220T073632306908Z/`. Cột điểm là Task 1 AR; chưa có DE và Task 2.
+- **Lượt chạy này dùng pool nào:** log và manifest ghi `POOL_EXPERIMENT="V44"`, nhánh `bm25, bm25_rare, e5_en, e5_orig, jina_en, jina_orig`. **SPLADE, RM3, Qwen3-Embedding, graph, ColBERT, HyDE và agent không có trong kết quả này.** Pool của kiến trúc 5 nhánh là `E4`, chưa chạy qua notebook 08.
+- **Phương pháp:** notebook 08 (bản đọc dữ liệu gốc, trước khi sửa ngày 2026-12-20), RUN_ID `cc27-v5.0.0-V44-20261220T073632306908Z`, 2×T4, khoảng 8.8 giờ (bước `finetune` 7.7 giờ). View `nllb13`, seed 27, 5 fold theo `claim_id`, `STAGE1=True`. Pool 400, recall 0.7935 / 0.8395 (AR / DE).
+- **Thay đổi so với v4.4.0:** cùng 6 nhánh, pool dựng ở notebook 06; thêm nhãn LLM (`v4_ens_llm`) và Qwen3-Reranker-4B fine-tune LoRA (`_qft`), lần đầu chạy xong trên GPU.
+- **Ghép tên:** tên ZIP bị cắt trên Codabench. Tôi ghép theo thứ tự nộp, trùng thứ tự bảng chữ cái của 11 tệp. Hai bài `logreg_v` (0.4387, 0.4450) chỉ phân biệt được bằng thứ tự này.
+
+| Thí nghiệm | ID | OOF T1 AR / DE | OOF T2 e2e AR / DE | Test T1 AR | Test T1 AR, pool B |
+|---|---|---|---|---|---|
+| `rrf_v2_qwen` | 1135789 | 0.3155 / 0.3224 | 0.3848 / 0.3895 | 0.3801 | 0.3892 |
+| `ltr_ft_nliFT` | 1135784 | 0.3765 / 0.4129 | 0.4728 / 0.5089 | 0.4472 | 0.4450 |
+| `ltr_v4` | 1135786 | 0.3861 / 0.4188 | 0.4770 / 0.5120 | 0.4510 | 0.4528 |
+| `logreg_v4` | 1135782 | 0.3963 / 0.4244 | 0.4894 / 0.5162 | 0.4387 | 0.4466 |
+| `v4_ens` | 1135790 | 0.3957 / 0.4286 | 0.5033 / 0.5255 | 0.4445 | 0.4535 |
+| `v4_ens_nliFT` | 1135796 | 0.3957 / 0.4286 | 0.4827 / 0.5198 | 0.4445 | 0.4535 |
+| `v4_ens_llm` | 1135793 | 0.3957 / 0.4286 | 0.5145 / 0.5436 | 0.4445 | 0.4535 |
+| `ltr_v4_qft` | 1135787 | 0.3904 / 0.4275 | 0.4788 / 0.5118 | 0.4530 | — |
+| `logreg_v4_qft` | 1135783 | 0.4021 / 0.4259 | 0.4886 / 0.5142 | 0.4450 | — |
+| `v4_ens_qft` | 1135798 | 0.4028 / 0.4302 | 0.5053 / 0.5248 | 0.4487 | — |
+| `v4_ens_qft_llm` (✓) | 1135800 | 0.4028 / 0.4302 | 0.5189 / 0.5411 | 0.4487 | — |
+
+- **So sánh ghép cặp trên OOF (CI 90%):**
+
+| So sánh | Δ AR | Δ DE | Δ TB |
+|---|---|---|---|
+| T1: `v4_ens_qft` − `v4_ens` | +0.0071 [+0.0018, +0.0130] | +0.0016 [−0.0043, +0.0076] | +0.0044 [−0.0003, +0.0088] |
+| T1: `v4_ens` − `v4_ens` pool B | +0.0121 [+0.0047, +0.0195] | +0.0110 [+0.0015, +0.0204] | +0.0115 [+0.0050, +0.0181] |
+| T1: `v4_ens` − `v4_ens` v4.4 | −0.0022 [−0.0060, +0.0016] | −0.0021 [−0.0059, +0.0017] | −0.0021 [−0.0048, +0.0006] |
+| T2: `v4_ens_llm` − `v4_ens` | +0.0112 [+0.0016, +0.0207] | +0.0181 [+0.0091, +0.0272] | +0.0146 [+0.0069, +0.0226] |
+| T2: `v4_ens_llm` − `v4_ens_llm` v4.3 (pool B) | +0.0073 [−0.0001, +0.0148] | +0.0069 [−0.0004, +0.0141] | +0.0071 [+0.0014, +0.0128] |
+
+- **Nhận xét:**
+  - Không vượt điểm test cao nhất đến nay (0.4535, pool B). Pool jina hơn pool B trên OOF nhưng không hơn trên test AR: −0.0090 ở `v4_ens`. Sai số chuẩn của Δ này trên 166 claim test khoảng 0.009, nên mức giảm nằm trong nhiễu; test cũng không xác nhận mức tăng OOF.
+  - qwenft tự nó hơn Qwen zero-shot rõ (TB +0.039), nhưng thêm vào ensemble chỉ tăng ít. CI 90% của Δ TB chạm 0 nên **không đạt quy tắc chọn đặt trước**; cấu hình theo quy tắc là `v4_ens_llm`. Test AR tăng cùng chiều ở cả ba cặp (+0.0020 đến +0.0063).
+  - Thứ tự OOF và test T1 AR gần như không khớp (Spearman 0.12 trên 8 thứ hạng khác nhau): các cấu hình mạnh cách nhau ít hơn nhiễu của test.
+- **Trạng thái:** đã chạy Kaggle, đã nộp, đã kiểm chứng trên OOF. Cấu hình chính theo quy tắc: `v4_ens_llm` trên pool `V44`.
+- **Chưa biết:** T1 DE và Task 2 trên test của 11 bài; notebook 01 đã chạy SPLADE, 02 đã chạy Qwen3 và 04, 05, 07 đã chạy trên Kaggle hay chưa; kết quả của pool `E4`.
+- **Bước tiếp theo:**
+  - Xem `fusion/experiments.csv` của notebook 06 để biết pool `E0`–`E4` có recall tăng so với `V44` không.
+  - Nếu có, chạy 08 với pool đó, gắn output lượt này làm Input và bỏ bốn thí nghiệm `_qft` (chưa đạt quy tắc, tốn 7.7 giờ).
+  - Lấy "Scoring output" của 1135793 để có DE và Task 2.
+
+## 2026-12-21 — v5.0.0 notebook 06 với đủ 16 nhánh: pool `E4` tăng recall +0.043 so với `V44`
+
+- **Nguồn:** người dùng gửi `fusion/experiments.csv` của notebook 06 chạy trên Kaggle (RUN_ID chưa biết). Không phải submission, chưa có T1.
+- **Phương pháp:** gộp ứng viên học ngoài fold, 5 fold theo `claim_id`, pool gốc 280 + 120 ứng viên. Recall trên claim train, cặp Supports/Refutes. Số nhánh khớp cấu hình đầy đủ của 01–05, tức SPLADE, RM3, Qwen3-Embedding, graph, ColBERT và nhánh sinh đều đã chạy trên toàn corpus.
+
+| Pool | Số nhánh | Recall AR | Recall DE | Δ TB so với `V44` [CI 90%] |
+|---|---|---|---|---|
+| `V44` | 6 | 0.7935 | 0.8395 | mốc |
+| `E0` sparse + dense | 10 | 0.8228 | 0.8632 | +0.0265 [+0.0182, +0.0350] |
+| `E1` = E0 + graph | 11 | 0.8230 | 0.8638 | +0.0269 [+0.0190, +0.0352] |
+| `E2` = E0 + ColBERT | 11 | 0.8374 | 0.8774 | +0.0409 [+0.0306, +0.0514] |
+| `E3` = E0 + sinh | 14 | 0.8303 | 0.8698 | +0.0335 [+0.0250, +0.0421] |
+| `E4` = tất cả | 16 | 0.8388 | 0.8799 | +0.0428 [+0.0329, +0.0528] |
+
+- **Nhận xét** (hiệu giữa hai pool khác `V44` là hiệu của hai điểm ước lượng, chưa có CI ghép cặp):
+  - Cả năm pool đều tăng recall rõ ở cùng kích thước 400.
+  - ColBERT đóng góp nhiều nhất trên E0 (+0.014), nhánh sinh +0.007, graph +0.0004. Graph gần như không giúp, giống phép thử trên máy.
+  - `E4` chỉ hơn `E2` +0.002: khi đã có ColBERT, nhánh sinh và graph thêm rất ít.
+- **Quyết định (trước khi có T1):** chạy notebook 08 với `E4`, vì recall cao nhất, là kiến trúc đầy đủ và là nền của `E5`. Quy tắc nhận: CI 90% của Δ T1 OOF TB (`v4_ens_llm`, so với `V44`) nằm trên 0. Không chạy 08 cho mọi pool rồi chọn pool cao nhất.
+- **Chưa biết:** T1/T2 của `E4`. Lần trước recall tăng 0.069 chỉ kéo T1 tăng 0.014, nên mức tăng T1 ở đây có thể nhỏ.
+
+## 2026-12-21 — v5.0.0, pool `E4` (đủ 5 nhánh, 16 danh sách): recall +0.043 nhưng T1 không tăng; **không đạt quy tắc nhận**
+
+- **Nguồn kết quả:** ảnh chụp danh sách submission người dùng gửi: 7 submission 1137972–1137981, nộp 2026-12-21 14:25–14:27 (chưa biết múi giờ), đều Finished. OOF lấy từ gói `outputs/submissions-cc27-v5.0.0-E4-20261220T193601532899Z/`. Cột điểm hiểu là Task 1 AR như các lần trước; chưa có DE và Task 2.
+- **Phương pháp:** notebook 08, `POOL_EXPERIMENT="E4"`, RUN_ID `cc27-v5.0.0-E4-20261220T193601532899Z`, 2×T4, 2.4 giờ (dùng lại cache). View `nllb13`, seed 27, 5 fold theo `claim_id`, `STAGE1=True`, pool 400, recall 0.8388 / 0.8799 (AR / DE).
+- **Thay đổi so với lượt `V44`:** 120 ứng viên mở rộng chọn từ 16 danh sách thay vì 6. Bỏ bốn thí nghiệm `_qft`. Scorer, feature và ranker giữ nguyên.
+
+| Thí nghiệm | ID | OOF T1 AR / DE | OOF T2 e2e AR / DE | Test T1 AR `E4` | Test `V44` | Test pool B |
+|---|---|---|---|---|---|---|
+| `rrf_v2_qwen` | 1137977 | 0.3192 / 0.3227 | 0.3868 / 0.3897 | 0.3828 | 0.3801 | 0.3892 |
+| `ltr_ft_nliFT` | 1137974 | 0.3815 / 0.4134 | 0.4805 / 0.5125 | 0.4481 | 0.4472 | 0.4450 |
+| `ltr_v4` | 1137975 | 0.3902 / 0.4245 | 0.4852 / 0.5141 | 0.4502 | 0.4510 | 0.4528 |
+| `logreg_v4` (✓) | 1137972 | 0.3962 / 0.4237 | 0.4967 / 0.5163 | 0.4458 | 0.4387 | 0.4466 |
+| `v4_ens` | 1137978 | 0.3966 / 0.4275 | 0.5085 / 0.5275 | 0.4478 | 0.4445 | 0.4535 |
+| `v4_ens_nliFT` | 1137981 | 0.3966 / 0.4275 | 0.4912 / 0.5169 | 0.4478 | 0.4445 | 0.4535 |
+| `v4_ens_llm` | 1137979 | 0.3966 / 0.4275 | 0.5241 / 0.5433 | 0.4478 | 0.4445 | 0.4535 |
+
+- **So sánh ghép cặp trên OOF, `E4` − `V44` (CI 90%):**
+
+| So sánh | Δ AR | Δ DE | Δ TB |
+|---|---|---|---|
+| T1 `v4_ens` (= `v4_ens_llm`) | +0.0009 [−0.0055, +0.0071] | −0.0011 [−0.0066, +0.0044] | −0.0001 [−0.0045, +0.0043] |
+| T1 `ltr_v4` | +0.0041 [−0.0025, +0.0109] | +0.0056 [−0.0010, +0.0122] | +0.0049 [−0.0003, +0.0101] |
+| T1 `logreg_v4` | −0.0001 [−0.0058, +0.0058] | −0.0007 [−0.0054, +0.0041] | −0.0004 [−0.0042, +0.0036] |
+| T2 `v4_ens_llm` | +0.0096 [+0.0029, +0.0164] | −0.0003 [−0.0065, +0.0061] | +0.0047 [+0.0000, +0.0095] |
+
+- **Phần recall tăng mất ở đâu** (`v4_ens`, OOF, 3,700 cặp S/R của AR và DE; `scripts/paper/pool_funnel.py`):
+
+| Số cặp S/R | `V44` | `E4` | Δ |
+|---|---|---|---|
+| trong pool | 3,006 | 3,168 | +162 |
+| top 30 | 2,503 | 2,566 | +63 |
+| top 10 | 1,778 | 1,791 | +13 |
+| top 2 | 708 | 689 | −19 |
+
+- **Nhận xét:**
+  - `E4` đưa 230 cặp S/R mới vào pool và làm rơi 68 cặp. Chỉ 39/230 cặp mới (17%) lên top 10, hạng trung vị 28. Cặp đã có trong pool `V44` vào top 10 với tỷ lệ 59%.
+  - Top 10 đổi 1,673 chỗ: 85 cặp S/R vào, 72 cặp ra. 92% abstract mới vào top 10 không có nhãn nên metric tính như không liên quan; chưa biết bao nhiêu trong số đó liên quan thật.
+  - Ranker không nhận hạng hay điểm của 12 nhánh mới. Bảng feature của notebook 08 chỉ có BM25, BM25 từ hiếm và e5 (đối chiếu mã và danh sách 66 feature trong manifest). Lượt `V44` cũng vậy với jina. Việc này có gây ra kết quả hay không **chưa được kiểm chứng**; thử cosine jina làm feature trên pool A trước đây không thấy ích.
+  - Trên test, `v4_ens` tăng +0.0033 so với `V44` và thấp hơn pool B 0.0057. Sai số chuẩn của Δ giữa hai pool trên 166 claim khoảng 0.008, nên cả hai mức đều nằm trong nhiễu. Spearman OOF–test: 0.09 trên 6 thí nghiệm.
+- **Trạng thái:** đã chạy Kaggle, đã nộp, đã kiểm chứng trên OOF. Cấu hình chính theo quy tắc vẫn là `v4_ens_llm` trên pool `V44`; điểm test cao nhất vẫn là 0.4535 (pool B).
+- **Chưa biết:** T1 DE và Task 2 trên test của 7 bài; kết quả `E5`.
+- **Bước tiếp theo (đề xuất, chưa cài đặt):** thêm hạng và điểm của 12 nhánh mới vào feature của notebook 08, chạy lại trên `E4` từ cache, so T1 OOF với lượt này theo cùng quy tắc CI 90%. Chưa nên ưu tiên `E5`: agent cũng chỉ thêm ứng viên vào pool.
+
+## 2026-12-21 — v5.1.0: notebook 08 cho ranker thấy hạng và điểm của các nhánh mới (đã cài đặt · mock-test)
+
+- **Nguồn:** chạy trên máy. Không phải submission, chưa chạy Kaggle, **chưa có T1/T2 thật**.
+- **Lý do:** lượt `E4` ở mục trên tăng recall nhưng không tăng T1; ranker không nhận tín hiệu của 12 nhánh mới. Lấp mục V10 của `docs/paper/evidence.md`.
+- **Thay đổi so với v5.0.0:**
+  - Stage mới `src/climatecheck/rerank/stages/branches.py` đọc `branches/*.parquet` và tạo nhóm feature `branches`: hạng (log), điểm, khoảng cách tới điểm đầu bảng của từng nhánh, cùng 4 cột tổng hợp (hạng tốt nhất, số nhánh xếp vào top 10 và top 50, tổng RRF). Với `E4` là 40 cột từ 12 nhánh.
+  - Bốn thí nghiệm mới: `ltr_v4_br`, `logreg_v4_br`, `v4_ens_br`, `v4_ens_br_llm`. Mỗi cái chỉ khác bản không có `_br` ở nhóm feature này.
+  - Cascade chọn cặp cho scorer đắt (STAGE1) không đổi, nên điểm trong cache dùng lại được.
+  - Mặc định: `POOL_EXPERIMENT="E4"`, bỏ bốn thí nghiệm `_qft` và `v4_ens_nliFT`. Cần gắn thêm output notebook 01–05.
+- **Kiểm tra:**
+  - Dữ liệu thật, toàn corpus, 764,800 cặp: feature khớp phép nối pandas độc lập trên pool `V44` (jina) và một pool có thêm RM3, graph. ColBERT, SPLADE, Qwen3 và nhánh sinh chỉ kiểm tra trên mock vì máy không có output thật.
+  - Mock, notebook 08 đầy đủ: chạy hết với pool `E4`, `E5`, `V44`. Có hay không có `_br`, CSV của 6 thí nghiệm cũ trùng từng byte. Gắn cache của lượt trước thì không phải chấm lại cặp nào trong pool, chỉ chấm thêm cặp top 10 cho Task 2. Thiếu output một nhánh thì dừng ngay ở bước `checks`.
+- **Quy tắc nhận (đặt trước khi có kết quả):** nhận nhóm feature khi CI 90% của Δ T1 OOF TB, `v4_ens_br_llm` − `v4_ens_llm` trên cùng pool `E4`, nằm trên 0. Muốn thay cấu hình chính thì `v4_ens_br_llm` (`E4`) − `v4_ens_llm` (`V44`) cũng phải đạt điều kiện đó.
+- **Chưa biết:** T1/T2 thật; thời gian chạy trên T4.
+- **Bước tiếp theo:** chạy notebook 08 v5.1.0 trên Kaggle với Input 00, 01–05, 06 và output lượt `E4` (RUN_ID `cc27-v5.0.0-E4-20261220T193601532899Z`).
+
+## 2026-12-21 — v5.0.0, pool `E5` (`E4` + agent), chưa có feature nhánh mới: agent gần như không tìm thêm bằng chứng, T1 OOF giảm nhẹ
+
+- **Nguồn kết quả:** người dùng báo đã chạy xong; số lấy từ gói `outputs/submissions-cc27-v5.0.0-E5-20261221T091401593957Z/`. **Chưa có điểm Codabench**, chưa biết đã nộp hay chưa.
+- **Phương pháp:** notebook 08 v5.0.0, `POOL_EXPERIMENT="E5"`, RUN_ID `cc27-v5.0.0-E5-20261221T091401593957Z`, 1.1 giờ (dùng lại cache). Seed 27, 5 fold theo `claim_id`. Pool lấy từ notebook 07 (run `20261220T005042Z`, nền `E4`), trung bình 421 ứng viên mỗi claim, trong đó 20.5 do agent thêm.
+- **Thay đổi so với lượt `E4`:** chỉ thêm ứng viên của agent. Không có thí nghiệm `_br` của v5.1.0.
+
+| Thí nghiệm | OOF T1 AR / DE | OOF T2 e2e AR / DE | Δ T1 TB so với `E4` [CI 90%] |
+|---|---|---|---|
+| `rrf_v2_qwen` | 0.3198 / 0.3223 | 0.3868 / 0.3900 | +0.0001 [−0.0010, +0.0012] |
+| `ltr_ft_nliFT` | 0.3769 / 0.4121 | 0.4788 / 0.5070 | −0.0029 [−0.0079, +0.0023] |
+| `ltr_v4` | 0.3875 / 0.4130 | 0.4834 / 0.5155 | −0.0071 [−0.0117, −0.0026] |
+| `logreg_v4` | 0.3953 / 0.4218 | 0.4951 / 0.5160 | −0.0014 [−0.0032, +0.0004] |
+| `v4_ens` | 0.3912 / 0.4249 | 0.5074 / 0.5255 | −0.0040 [−0.0072, −0.0009] |
+| `v4_ens_nliFT` | 0.3912 / 0.4249 | 0.4905 / 0.5185 | như `v4_ens` |
+| `v4_ens_llm` | 0.3912 / 0.4249 | 0.5221 / 0.5459 | như `v4_ens` |
+
+- **So với `V44`:** T1 `v4_ens_llm` TB −0.0041 [−0.0084, +0.0001], **không đạt quy tắc nhận**. T2 `v4_ens_llm` so với `E4`: TB +0.0003 [−0.0026, +0.0033].
+- **Recall pool:** 0.8404 / 0.8811, so với 0.8388 / 0.8799 của `E4`. Chỉ thêm 6 cặp S/R (3,168 → 3,174), còn 526 cặp vẫn ngoài pool.
+- **Phễu `v4_ens`:** trong 6 cặp mới, không cặp nào vào top 30 (hạng trung vị 201). Top 10 đổi 877 chỗ: 39 cặp S/R vào, 38 cặp ra. Số cặp S/R ở top 2 giảm 689 → 680.
+- **Nhận xét:** nút thắt vẫn ở xếp hạng. Mức giảm T1 nhỏ; nguyên nhân chưa kiểm chứng.
+- **Quyết định:** không dùng `E5` làm nền. Lượt v5.1.0 (`_br`) giữ pool `E4`.
+- **Chưa biết:** `E5` so với `E5_control`; tỷ lệ claim agent tìm thêm (`share_searched`); điểm test.
+- **Bước tiếp theo:** chạy notebook 08 v5.1.0 trên `E4`; lấy `fusion/agent_report.json` từ output notebook 07.
+
+## 2026-12-21 — v5.1.0, pool `E4` + feature của 12 nhánh mới (`_br`): T1 OOF +0.0098, **đạt quy tắc nhận**; `v4_ens_br_llm` là cấu hình chính mới
+
+- **Nguồn kết quả:** người dùng báo đã chạy xong; số lấy từ gói `outputs/submissions-cc27-v5.1.0-E4-20261221T100257800027Z/`. **Chưa có điểm Codabench.**
+- **Phương pháp:** notebook 08 v5.1.0, `POOL_EXPERIMENT="E4"`, RUN_ID `cc27-v5.1.0-E4-20261221T100257800027Z`, 0.8 giờ (dùng lại cache lượt `E4`). Seed 27, 5 fold theo `claim_id`, pool 400, recall 0.8388 / 0.8799.
+- **Thay đổi so với lượt `E4` v5.0.0:** thêm 40 feature `branches` (hạng, điểm, khoảng cách của 12 nhánh, 4 cột tổng hợp) trong các thí nghiệm `_br`. Pool, scorer và seed giữ nguyên.
+
+| Thí nghiệm | OOF T1 AR / DE | OOF T2 e2e AR / DE | Δ T1 TB so với bản không `_br` [CI 90%] |
+|---|---|---|---|
+| `ltr_v4_br` | 0.4006 / 0.4293 | 0.4883 / 0.5099 | +0.0076 [+0.0016, +0.0136] |
+| `logreg_v4_br` | 0.4040 / 0.4324 | 0.4923 / 0.5107 | +0.0083 [+0.0020, +0.0146] |
+| `v4_ens_br` | 0.4076 / 0.4362 | 0.5166 / 0.5219 | +0.0098 [+0.0042, +0.0155] |
+| `v4_ens_br_llm` | 0.4076 / 0.4362 | 0.5321 / 0.5374 | như `v4_ens_br` |
+
+- **Hai điều kiện đặt trước khi có kết quả:**
+
+| `v4_ens_br_llm` trừ | Δ T1 AR | Δ T1 DE | Δ T1 TB | Δ T2 AR | Δ T2 DE | Δ T2 TB |
+|---|---|---|---|---|---|---|
+| `v4_ens_llm`, `E4` (nhận feature) | +0.0110 [+0.0036, +0.0185] | +0.0086 [+0.0019, +0.0152] | **+0.0098 [+0.0042, +0.0155]** | +0.0080 [+0.0009, +0.0152] | −0.0059 [−0.0141, +0.0021] | +0.0010 [−0.0046, +0.0068] |
+| `v4_ens_llm`, `V44` (thay cấu hình chính) | +0.0119 [+0.0035, +0.0205] | +0.0076 [+0.0004, +0.0150] | **+0.0097 [+0.0037, +0.0160]** | +0.0176 [+0.0098, +0.0254] | −0.0062 [−0.0141, +0.0017] | +0.0057 [−0.0002, +0.0117] |
+
+- **Kiểm tra:** 6 thí nghiệm không `_br` có T1 OOF từng claim và CSV test trùng hoàn toàn với lượt `E4` v5.0.0, nên chênh lệch chỉ do nhóm feature mới. Δ T1 dương ở cả 5 fold (+0.0067, +0.0048, +0.0006, +0.0176, +0.0197). `orphan_added_pairs` = 0. Feature không dùng nhãn.
+- **Phễu, cặp S/R (3,700 cặp AR và DE):**
+
+| | `V44` `v4_ens` | `E4` `v4_ens` | `E4` `v4_ens_br` |
+|---|---|---|---|
+| top 1 | 415 | 409 | 430 |
+| top 2 | 708 | 689 | 722 |
+| top 5 | 1,268 | 1,263 | 1,295 |
+| top 10 | 1,778 | 1,791 | 1,806 |
+| top 30 | 2,503 | 2,566 | 2,592 |
+
+- **Nhận xét:**
+  - Mức tăng đến từ việc xếp lại các cặp ở đầu bảng (top 2 +33, top 5 +32), không phải từ việc đưa các bài mới tìm được lên. Trong 230 cặp S/R mà `E4` thêm so với `V44`, số vào top 10 giảm 39 → 31.
+  - Vì vậy chưa biết pool `E4` có cần thiết không, hay chỉ cần các feature này trên pool `V44`.
+  - T2 AR tăng, T2 DE không phát hiện thay đổi (điểm giảm 0.0059, CI chứa 0).
+  - Vẫn 84.5% abstract trong top 10 không có nhãn.
+  - So với `v4_ens_qft` trên `V44`: T1 TB +0.0054 [−0.0012, +0.0119], chưa phân biệt được.
+- **Quyết định:** cấu hình chính chuyển sang `v4_ens_br_llm` trên pool `E4`. Trạng thái: đã chạy Kaggle, đã kiểm chứng trên OOF, **chưa nộp**.
+- **Chưa biết:** điểm test; nhánh nào tạo ra mức tăng; nguyên nhân T2 DE thấp hơn; `E5` so với `E5_control`.
+- **Bước tiếp theo:** nộp `v4_ens_br_llm`. Đề xuất, chưa cài đặt: thử feature `_br` trên pool `V44`, và bỏ lần lượt từng nhóm nhánh để biết nhánh nào có ích.
+
+## 2026-12-21 — Codabench của v5.1.0, pool `E4` + feature nhánh mới (1139905): T1 AR 0.4574 / DE 0.5193, T2 AR 0.5239 / DE 0.5367, **cả bốn điểm cao nhất đến nay**
+
+- **Nguồn kết quả:** người dùng gửi ảnh danh sách submission và ảnh "Scoring output": ID 1139905, tệp `submission-cc27-v5.1.0-E4-v4_ens_br.zip`, nộp 2026-12-21 20:56 (chưa biết múi giờ), Finished.
+- **Phương pháp:** như mục v5.1.0 `_br` ở trên, RUN_ID `cc27-v5.1.0-E4-20261221T100257800027Z`. Ghi là `v4_ens_br` (nhãn Task 2 `stack`) theo tên tệp. **Chưa chắc chắn:** tên tệp được đổi bằng tay, và bản `v4_ens_br_llm` cũng được đổi tên cùng phút đó. Task 1 của hai bản giống nhau nên không bị ảnh hưởng; chỉ Task 2 có thể thuộc bản kia.
+
+| Chỉ số | 1139905 | Bài cao nhất trước đó: pool B `v4_ens_llm` (1132402) | Δ | Pool B `v4_ens` (1130107, cùng cách gán nhãn) | Δ |
+|---|---|---|---|---|---|
+| AR Task 1 | **0.457423** | 0.453516 | +0.0039 | 0.453516 | +0.0039 |
+| AR Recall@2 / @5 / @10 | 0.4910 / 0.4367 / 0.4953 | 0.5000 / 0.4408 / 0.4764 | −0.0090 / −0.0040 / +0.0188 | như cột trước | |
+| AR B-pref | 0.4067 | 0.3969 | +0.0098 | như cột trước | |
+| AR Task 2 | **0.523851** | 0.518829 | +0.0050 | 0.503561 | +0.0203 |
+| AR Macro-F1 / Weighted-F1 judged | 0.6551 / 0.6904 | 0.6704 / 0.7031 | −0.0153 / −0.0127 | 0.6304 / 0.6753 | +0.0247 / +0.0152 |
+| DE Task 1 | **0.519322** | 0.504108 | +0.0152 | 0.504108 | +0.0152 |
+| DE Recall@2 / @5 / @10 | 0.5633 / 0.5135 / 0.5552 | 0.5392 / 0.4958 / 0.5444 | +0.0241 / +0.0177 / +0.0109 | như cột trước | |
+| DE B-pref | 0.4453 | 0.4371 | +0.0082 | như cột trước | |
+| DE Task 2 | **0.536652** | 0.527971 | +0.0087 | 0.523720 | +0.0129 |
+| DE Macro-F1 / Weighted-F1 judged | 0.6253 / 0.6462 | 0.6277 / 0.6473 | −0.0024 / −0.0011 | 0.6210 / 0.6451 | +0.0043 / +0.0011 |
+
+- **Tác dụng của feature trên test (T1 AR, cùng `v4_ens`):** `E4` không có feature 0.4478 → có feature 0.4574 (+0.0096); OOF dự đoán +0.0110. So với `V44` (0.4445): +0.0129; OOF dự đoán +0.0119. Chưa có T1 DE và Task 2 trên test của hai bài mốc này.
+- **Nhận xét:**
+  - Test cùng chiều và gần bằng mức OOF dự đoán. Nhưng sai số chuẩn của một Δ trên test khoảng 0.008–0.009, nên riêng điểm test chưa phân biệt được mức tăng này với nhiễu. Căn cứ chính vẫn là OOF.
+  - So với pool B, AR tăng ở Recall@10 và B-pref nhưng giảm nhẹ ở Recall@2 và @5; DE tăng ở cả bốn chỉ số.
+  - Kiểm tra: Task 1 bằng trung bình bốn chỉ số con ở cả hai ngôn ngữ.
+- **Trạng thái:** đã nộp. Cấu hình chính vẫn là `v4_ens_br_llm` trên `E4`, chọn theo OOF.
+- **Chưa biết:** tệp đã nộp là `v4_ens_br` hay `v4_ens_br_llm`; điểm Task 2 trên test của bản còn lại.
+- **Bước tiếp theo:** xác nhận tệp đã nộp. Nếu là `v4_ens_br` thì nộp thêm `v4_ens_br_llm`.
+
+## 2026-12-21 — Đính chính 1139905: bài đã nộp là `v4_ens_br_llm`, không phải `v4_ens_br`
+
+- **Nguồn:** người dùng xác nhận. Tên tệp trên Codabench (`…-v4_ens_br.zip`) thiếu phần `_llm` do đổi tên bằng tay.
+- **Sửa so với mục trên:** nhãn Task 2 của 1139905 là `stack_llm`. Mốc so sánh cùng cách gán nhãn là pool B `v4_ens_llm` (1132402), không phải `v4_ens` (1130107). Các điểm số không đổi.
+- **Task 2 so với 1132402:** test AR +0.0050, DE +0.0087; OOF AR +0.0249 (0.5072 → 0.5321), DE +0.0008 (0.5366 → 0.5374). Chưa có CI cho Δ OOF này.
+- **Trạng thái:** cấu hình chính `v4_ens_br_llm` trên pool `E4` đã nộp và là bài có điểm test cao nhất đến nay. Đã sửa `codabench.csv`, `tables.md`, `evidence.md`.
+- **Bước tiếp theo:** không cần nộp thêm `v4_ens_br`. Đề xuất, chưa cài đặt: chạy feature `_br` trên pool `V44` và bỏ lần lượt từng nhóm nhánh (V10).
+
+## 2026-12-22 — v5.1.0 (`_br`) trên pool `V44`, `E1`, `E5`, `E5_control`: feature nhánh chỉ có ích khi có đủ nhánh mới; agent kém đối chứng không LLM; **giữ `v4_ens_br_llm` trên `E4`**
+
+- **Nguồn kết quả:** người dùng báo đã chạy xong `E5`, `E5_control`, `V44`. Gói `E1` cũng có trong `outputs/` nên được phân tích cùng. **Chưa có điểm Codabench** của bốn lượt này; chưa biết đã nộp hay chưa.
+- **Phương pháp:** notebook 08 v5.1.0, seed 27, 5 fold theo `claim_id`, dùng lại cache. Bốn lượt và lượt `E4` cùng dữ liệu vào, mô hình và thư viện, chỉ khác pool.
+
+| Pool | RUN_ID | Cỡ pool | Recall AR / DE | Feature nhánh trong `_br` | Giờ |
+|---|---|---|---|---|---|
+| `V44` | `cc27-v5.1.0-V44-20261221T152312217075Z` | 400 | 0.7935 / 0.8395 | 10 cột, 2 nhánh jina | 0.71 |
+| `E1` (sparse + dense + graph) | `cc27-v5.1.0-E1-20261221T152630788227Z` | 400 | 0.8230 / 0.8638 | 25 cột, 7 nhánh | 1.31 |
+| `E4` (đã ghi 2026-12-21) | `cc27-v5.1.0-E4-20261221T100257800027Z` | 400 | 0.8388 / 0.8799 | 40 cột, 12 nhánh | 0.81 |
+| `E5` (`E4` + agent) | `cc27-v5.1.0-E5-20261221T104131413109Z` | 421 | 0.8404 / 0.8811 | 43 cột, 12 nhánh + agent | 0.77 |
+| `E5_control` (`E4` + cùng số ứng viên, lấy theo fusion, không LLM) | `cc27-v5.1.0-E5_control-20261221T104245306867Z` | 421 | 0.8481 / 0.8833 | 40 cột, 12 nhánh | 1.19 |
+
+- **Thay đổi so với lần chạy liên quan:** `V44` và `E5` chỉ thêm các thí nghiệm `_br` so với v5.0.0. `E1` và `E5_control` là lần đầu có T1/T2.
+- **Kết quả OOF của cấu hình chính trên từng pool:**
+
+| Pool | `v4_ens_br_llm` T1 AR / DE | T2 e2e AR / DE | Δ T1 TB do thêm `_br` (`v4_ens`) [CI 90%] |
+|---|---|---|---|
+| `V44` | 0.3936 / 0.4276 | 0.5198 / 0.5454 | −0.0016 [−0.0049, +0.0018] |
+| `E1` | 0.3971 / 0.4313 | 0.5239 / 0.5423 | +0.0026 [−0.0019, +0.0073] |
+| `E4` | **0.4076 / 0.4362** | 0.5321 / 0.5374 | +0.0098 [+0.0041, +0.0154] |
+| `E5` | 0.4000 / 0.4342 | 0.5230 / 0.5402 | +0.0091 [+0.0034, +0.0147] |
+| `E5_control` | 0.4059 / 0.4381 | 0.5276 / 0.5398 | +0.0105 [+0.0041, +0.0166] |
+
+- **So giữa các pool, cùng `v4_ens_br_llm` (CI 90%):**
+
+| So sánh | Δ T1 AR | Δ T1 DE | Δ T1 TB | Δ T2 AR | Δ T2 DE | Δ T2 TB |
+|---|---|---|---|---|---|---|
+| `E4` − `V44` | +0.0140 [+0.0053, +0.0226] | +0.0086 [+0.0009, +0.0158] | **+0.0113 [+0.0049, +0.0174]** | +0.0123 [+0.0044, +0.0202] | −0.0080 [−0.0160, −0.0001] | +0.0021 [−0.0038, +0.0081] |
+| `E4` − `E1` | +0.0105 [+0.0043, +0.0167] | +0.0049 [−0.0015, +0.0111] | **+0.0077 [+0.0030, +0.0125]** | +0.0081 [+0.0013, +0.0148] | −0.0049 [−0.0121, +0.0022] | +0.0016 [−0.0035, +0.0067] |
+| `E5` − `E5_control` | −0.0059 [−0.0105, −0.0012] | −0.0039 [−0.0083, +0.0004] | **−0.0049 [−0.0081, −0.0017]** | −0.0046 [−0.0083, −0.0011] | +0.0004 [−0.0039, +0.0048] | −0.0021 [−0.0049, +0.0007] |
+| `E5` − `E4` | −0.0076 [−0.0119, −0.0034] | −0.0019 [−0.0064, +0.0027] | −0.0048 [−0.0078, −0.0018] | −0.0091 [−0.0137, −0.0046] | +0.0028 [−0.0015, +0.0073] | −0.0031 [−0.0063, −0.0000] |
+| `E5_control` − `E4` | −0.0017 [−0.0060, +0.0024] | +0.0020 [−0.0025, +0.0065] | +0.0001 [−0.0031, +0.0034] | −0.0045 [−0.0088, −0.0002] | +0.0024 [−0.0025, +0.0073] | −0.0010 [−0.0044, +0.0023] |
+
+- **Agent so với đối chứng về recall (658 claim, CI 90%):** `E5` − `E5_control` TB −0.0049 [−0.0076, −0.0023]. Cùng khoảng 20.5 ứng viên thêm mỗi claim, agent đưa thêm 6 cặp S/R vào pool (hạng trung vị 201, không cặp nào vào top 30), đối chứng đưa thêm 24 cặp (hạng trung vị 49, 7 cặp vào top 30, 2 cặp vào top 10).
+- **Kiểm tra:** 6 thí nghiệm không `_br` của `V44` và `E5` có T1 OOF từng claim trùng hoàn toàn với lượt v5.0.0. `orphan_added_pairs` = 0 ở cả bốn lượt.
+- **Nhận xét:**
+  - Feature `_br` không giúp trên `V44`, nơi nó chỉ có tín hiệu jina, và giúp rõ trên ba pool có đủ 12 nhánh. Mức tăng ở L19 vì vậy không đến từ jina.
+  - **Chưa tách được** ứng viên mới với tín hiệu mới: lượt `V44` không có feature của 10 nhánh còn lại, nên chưa biết 12 nhánh feature đó có giúp trên pool `V44` hay không.
+  - `E4` hơn `E1` gợi ý ColBERT và nhánh sinh đóng góp phần lớn, nhưng CI 90% chỉ tách khỏi 0 ở `v4_ens_br`; với `ltr_v4_br` (+0.0038) và `logreg_v4_br` (+0.0037) thì chứa 0.
+  - Agent thua đối chứng ở `v4_ens_br` và `logreg_v4_br` (−0.0076 [−0.0108, −0.0045]); ở `ltr_v4_br` thì không thấy khác biệt (−0.0006 [−0.0043, +0.0029]). Kết luận chỉ đúng cho cấu hình agent này (Qwen3-4B, `THRESHOLD` hiện tại).
+  - T2 DE của `E4` thấp hơn `V44` 0.0080, CI 90% vừa tách khỏi 0. Đây là điểm yếu của cấu hình chính, chưa rõ nguyên nhân.
+- **Quyết định:** giữ `v4_ens_br_llm` trên `E4`. `E5_control` không hơn `E4` nên không đổi, dù T1 DE và recall cao hơn về số. Dừng hướng agent.
+- **Sửa kèm:** hệ số Spearman trong `tables.md` trước đây tùy phiên bản numpy khi có điểm bằng nhau; nay dùng hạng trung bình. `v5-E4` đổi 0.09 → 0.12, các run khác không đổi.
+- **Chưa biết:** điểm test của bốn lượt; nhóm nhánh nào tạo ra mức tăng; `share_searched` của agent; vì sao T2 DE giảm.
+- **Bước tiếp theo (đề xuất, chưa cài đặt):** trên `E4`, bỏ lần lượt feature của từng nhóm nhánh (ColBERT, nhánh sinh, sparse, dense, graph), giữ nguyên pool. Cách này tách được tín hiệu với ứng viên và chỉ học lại ranker.
+
+## 2026-12-22 — v5.2.0: notebook 08 bỏ lần lượt feature của từng họ nhánh (`no_*`); tên ZIP rút gọn (đã cài đặt · mock-test)
+
+- **Nguồn:** chạy trên máy với dữ liệu giả. Không phải submission, chưa chạy Kaggle, **chưa có T1/T2 thật**.
+- **Lý do:** mục V10 của `docs/paper/evidence.md`. Các lượt trước đổi cả pool lẫn feature nên chưa biết họ nhánh nào tạo ra mức tăng của `_br`.
+- **Thay đổi so với v5.1.0:**
+  - Năm thí nghiệm mới trên pool `E4`, mỗi cái là `v4_ens_br_llm` bỏ feature của một họ nhánh. Pool, scorer, seed và cách gán nhãn giữ nguyên.
+
+| Thí nghiệm | Họ bị bỏ | Nhánh | Số cột nhánh còn lại (đủ = 40) |
+|---|---|---|---|
+| `no_colbert` | colbert | ColBERTv2 | 37 |
+| `no_gen` | generative | HyDE, HyDE-BM25, multi-query, decomposition | 28 |
+| `no_sparse` | sparse | RM3, SPLADE | 34 |
+| `no_dense` | dense | jina, Qwen3-Embedding (mỗi loại 2 view) | 28 |
+| `no_graph` | graph | PageRank | 37 |
+
+  - Bốn cột tổng hợp (hạng tốt nhất, số nhánh trong top 10 và top 50, tổng RRF) được tính lại trên các nhánh còn lại; nếu không, tín hiệu của họ đã bỏ vẫn lọt vào ranker.
+  - ZIP nộp bài đổi tên thành `exp_<pool>_<thí nghiệm>.zip`, ví dụ `exp_E4_no_colbert.zip`. Mặc định chỉ xuất 6 ZIP: `v4_ens_br_llm` và năm bản `no_*`. Manifest vẫn có số OOF của mọi thí nghiệm, cùng tên và SHA-256 của từng ZIP.
+- **Kiểm tra trên mock:** 10 thí nghiệm cũ cho CSV và điểm OOF trùng hoàn toàn với v5.1.0. Cột tổng hợp khớp một phép tính độc lập từ `branches/*.parquet`, trên pool `E4` và `E5`. Không còn cột nào của họ đã bỏ. Chọn pool thiếu họ nhánh cần bỏ, hoặc gõ sai tên thí nghiệm cần xuất, thì dừng ngay ở bước `checks`.
+- **Quy tắc đọc kết quả (đặt trước khi có kết quả):** Δ = `no_*` − `v4_ens_br_llm`, T1 OOF trung bình hai ngôn ngữ, CI 90%.
+  - CI nằm dưới 0: họ nhánh đó có ích.
+  - CI chứa 0: không phát hiện được đóng góp riêng. Không viết là "không có ích", vì các nhánh trùng tín hiệu nhau có thể bù cho nhau.
+  - CI nằm trên 0: bỏ họ đó khỏi cấu hình chính.
+  - Có năm phép so nên kết quả sát ngưỡng chỉ coi là gợi ý. Không dùng điểm Codabench để chọn.
+- **Chưa biết:** T1/T2 thật; thời gian chạy. Ước lượng khoảng 1,5 giờ, trong đó khoảng 40 phút là phần mới (tính từ thời gian từng thí nghiệm của lượt `E4`).
+- **Bước tiếp theo:** chạy notebook 08 v5.2.0 với CONFIG mặc định, Input 00, 01–05, 06 và output lần chạy 08 gần nhất.
+
+## 2026-12-22 — v5.2.0, bỏ từng họ nhánh (`no_*`) trên `E4`: ColBERT, nhánh sinh, sparse đều có đóng góp nhỏ ở mức sát ngưỡng; không họ nào đáng bỏ; giữ `v4_ens_br_llm`
+
+- **Nguồn kết quả:** OOF lấy từ gói `outputs/submissions-cc27-v5.2.0-E4-20261221T174436133087Z/`. Điểm test do người dùng gửi qua ảnh danh sách submission Codabench, nộp 2026-12-22 09:31–09:34 (chưa biết múi giờ), đều Finished. Chỉ có điểm tổng (T1 AR), chưa có điểm chi tiết.
+- **Phương pháp:** notebook 08 v5.2.0, CONFIG mặc định, `POOL_EXPERIMENT="E4"`, RUN_ID `cc27-v5.2.0-E4-20261221T174436133087Z`, 1.35 giờ (bước `experiments` 49 phút). Seed 27, 5 fold theo `claim_id`, pool 400, recall 0.8388 / 0.8799. Thiết kế ở mục v5.2.0 ngay trên.
+- **Kiểm tra:**
+  - 10 thí nghiệm cũ có T1/T2 OOF trùng hoàn toàn lượt v5.1.0 `E4`.
+  - `exp_E4_v4_ens_br_llm.zip` có cùng thứ hạng và nhãn với bản đã nộp 1139905. SHA-256 khác chỉ vì metadata của ZIP. Vì vậy 1145354 là bài **nộp lại**, cùng điểm 0.4574, và không được thêm vào `codabench.csv`.
+  - Nhóm cột trong manifest đúng như thiết kế: 40 cột khi đủ nhánh; 37 / 28 / 34 / 28 / 37 cột khi bỏ lần lượt ColBERT / nhánh sinh / sparse / dense / graph.
+- **Δ = `no_*` − `v4_ens_br_llm`** (OOF đủ nhánh 0.4076 / 0.4362; test T1 AR 0.4574):
+
+| Thí nghiệm | Codabench ID | OOF T1 AR / DE | Δ T1 TB [CI 90%] | Theo quy tắc | Δ T1 TB của `ltr_` / `logreg_` | Δ T2 AR / DE [CI 90%] | Test T1 AR (Δ) |
+|---|---|---|---|---|---|---|---|
+| `no_colbert` | 1145383 | 0.4035 / 0.4339 | −0.0032 [−0.0061, −0.0003] | có ích | +0.0004 / −0.0014 | −0.0052 [−0.0094, −0.0011] / +0.0002 | 0.4518 (−0.0056) |
+| `no_gen` | 1145380 | 0.4024 / 0.4328 | −0.0043 [−0.0085, −0.0001] | có ích | −0.0050 / −0.0031 | −0.0059 [−0.0118, +0.0003] / +0.0067 [+0.0001, +0.0132] | 0.4500 (−0.0074) |
+| `no_sparse` | 1145375 | 0.4045 / 0.4313 | −0.0040 [−0.0072, −0.0005] | có ích | −0.0013 / −0.0025 | −0.0036 / −0.0005 (CI chứa 0) | 0.4536 (−0.0038) |
+| `no_dense` | 1145381 | 0.4094 / 0.4349 | +0.0003 [−0.0028, +0.0035] | không phát hiện | +0.0034 / −0.0014 | −0.0023 / +0.0021 (CI chứa 0) | 0.4551 (−0.0023) |
+| `no_graph` | 1145377 | 0.4030 / 0.4370 | −0.0019 [−0.0052, +0.0019] | không phát hiện | +0.0005 / +0.0003 | −0.0070 [−0.0112, −0.0027] / +0.0004 | 0.4558 (−0.0016) |
+
+- **Nhận xét:**
+  - Theo quy tắc đặt trước, ColBERT, nhánh sinh và sparse "có ích", nhưng cả ba đều sát ngưỡng. Cận trên CI 90% chỉ từ −0.0001 đến −0.0005, và CI 95% chứa 0 ở cả ba (T4 trong `tables.md`). Có năm phép so, nên theo quy tắc chỉ coi đây là **gợi ý**.
+  - Không thấy ở từng thành viên: chỉ `ltr_no_gen` có Δ TB rõ (−0.0050, CI 90% [−0.0097, −0.0002]). Ensemble ổn định hơn từng thành viên, nên hiệu ứng nhỏ dễ thấy hơn.
+  - Mức tăng của `_br` (+0.0098) phân tán trên nhiều họ: tổng năm Δ là −0.0131, cùng cỡ với mức tăng. Không có họ nào là nguồn chính.
+  - Bỏ dense không làm T1 giảm. Feature của jina và Qwen3 có vẻ trùng tín hiệu với các nhánh còn lại, khớp với lượt `V44` + `_br` (chỉ có jina) không tăng. Nhưng CI không nằm trên 0, nên không bỏ.
+  - Test: cả năm bản bỏ đều thấp hơn bản đủ (−0.0016 đến −0.0074), cùng chiều với OOF ở bốn trên năm họ. Sai số chuẩn của một Δ trên test khoảng 0.008, nên từng Δ đều nằm trong nhiễu. Spearman OOF–test trên 5 thí nghiệm là 0.40.
+  - Bỏ graph làm T2 AR giảm (CI 90% nằm dưới 0) dù T1 không đổi rõ. Có thể chỉ là nhiễu, vì có nhiều phép so Task 2.
+- **Quyết định:** không đổi cấu hình chính. `v4_ens_br_llm` trên `E4`, đủ 12 nhánh, vẫn là bài chính (1139905). V10 xong.
+- **Chưa biết:** điểm chi tiết (T1 DE, T2) trên test của năm bài; tác dụng của từng nhánh trong cùng một họ.
+- **Bước tiếp theo:** không cần thêm GPU cho câu hỏi này. Còn việc V4 trong `evidence.md`: commit mã nguồn và chuẩn bị repo công khai trước 04-01-2027.
+
+## 2026-12-22 — Phân tích trần điểm và các cặp bị trượt của `v4_ens_br_llm` trên `E4` (offline): chưa chạm trần trên test, AR kém DE chủ yếu do bản dịch, chưa cách rerank mới nào đạt ngưỡng
+
+- **Nguồn kết quả:** phân tích offline trên máy, không phải submission, không chạy Kaggle. Ba subagent phân tích độc lập và ba lượt chấm mù bằng LLM; các số chính đã tính lại lần hai. Bảng xếp hạng và luật đọc từ API công khai của Codabench và trang task, ngày 2026-12-22.
+- **Phương pháp:** OOF của gói `submissions-cc27-v5.2.0-E4-20261221T174436133087Z` (seed 27, 5 fold theo `claim_id`, 658 claim có S/R). CI 95%, bootstrap theo claim, trừ khi ghi khác. Thử rerank trên **pool A** (280 ứng viên, mốc `v4_ens` 0.3768 / 0.4110, seed 27–31 và 32–36), vì chỉ pool này có đủ điểm từng scorer trên máy. Báo cáo đầy đủ: `docs/research/2026-12-22/`.
+- **Thay đổi so với lần trước:** không đổi mô hình, pool hay cấu hình. Thêm `scripts/paper/ceiling.py`, `blind_ratings.py`, `translation_gap.py`; thêm `docs/paper/data/blind_ratings.csv` và `translation_reading.csv`. `codabench.csv` có điểm chi tiết của 1145383. `make_tables.py` nới ngưỡng kiểm tra T1 từ 2e-5 lên 1e-4, vì bảng xếp hạng chỉ cho 4 chữ số.
+
+**Bảng xếp hạng công khai:**
+
+| Bài | T1 AR | T1 DE | T2 AR | T2 DE |
+|---|---:|---:|---:|---:|
+| 1142546, đứng đầu | 0.5520 | 0.5637 | 0.5736 | 0.5893 |
+| 1138379 | 0.5118 | 0.5118 | 0.5324 | 0.5324 |
+| 1133011 | 0.5061 | 0.5061 | 0.5292 | 0.5292 |
+| Cấu hình chính 1139905 (không hiện trên bảng) | 0.4574 | 0.5193 | 0.5239 | 0.5367 |
+| 1145383 `no_colbert`, bài của dự án đang hiện | 0.4518 | 0.5173 | 0.5193 | 0.5418 |
+
+- Bảng dùng luật `Force_Last`: chỉ giữ bài nộp cuối. Điều này xác nhận nghi vấn về dấu ✓ ở các mục trước. **Bài đang hiện không phải cấu hình chính.**
+- 1138379 và 1133011 có cả 8 chỉ số AR và DE giống hệt nhau, tức là gần như chắc chắn nộp cùng một thứ hạng cho hai ngôn ngữ.
+- Hai hệ thống tiếng Anh tốt nhất 2025 và 2026, ban tổ chức chấm lại theo cách tính năm nay: 0.596 và 0.584 (168 claim).
+- Luật vẫn mâu thuẫn: trang task ghi điểm cuối tính trên gold mở rộng có nhãn tự động; Codabench ghi bảng xếp hạng chỉ dùng gold hiện có, nhãn tự động báo cáo riêng.
+
+**Trần trên OOF (T1):**
+
+| | AR | DE | TB |
+|---|---:|---:|---:|
+| Hiện tại | 0.4076 | 0.4362 | 0.4219 [0.398, 0.446] |
+| Xếp hoàn hảo top 30 hiện có | 0.7111 | 0.7640 | 0.7375 [0.714, 0.761] |
+| Xếp hoàn hảo cả pool | 0.8558 | 0.8928 | 0.8743 [0.856, 0.891] |
+
+- Khoảng cách 0.578 tới 1.0: 67% do abstract chưa có nhãn đứng trên cặp S/R, 11% do cặp có nhãn xếp sai thứ tự, 22% do cặp ngoài pool.
+- 83% abstract trong top 10 chưa có nhãn. Chấm mù cho thấy 70–86% số này có bằng chứng, ngang với gold S/R (80–85%). Tính cả phần thiếu nhãn, trần thực tế trên gold train ước lượng 0.39–0.55, CI 0.13–0.66, chứa cả mức hiện tại. Vì vậy OOF không cho biết còn bao nhiêu dư địa.
+- Từ v4-B đến v5.1: OOF tăng 0.024 AR / 0.019 DE, test chỉ tăng 0.004 / 0.015.
+
+**532 cặp S/R ngoài pool `E4`:**
+
+- 328 cặp đã có ít nhất một nhánh tìm thấy ở hạng ≤ 600 rồi bị bước gộp loại; 73 cặp sâu hơn 2000 ở cả jina, e5 và BM25.
+- Thêm 100 ứng viên mỗi claim: jina kế tiếp bắt 69 cặp, fusion 77, láng giềng abstract 73, kNN claim 76, gộp hai cách sau 80. Index phần đầu abstract khoảng 109, ước lượng từ mẫu 2% corpus.
+- MiniLM và BGE xếp 53% số cặp này dưới hạng 100, nên bắt thêm khó làm T1 tăng.
+
+**Bản dịch:**
+
+- Chia claim theo cosine giữa bản dịch từ AR và bản dịch từ DE: phần tư lệch nhất có DE − AR +0.088 [+0.042, +0.135], chiếm 77% chênh lệch giữa hai ngôn ngữ. Ở nửa giống nhất, chênh lệch quanh 0.
+- Đọc 40 claim trong nhóm lệch nhất: 10 bản dịch AR sai nghĩa hoặc thuật ngữ, 8 câu gốc AR đã khác câu gốc DE.
+- **Lỗi xử lý:** NLLB bỏ câu ở 98 trên 183 claim DE có từ hai câu (test: 24 trên 51), vì notebook 00 đưa cả claim vào một lượt dịch. AR: 6 trên 173. Chưa thấy T1 giảm rõ vì lỗi này.
+
+**Thử rerank trên pool A** (Δ T1 TB, CI 90%; ngưỡng nhận đặt trước: CI nằm trên 0):
+
+| Ý tưởng | Δ, 5 seed theo kế hoạch | Δ, gộp 10 seed (thêm sau khi thấy kết quả) |
+|---|---|---|
+| Rerank hai lượt, thêm độ giống với top đầu lượt một | +0.0021 [−0.0011, +0.0053] | +0.0043 [+0.0007, +0.0079] |
+| kNN trên claim | +0.0003 [−0.0029, +0.0035] | −0.0001 [−0.0035, +0.0033] |
+| MiniLM chấm từng câu | −0.0014 [−0.0052, +0.0025] | −0.0008 [−0.0048, +0.0031] |
+
+- **Trạng thái:** ba ý tưởng rerank đã đo trên dữ liệu thật ở pool A, **không đạt** ngưỡng nhận, chưa cài vào notebook. Các cách thêm ứng viên mới đo recall.
+- **Quyết định:** giữ `v4_ens_br_llm` trên `E4`. Dừng mở rộng pool, kNN claim, chấm theo câu và các phép cộng điểm.
+- **Chưa biết:** xếp hạng cuối dùng gold nào; có được dùng cả bản AR và DE của một claim không; phương pháp của các bài đứng trên; T1 thật khi thay bản dịch; tác dụng của rerank hai lượt trên `E4`.
+- **Bước tiếp theo (đề xuất, chưa cài đặt):**
+  1. Nộp lại `exp_E4_v4_ens_br_llm.zip` sau cùng (V11).
+  2. Gửi hai câu hỏi cho ban tổ chức (V7); thư mẫu ở `docs/research/2026-12-22/README.md`.
+  3. Dịch lại claim bằng mô hình mạnh hơn, thử offline trước khi chạy lại pipeline (V12).
+  4. Commit mã và chuẩn bị repo công khai trước 04-01-2027 (V4).
+
+## 2026-12-23 — Dịch lại claim AR bằng Claude Opus 5.6, đo trên pool A (offline): T1 AR tăng 0.015–0.019; cấu hình "thay" không đạt ngưỡng vì DE giảm
+
+- **Nguồn kết quả:** phân tích offline trên máy (RTX 5050 Laptop 8 GB), không phải submission, không chạy Kaggle. Báo cáo: `docs/research/2026-12-22/04_dich_lai_ar.md`.
+- **Phương pháp:** dịch 780 claim AR train từ câu Ả Rập, một lượt, không xem claim DE, bản NLLB hay nhãn; khóa sha256 trước khi đo (`docs/paper/data/ar_translations_claude.json`). OOF 5 fold theo `claim_id`, 658 claim có S/R mỗi ngôn ngữ, LightGBM seed 27–31 cộng logreg, pool A cố định 280 ứng viên. CI 90%, bootstrap theo claim. Mô hình BGE và NLI tinh chỉnh giữ nguyên trọng số từng fold.
+- **Ngưỡng đặt trước:** T1 AR của cấu hình "thay" có cận dưới CI trên 0, và DE không giảm quá 0.003.
+- **Thay đổi so với lần trước:** chỉ đổi bản dịch AR và các feature tính từ nó. Không đổi pool, mô hình hay cấu hình nộp.
+
+| Cấu hình | T1 AR | T1 DE | Δ AR | Δ DE |
+|---|---:|---:|---|---|
+| Mốc NLLB-1.3B | 0.3768 | 0.4110 | | |
+| "Thay" (chỉ số chính) | 0.3915 | 0.4063 | +0.0147 [+0.0064, +0.0231] | −0.0048 [−0.0095, +0.0001] |
+| "Thêm", giữ cả feature NLLB (phụ) | 0.3959 | 0.4089 | +0.0191 [+0.0113, +0.0269] | −0.0021 [−0.0063, +0.0022] |
+| Đối chứng: bản dịch Qwen3-0.6B, feature rẻ | 0.3511 | 0.4067 | −0.0257 [−0.0348, −0.0166] | −0.0043 [−0.0116, +0.0027] |
+
+- **Recall AR:** pool `V44` 0.7953 → 0.8164, +0.0211 [+0.0079, +0.0345]; pool `base` 0.6489 → 0.6639, +0.0151 [−0.0021, +0.0319]; `bm25`@100 0.4442 → 0.4902. T1 ở trên chưa tính phần tăng recall này.
+- **Kiểm tra thêm sau khi thấy kết quả** (seed 32–36): "thay" AR +0.0147, DE +0.0004; "thêm" AR +0.0207, DE −0.0006. Mức giảm của DE không lặp lại, nhưng không dùng điều này để đổi kết luận.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật ở pool A. "Thay" **không đạt** ngưỡng. "Thêm" có kết quả tốt hơn nhưng được chọn sau khi thấy số. Chưa cài vào notebook, chưa nộp.
+- **Quyết định:** giữ `v4_ens_br_llm` trên `E4`.
+- **Chưa biết:** tác dụng trên `E4` và test; tác dụng khi dịch lại claim DE; chất lượng bản dịch theo người đọc được tiếng Ả Rập.
+- **Bước tiếp theo (đề xuất, chưa cài đặt):** dịch 176 claim AR test bằng cùng quy tắc, sửa notebook để nhận hai bản dịch AR, đo "thêm" trên `E4` với 10 seed và ngưỡng đặt trước (V12).
+
+## 2026-12-23 — v5.3.0: notebook 08 thêm thí nghiệm `mt2` (feature từ bản dịch AR thứ hai) trên `E4` (đã cài đặt · mock-test)
+
+- **Nguồn:** việc cài đặt trên máy, chưa có kết quả submission. Tiếp theo mục dịch lại claim AR ngay trên (V12).
+- **Dữ liệu mới:** Claude Opus 5.6 dịch 176 claim AR test, một lượt, chỉ đọc câu Ả Rập, khóa trước khi sửa mã (sha256 `725d0a93…acfa17`). Gộp với 780 claim train thành `src/climatecheck/rerank/data/claims_ar_mt2.json` (956 claim), đi kèm notebook.
+- **Thay đổi so với v5.2.0:** pool, cascade, NLI, BGE, prompt gán nhãn và mọi feature cũ giữ nguyên, vẫn dùng bản NLLB. Thêm 19 feature: MiniLM (4), hạng và điểm BM25, BM25 từ hiếm, e5 (6), vị trí RRF, điểm RRF, số nhánh top 50 (3), prior kNN (6). Claim DE lặp lại giá trị cũ. Chỉ phải chạy lại notebook 08.
+
+| Thí nghiệm | Nội dung | So với |
+|---|---|---|
+| `br_s10` | `v4_ens_br_llm` với 10 seed LightGBM (27–36) | `v4_ens_br_llm` |
+| `mt2` | `br_s10` + 19 feature trên | `br_s10` |
+
+- **Ngưỡng đặt trước:** nhận `mt2` khi Δ T1 AR (so với `br_s10`) có CI 90% nằm trên 0 **và** T1 DE không giảm quá 0.003. Notebook tự in ĐẠT / KHÔNG ĐẠT.
+- **Vì sao chỉ dùng feature rẻ:** pool A, 10 seed: thêm đủ TB +0.0104, thêm rẻ TB +0.0072 [+0.0032, +0.0112]; chênh +0.0032 [−0.0001, +0.0064], CI chạm 0 nên theo quy tắc ghi trước thì không chấm lại BGE và NLI. Riêng AR bản đủ hơn +0.0066 [+0.0013, +0.0120].
+- **Kiểm tra (dữ liệu giả, CPU):** 7 thí nghiệm cũ cho T1 từng claim và T2 trùng mã v5.2.0; 109 cột feature cũ trùng từng bit; cột mới ở dòng DE lặp đúng giá trị cũ; chạy tiếp từ cache cho cùng kết quả; notebook dừng khi tệp dịch bị sửa hoặc không khớp claim. `build_notebooks.py --check` đạt.
+- **Khác nữa:** CONFIG mặc định bỏ các thí nghiệm `no_*` (vẫn chạy được khi thêm tên). Notebook 00–07 không đổi.
+- **Chưa biết:** T1 thật trên `E4`, điểm test, thời gian chạy trên Kaggle (ước lượng 1.5–2 giờ).
+- **Bước tiếp theo:** người dùng chạy notebook 08 theo `docs/experiments/v5_notebooks.md`, mục 2.
+
+## 2026-12-23 — Đăng ký trước phép so phụ `mt2_late` (gộp muộn hai bản dịch AR) trên `E4`
+
+- **Nguồn:** quyết định của người dùng ngày 2026-12-23. Mục này ghi lúc 02:06 (giờ máy), **trước khi sửa mã và trước khi có kết quả `mt2` hay `mt2_late` nào trên `E4`**. Trên máy mới chỉ có kết quả `mt2` từ dữ liệu giả.
+- **Căn cứ:** `docs/research/2026-12-23/01_fusion.md`, mục 4. Pool A, feature rẻ, seed 27–31, CI 90%: gộp muộn AR +0.0127 [+0.0075, +0.0181], DE +0.0020 [−0.0008, +0.0048]; thêm feature AR +0.0129 [+0.0064, +0.0193], DE −0.0006 [−0.0046, +0.0036]. Hai cách không phân biệt được: Δ TB +0.0012 [−0.0018, +0.0042]. Gộp muộn được đo sau khi đã biết bản dịch này có ích, nên số của nó lạc quan.
+- **Phương pháp:**
+
+| Thí nghiệm | Nội dung |
+|---|---|
+| `ltr_mt2sub`, `logreg_mt2sub` | Như `ltr_br_s10` (10 seed, 27–36) và `logreg_v4_br`, nhưng **thay** 13 cột tính từ bản NLLB và 6 cột prior bằng 19 cột tương ứng của bản dịch thứ hai |
+| `mt2_late` | Trung bình hạng phần trăm trong claim của 4 thành viên trọng số bằng nhau: `ltr_br_s10`, `logreg_v4_br`, `ltr_mt2sub`, `logreg_mt2sub`. Nhãn Task 2: `stack_llm` |
+
+- **Giữ nguyên:** pool `E4`, 5 fold theo `claim_id`, nhãn A, BGE, NLI, Qwen, feature 12 nhánh. So với `br_s10`, giống `mt2`.
+- **Quy tắc (đặt trước):**
+  1. **`mt2` vẫn là phép so chính**, ngưỡng không đổi: Δ T1 AR có CI 90% nằm trên 0 và T1 DE không giảm quá 0.003. ĐẠT thì nhận `mt2`, dù `mt2_late` cao hơn hay thấp hơn.
+  2. **Chỉ khi `mt2` KHÔNG ĐẠT** mới xét `mt2_late`, với ngưỡng chặt hơn vì đây là phép so thứ hai: Δ T1 AR có **CI 95%** nằm trên 0 và T1 DE không giảm quá 0.003. ĐẠT thì nhận `mt2_late`.
+  3. Cả hai không đạt: giữ `v4_ens_br_llm`.
+- **Không được làm sau khi thấy kết quả:** đổi ngưỡng, đổi trọng số hay thành viên, chọn theo hiệu `mt2_late` − `mt2`, lấy AR từ hệ mới còn DE từ `br_s10`, hoặc chọn theo Codabench. Các số này chỉ được báo cáo để tham khảo.
+- **Trạng thái:** đề xuất, chưa cài đặt tại thời điểm ghi.
+
+## 2026-12-23 — v5.3.1: notebook 08 thêm `mt2_late` theo mục đăng ký trước ở trên (đã cài đặt · mock-test)
+
+- **Nguồn:** việc cài đặt trên máy. Không phải submission, chưa chạy Kaggle, **chưa có T1/T2 thật**. Quy tắc ở mục ngay trên không đổi.
+- **Thay đổi so với v5.3.0:** thêm ba thí nghiệm `ltr_mt2sub`, `logreg_mt2sub`, `mt2_late`; xuất thêm `exp_E4_mt2_late.zip`; log in dòng **CẤU HÌNH THEO QUY TẮC** và manifest có `validation.mt2_late_rule`. Pool, scorer và 12 thí nghiệm cũ giữ nguyên. Notebook 00–07 không đổi nội dung.
+- **Khác phép đo trên pool A:** `mt2_pool_rank` xếp lại cả pool 400 theo RRF. Cột `pool_rank` bị thay thì đặt 120 ứng viên mở rộng sau 280 ứng viên gốc. Vì vậy các cột vị trí trong pool ở claim DE cũng đổi, dù DE không có bản dịch thứ hai.
+- **Kiểm tra (dữ liệu giả, CPU):**
+  - 12 thí nghiệm cũ cho T1 từng claim, T2 và Δ trùng v5.3.0; CSV của `br_s10` và `mt2` trùng từng byte.
+  - `ltr_mt2sub` và `logreg_mt2sub` có 106 cột như `ltr_br_s10`: bỏ đúng 19 cột, thêm đúng 19 cột.
+  - Mã quy tắc chọn đúng ở 5 tình huống dựng sẵn, gồm trường hợp chỉ đạt CI 90% mà không đạt CI 95%.
+  - `build_notebooks.py --check` đạt.
+- **Chưa biết:** T1 thật trên `E4`, điểm test, thời gian trên Kaggle. Ước lượng thêm khoảng 15 phút so với v5.3.0, tức 1.75–2.25 giờ (tính từ `ltr_v4_br` 293 giây với 5 seed và `logreg_v4_br` 154 giây ở lượt v5.2.0).
+- **Bước tiếp theo:** người dùng tải bản `notebooks/08_rerank_verify_submit.ipynb` mới lên Kaggle và chạy theo `docs/experiments/v5_notebooks.md`, mục 2.
+
+## 2026-12-23 — Đăng ký trước lượt gộp `combo` (`qwenft` + rerank hai lượt) trên `E4`
+
+- **Nguồn:** quyết định của người dùng ngày 2026-12-23. Mục này ghi lúc 03:03 (giờ máy), **trước khi sửa mã, và khi trên máy chưa có kết quả `E4` nào của `mt2`, `mt2_late` hay `combo`**.
+- **Căn cứ:** `qwenft` trên `V44`: Δ T1 TB +0.0044 [−0.0003, +0.0088]. Rerank hai lượt trên pool A: +0.0021 [−0.0011, +0.0053] với 5 seed theo kế hoạch; +0.0043 [+0.0007, +0.0079] khi gộp 10 seed, phép gộp thêm sau khi thấy kết quả. Riêng lẻ, cả hai nhỏ hơn mức đo được (khoảng 0.008–0.011), nên chỉ thử **một** phép gộp.
+- **Nền so sánh (`COMBO_BASE`)** do quy tắc của lượt `mt2` quyết định, không được chọn tay:
+
+| Dòng CẤU HÌNH THEO QUY TẮC của lượt trước | `COMBO_BASE` |
+|---|---|
+| `mt2` | `mt2` |
+| `mt2_late` | `mt2_late` |
+| `v4_ens_br_llm` | `br_s10` (cùng cấu hình, 10 seed) |
+
+- **Phương pháp:**
+  1. Lượt một: mọi thành viên của nền, thêm nhóm feature `qwenft` (điểm Qwen3-Reranker-4B LoRA trên top 30), trung bình hạng phần trăm.
+  2. Lượt hai: học lại các thành viên đó, thêm 8 feature và z-score trong claim của chúng (16 cột): cosine jina lớn nhất và trung bình tới 3, 5, 10 abstract đứng đầu lượt một (bỏ chính nó); trung bình tới 10 láng giềng gần nhất trong pool; trung bình tới cả pool.
+  3. `combo`: trung bình hạng phần trăm của các thành viên lượt hai. Nhãn Task 2: `stack_llm`.
+- **Chống rò nhãn:** khi đánh giá fold f, điểm lượt một của dòng thuộc fold g ≠ f lấy từ mô hình không học trên f và g; prior cũng loại cả hai fold. Các mô hình này dùng LightGBM 70 vòng, seed 27 và 28, cộng logreg, như phép đo trên pool A. Dòng fold f và dòng test dùng mô hình lượt một ngoài fold f.
+- **Giữ nguyên:** pool `E4`, 5 fold theo `claim_id`, nhãn A, 10 seed (27–36), trọng số bằng nhau. Điểm bằng nhau thì xếp theo `abstract_id`, giống nhau ở nền và `combo`.
+- **Quy tắc nhận (đặt trước), so `combo` với nền:** Δ T1 TB có CI 90% nằm trên 0 **và** không ngôn ngữ nào giảm quá 0.003. ĐẠT thì nộp `combo`. KHÔNG ĐẠT thì giữ cấu hình do lượt `mt2` chọn.
+- **Nếu cổng dừng sớm của `qwenft` không đạt:** coi là KHÔNG ĐẠT, không thử riêng rerank hai lượt.
+- **Chỉ để tham khảo, không dùng để chọn:** `combo_q` (chỉ thêm `qwenft`), Δ giữa `combo` và `combo_q`, Task 2, điểm Codabench.
+- **Không được làm sau khi thấy kết quả:** đổi nền, ngưỡng, số seed, số vòng, tập feature hay cách phá hòa; nhận `combo_q` thay `combo`; ghép AR và DE từ hai hệ.
+- **Hạn chế:** nếu đạt thì chưa biết phần nào tạo ra mức tăng. Cùng 658 claim đã dùng cho nhiều phép so nên CI lạc quan.
+- **Trạng thái:** đề xuất, chưa cài đặt tại thời điểm ghi.
+
+## 2026-12-23 — v5.4.0: notebook 08 thêm lượt gộp `combo` theo mục đăng ký trước ở trên (đã cài đặt · mock-test)
+
+- **Nguồn:** việc cài đặt trên máy. Không phải submission, chưa chạy Kaggle, **chưa có T1/T2 thật**. Quy tắc ở mục ngay trên không đổi.
+- **Thay đổi so với v5.3.1:**
+  - Khóa `COMBO_BASE` trong CONFIG, mặc định để trống: khi đó các thí nghiệm chạy như v5.3.1, nên dùng được cho lượt `mt2` đang chờ.
+  - Stage mới `twopass`: điểm lượt một lồng fold và 16 cột độ giống. Vector jina đọc từ Dataset của notebook 02.
+  - `PriorIndex` nhận nhiều fold ngoài cùng lúc, để prior của lượt một loại cả hai fold.
+  - Log in dòng **QUY TẮC LƯỢT GỘP**; manifest có `validation.combo_rule` và `validation.twopass`. Nếu `COMBO_BASE` khác nền mà quy tắc `mt2` chọn thì `combo` không được nhận.
+- **Kiểm tra (dữ liệu giả, CPU):**
+  - `COMBO_BASE=""` so với mã v5.3.1 chạy lại trong cùng môi trường: 15 thí nghiệm trùng T1 từng claim, T2, Δ và CSV. So với kết quả mock v5.3.1 lưu từ trước thì cả hai đều lệch, vì môi trường khác (numpy 2.4.4 thay cho 2.5.5).
+  - Cả ba nền chạy thông và xuất ZIP. Với nền `mt2`, 15 thí nghiệm cũ vẫn trùng. Hai lượt nền `mt2_late` và `br_s10` lệch ở 12 chỗ so với lượt mốc, và trùng nhau hoàn toàn; hai lượt này chạy với 4 luồng còn lượt mốc thì không, nên nguyên nhân có khả năng là số luồng.
+  - Đổi nhãn của fold 0: điểm lượt một, feature lượt hai và dự đoán dùng để đánh giá fold 0 không đổi; của fold 1 thì đổi (`tests/mock/test_twopass.py`).
+  - Feature khớp cách tính trực tiếp (lệch tối đa 1.4e-06). Quy tắc nhận đúng ở 7 tình huống dựng sẵn. `build_notebooks.py --check` đạt.
+- **Chưa biết:** T1 thật; thời gian trên Kaggle (ước lượng tối đa 7.5 giờ khi dùng lại LoRA, tới 11 giờ nếu học lại); 5 state LoRA còn trong output lượt `V44` hay không.
+- **Bước tiếp theo:** chạy lượt `mt2` trước với `COMBO_BASE=""`, rồi chạy lượt gộp theo `docs/experiments/v5_notebooks.md`, mục 2.
+
+## 2026-12-23 — Đăng ký trước hai phép so trên pool A: ensemble nhiều họ ranker (`ens5`) và reranker khác họ (`nemo`)
+
+- **Nguồn:** yêu cầu của người dùng ngày 2026-12-23 (thử kiến trúc và mô hình mới, ensemble nhiều mô hình). Mục này ghi lúc 03:27 (giờ máy), **trước khi có kết quả nào** của hai phép so.
+- **Phương pháp chung:** offline trên máy (RTX 5050 Laptop 8 GB), không chạy Kaggle, không nộp. Pool A, 280 ứng viên, 5 fold theo `claim_id`, nhãn A, 658 claim có S/R mỗi ngôn ngữ, bản dịch NLLB-1.3B. Mốc: LightGBM 10 seed (27–36) + logreg, trung bình hạng phần trăm (0.3766 AR / 0.4100 DE). Bootstrap theo claim, 10,000 lần.
+
+| Phép so | Nội dung |
+|---|---|
+| `ens5` | Mốc + ba ranker mới học trên cùng feature: XGBoost `rank:ndcg` (3 seed), CatBoost `QuerySoftMax` (3 seed), mạng listwise self-attention trên 280 ứng viên (5 seed). Trung bình hạng phần trăm của 5 thành viên, **trọng số bằng nhau** |
+| `nemo` | Mốc + điểm zero-shot của `nvidia/llama-nemotron-rerank-1b-v2` trên claim gốc (AR/DE), top 30 theo Qwen3-Reranker-4B mỗi claim: 4 feature (điểm thô, z, hạng, khoảng cách tới điểm cao nhất), học lại LightGBM 10 seed và logreg |
+
+- **Quy tắc nhận (đặt trước):** Δ T1 TB có **CI 95%** nằm trên 0 (chặt hơn 90% vì có hai phép so) và không ngôn ngữ nào giảm quá 0.003. Đạt trên pool A chỉ có nghĩa là đáng cài vào notebook 08 để đo trên `E4`, không đổi cấu hình nộp.
+- **Chỉ để tham khảo:** từng ranker đứng riêng, tổ hợp con, gộp cả hai ý tưởng, mức tăng khi Nemotron đứng riêng.
+- **Không được làm sau khi thấy kết quả:** đổi trọng số, bỏ thành viên yếu rồi gọi là `ens5`, đổi top 30, đổi siêu tham số.
+
+## 2026-12-23 — Kết quả `ens5` và `nemo` trên pool A: cả hai KHÔNG ĐẠT, T1 không đổi
+
+- **Nguồn kết quả:** phân tích offline trên máy theo mục đăng ký trước ngay trên. Không phải submission, không chạy Kaggle. Mã: `scripts/rerank_trial/`; điểm và log: `outputs/rerank_trial/` (không vào git).
+- **Phương pháp:** đúng như đăng ký. Các ranker mới dừng sớm trên fold trong, như LightGBM của mốc. Nemotron chạy bf16, cắt 512 token, revision `828765652b05…`, chấm 46,800 cặp (1,560 claim × 30) mất khoảng 27 phút.
+
+| Cấu hình | T1 AR | T1 DE | Δ AR | Δ DE | Δ TB [CI 95%] | Quy tắc |
+|---|---:|---:|---:|---:|---|---|
+| Mốc: LightGBM 10 seed + logreg | 0.3769 | 0.4099 | | | | |
+| **`ens5`** | 0.3790 | 0.4074 | +0.0021 | −0.0026 | −0.0002 [−0.0040, +0.0036] | **KHÔNG ĐẠT** |
+| **`nemo`** | 0.3773 | 0.4094 | +0.0003 | −0.0005 | −0.0001 [−0.0039, +0.0037] | **KHÔNG ĐẠT** |
+| Tham khảo: mốc + XGBoost | 0.3737 | 0.4095 | −0.0032 | −0.0004 | −0.0018 [−0.0050, +0.0012] | |
+| Tham khảo: mốc + CatBoost | 0.3778 | 0.4074 | +0.0009 | −0.0025 | −0.0008 [−0.0047, +0.0031] | |
+| Tham khảo: mốc + mạng self-attention | 0.3789 | 0.4072 | +0.0020 | −0.0027 | −0.0004 [−0.0038, +0.0031] | |
+| Tham khảo: `nemo` + ba ranker mới | 0.3777 | 0.4076 | +0.0008 | −0.0024 | −0.0008 [−0.0049, +0.0032] | |
+
+- **Đứng riêng (T1 AR / DE):** LightGBM 0.3711 / 0.4043; logreg 0.3753 / 0.4040; XGBoost 0.3736 / 0.4026; CatBoost 0.3716 / 0.3973; mạng self-attention 0.3705 / 0.4037. Xếp lại top 30 zero-shot: Nemotron 0.2237 / 0.2667; Qwen3-Reranker-4B 0.2496 / 0.2642.
+- **Quan sát:**
+  - Top 10 của ba ranker mới trùng 8.4–8.9/10 abstract với mốc.
+  - Xác suất Nemotron chấm cặp S/R cao hơn abstract chưa nhãn cùng hạng (hạng 11–30): 0.51 AR, 0.53 DE (sai số chuẩn 0.03; 0.5 là không có thông tin). Mô phỏng ngày 2026-12-22 ước lượng cần khoảng 0.60 để thêm +0.008. Phép đo này làm sau khi thấy kết quả.
+- **Kiểm tra:** script học lại trùng điểm mốc đã lưu ở fold 0; bản tự dựng của Nemotron cho 20.75 / −23.08 / −0.18 so với 20.63 / −23.13 / −0.26 trên thẻ mô hình. Mốc lệch 0.0003 so với số trong mục đăng ký (0.3766 / 0.4100) vì hạng phần trăm được làm tròn về số nguyên trước khi cộng nên điểm hòa được xử lý khác.
+- **Giới hạn:** mới đo trên pool A. Siêu tham số đặt một lần, không tune. Mạng self-attention đạt điểm tốt nhất trên fold trong ngay ở epoch 2–13, nên có thể chưa phải cấu hình tốt nhất. Nemotron chỉ thử zero-shot trên claim gốc, chưa fine-tune và chưa thử claim dịch.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật ở pool A. Không cài vào notebook 08, không nộp.
+- **Quyết định:** giữ `v4_ens_br_llm` trên `E4`. Không thêm họ ranker hay reranker zero-shot khác trên cùng loại tín hiệu.
+- **Bước tiếp theo:** không đổi — chạy lượt `mt2` (V12), rồi lượt `combo` (V13).
+
+## 2026-12-23 — v5.3.1 trên `E4`, dữ liệu thật: `mt2` ĐẠT quy tắc đặt trước, chọn làm cấu hình nộp
+
+- **Nguồn kết quả:** người dùng chạy notebook 08 trên Kaggle, RUN_ID `cc27-v5.3.1-E4-20261222T201011205082Z`. Là OOF trên train, **chưa có điểm test** của `mt2`. Quy tắc ở hai mục đăng ký trước ngày 2026-12-23 (V12), không đổi.
+- **Thay đổi so với v5.2.0:** thêm 19 feature tính từ bản dịch AR thứ hai (Claude Opus 5.6) và dùng 10 seed LightGBM. Pool `E4`, 5 fold theo `claim_id`, nhãn A, BGE, NLI, Qwen, feature 12 nhánh giữ nguyên.
+
+| Cấu hình | T1 AR | T1 DE | T2 e2e AR | T2 e2e DE |
+|---|---:|---:|---:|---:|
+| `v4_ens_br_llm` (cấu hình chính cũ, 5 seed) | 0.4076 | 0.4362 | 0.5321 | 0.5374 |
+| `br_s10` (mốc, 10 seed) | 0.4079 | 0.4329 | 0.5293 | 0.5357 |
+| **`mt2`** | **0.4179** | **0.4334** | 0.5300 | 0.5416 |
+| `mt2_late` | 0.4155 | 0.4335 | 0.5306 | 0.5397 |
+
+| So sánh T1 | Δ AR | Δ DE | Δ TB |
+|---|---|---|---|
+| `mt2` − `br_s10`, CI 90% (**phép so chính**) | +0.0099 [+0.0018, +0.0176] | +0.0005 [−0.0041, +0.0053] | +0.0052 [+0.0007, +0.0098] |
+| `mt2_late` − `br_s10`, CI 95% cho AR (phép so phụ) | +0.0075 [+0.0010, +0.0140] | +0.0006 | +0.0041 |
+| `mt2` − `v4_ens_br_llm`, CI 90% (tham khảo) | +0.0103 [+0.0023, +0.0183] | −0.0028 [−0.0071, +0.0016] | +0.0037 [−0.0009, +0.0084] |
+
+- **Áp quy tắc:** Δ T1 AR có CI 90% trên 0 và T1 DE không giảm quá 0.003, nên `mt2` **ĐẠT**. `mt2_late` cũng thỏa ngưỡng riêng nhưng không xét, vì `mt2` đã đạt.
+- **Kiểm tra:** `v4_ens_br_llm` trùng tuyệt đối T1 từng claim của lượt v5.2.0; Δ tính lại từ manifest bằng bootstrap riêng cho cùng kết luận; ZIP có 1,760 dòng mỗi ngôn ngữ.
+- **Đọc kết quả:** mức tăng AR trên `E4` (+0.0099) nhỏ hơn trên pool A (feature rẻ, seed 27–31: +0.0129) nhưng cùng chiều. So với đúng cấu hình đang giữ, mức tăng trung bình chưa chắc (CI chứa 0): 10 seed làm DE giảm 0.0033 [−0.0059, −0.0007] so với 5 seed, có thể do ngẫu nhiên của seed.
+- **Task 2:** `mt2` so với `br_s10`: AR +0.0007, DE +0.0059, CI 95% đều chứa 0.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật (OOF `E4`), chưa nộp.
+- **Quyết định:** cấu hình nộp mới là `mt2`, tệp `exp_E4_mt2.zip` (SHA-256 `77b3f9bfa1e1…`).
+- **Luật (đọc trang task ngày 2026-12-23):** mô hình đóng được phép dùng ("closed-source models are also allowed"); cấm dùng claim tiếng Anh gốc hoặc ánh xạ ngược về claim gốc. Bản dịch chỉ đọc câu Ả Rập, nhưng vẫn phải công khai như mục "Phải công khai" số 7 của `evidence.md`.
+- **Chưa biết:** điểm test.
+- **Bước tiếp theo:** nộp `exp_E4_mt2.zip` sau cùng, rồi chạy lượt `combo` (v5.4.0) với `COMBO_BASE="mt2"` (V13).

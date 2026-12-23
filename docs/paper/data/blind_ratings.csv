@@ -1,0 +1,421 @@
+round,rater,item,lang,claim_id,abstract_id,group,stratum,label,conf,mt_bad,note
+1,Opus,1,ar,cc27_0252,42498,gold_SR,gold_top10,R,3,0,Abstract nói phải giảm CO2 để tránh thảm họa khí hậu
+1,Opus,2,ar,cc27_0925,243218,bm25_300_600,neg_deep,N,2,0,"Chỉ đo giai đoạn 1993-2007, không nói về 20.000 năm"
+1,Opus,3,de,cc27_0260,257515,gold_SR,gold_top10,R,2,1,"Khẳng định tần suất, cường độ cực đoan đã thay đổi"
+1,Opus,4,ar,cc27_0756,189578,unl_1_5,unj_1_5,S,2,0,"Kêu gọi cân bằng giảm phát thải, hấp thụ, thích ứng"
+1,Opus,5,ar,cc27_0842,56169,unl_1_5,unj_1_5,S,3,0,Nêu nhiều loài không thích nghi kịp thay đổi nhanh
+1,Opus,6,de,cc27_0343,143114,unl_6_10,unj_6_10,R,2,0,"Sông băng Peru thu hẹp nhanh, bằng chứng khu vực"
+1,Opus,7,de,cc27_0347,2353,unl_1_5,unj_1_5,S,2,0,"Xu hướng tăng tuyến tính, không thấy gia tốc"
+1,Opus,8,de,cc27_0320,163083,unl_6_10,unj_6_10,N,2,0,"Nói lợi ích CO2 cho cây trồng, không xét mô hình"
+1,Opus,9,de,cc27_0283,382239,unl_1_5,unj_1_5,N,1,0,"Dự báo hạn tăng khi ấm, không xét quá khứ"
+1,Opus,10,ar,cc27_0556,307255,bm25_300_600,neg_deep,R,2,0,Cổ khí hậu: CO2 tăng gây ấm lên đáng kể
+1,Opus,11,ar,cc27_0469,36154,unl_6_10,unj_6_10,S,3,0,Phát hiện biển sâu Nam Thái Bình Dương ấm lên
+1,Opus,12,de,cc27_0522,315849,unl_6_10,unj_6_10,N,2,0,"Lạnh dần thang tỷ năm, không bàn thời Trung cổ"
+1,Opus,13,de,cc27_0573,154773,unl_6_10,unj_6_10,S,3,0,Ấm 1901-1950 do cả khí nhà kính và tự nhiên
+1,Opus,14,ar,cc27_0225,2144,gold_SR,gold_deep,S,2,0,Cần giảm mạnh CO2 từ nhiên liệu hóa thạch
+1,Opus,15,ar,cc27_0182,39441,gold_SR,gold_deep,S,2,1,Mô tả tranh cãi con người hay tự nhiên; heated thành conservative
+1,Opus,16,ar,cc27_0032,131566,unl_6_10,unj_6_10,N,2,0,"Giới thiệu IceBridge, không có cân bằng khối băng"
+1,Opus,17,de,cc27_0556,15055,gold_SR,gold_deep,R,2,0,Nêu liên hệ CO2 và nhiệt độ đã xác lập
+1,Opus,18,ar,cc27_0825,347620,bm25_300_600,neg_deep,X,3,0,Nơ-ron cảm nhận CO2 ở giun tròn
+1,Opus,19,de,cc27_0200,119899,gold_SR,gold_deep,R,2,0,"Coi nước biển dâng là có thật, dự báo nghiêm trọng"
+1,Opus,20,ar,cc27_0403,44192,unl_6_10,unj_6_10,S,3,0,Xe điện giảm CO2 và ca tử vong do PM2.5
+1,Opus,21,ar,cc27_0120,130641,gold_SR,gold_top10,R,2,0,Mô phỏng cho thấy số gấu có thể giảm mạnh
+1,Opus,22,de,cc27_0890,261617,gold_SR,gold_top10,S,3,0,Giảm ăn thịt kéo theo giảm phát thải ở Ý
+1,Opus,23,de,cc27_0574,117609,unl_6_10,unj_6_10,S,2,0,Bão và nước dâng đe dọa bờ biển toàn cầu
+1,Opus,24,ar,cc27_0136,323871,gold_NEI,gold_nei,X,2,0,"Dao động khí quyển Sao Thổ, không bàn Mặt Trời"
+1,Opus,25,ar,cc27_0949,20337,unl_6_10,unj_6_10,N,2,0,"Lịch sử CO2 66 triệu năm, không nói thời gian lưu"
+1,Opus,26,ar,cc27_0771,127549,unl_1_5,unj_1_5,S,3,0,"Nói biến đổi khí hậu đang xảy ra, cần giải quyết"
+1,Opus,27,de,cc27_0172,335316,bm25_300_600,neg_deep,X,2,0,Hóa học clo tầng bình lưu Bắc Cực
+1,Opus,28,ar,cc27_0069,25129,gold_NEI,gold_nei,N,2,0,"Phấn hoa và dị ứng ở người, không về sức khỏe cây"
+1,Opus,29,de,cc27_0084,14390,unl_1_5,unj_1_5,N,2,0,"Tiền thích nghi của cây núi cao, không xét tính linh hoạt"
+1,Opus,30,ar,cc27_0775,105154,unl_1_5,unj_1_5,R,3,0,Tổng hợp cho thấy axit hóa hại sinh vật biển
+1,Opus,31,de,cc27_0685,364012,unl_1_5,unj_1_5,S,1,0,"Carbon đen trong đất làm yếu phản hồi, suy luận gián tiếp"
+1,Opus,32,ar,cc27_0562,260298,gold_SR,gold_deep,N,1,1,MT đảo phủ định; abstract chỉ dự báo phơi nhiễm lũ
+1,Opus,33,de,cc27_0340,62232,gold_SR,gold_top10,S,2,0,Đốn cây già phát thải nhiều hơn cháy rừng
+1,Opus,34,ar,cc27_0640,52167,gold_SR,gold_top10,S,3,0,CFC cũng góp phần vào biến đổi khí hậu
+1,Opus,35,de,cc27_0046,76562,gold_SR,gold_outpool,X,2,0,Dấu chân carbon của hội nghị khoa học
+1,Opus,36,de,cc27_0770,893,gold_SR,gold_top10,S,3,0,Carbon hữu cơ trở lại CO2 khi bị phân hủy
+1,Opus,37,ar,cc27_0806,30166,unl_1_5,unj_1_5,S,2,0,Thịt và sữa là nguồn phát thải chính của thực phẩm
+1,Opus,38,de,cc27_0359,189160,bm25_300_600,neg_deep,N,1,0,"Bàn về nguồn hóa thạch nói chung, không nhắc fracking"
+1,Opus,39,de,cc27_0954,291820,gold_SR,gold_deep,X,2,1,Kiến tạo mảng và đồng vị; triệt tiêu bị dịch sai
+1,Opus,40,de,cc27_0128,262021,unl_1_5,unj_1_5,S,3,0,Nói sóng nhiệt dày và mạnh hơn do con người
+1,Opus,41,ar,cc27_0717,28320,gold_SR,gold_outpool,S,2,0,Điện gió tránh thiệt hại 54-120 USD mỗi MWh
+1,Opus,42,ar,cc27_0267,262438,unl_1_5,unj_1_5,S,2,0,"Khí nhà kính làm tăng nhiệt độ, nêu 1971-2010"
+1,Opus,43,ar,cc27_0392,3740,gold_NEI,gold_nei,N,1,0,Vai trò cây xanh đô thị không hẳn tốt hay xấu
+1,Opus,44,de,cc27_0712,76286,unl_1_5,unj_1_5,R,3,0,Khẳng định hơn 97% nhà khí hậu học đồng thuận
+1,Opus,45,de,cc27_0039,64254,bm25_300_600,neg_deep,N,2,0,"Rừng Arizona sau cháy, không có xu hướng tần suất"
+1,Opus,46,ar,cc27_0578,80139,gold_SR,gold_outpool,N,1,0,"Mô hình lưới thức ăn, chỉ nhắc khai thác quá mức"
+1,Opus,47,ar,cc27_0239,365938,unl_1_5,unj_1_5,R,2,0,Nói còn tranh cãi việc tốc độ dâng đang tăng
+1,Opus,48,de,cc27_0069,172957,unl_1_5,unj_1_5,S,2,0,"Nhiệt cao gây hại cây, nhưng CO2 có lợi"
+1,Opus,49,de,cc27_0278,37713,gold_NEI,gold_nei,S,1,0,"Giao thông du lịch làm tăng CO2, không nói xe riêng"
+1,Opus,50,de,cc27_0459,369453,bm25_300_600,neg_deep,X,1,0,"Nói về vận chuyển nhiệt đại dương, không có mây"
+1,Opus,51,ar,cc27_0731,21876,gold_NEI,gold_nei,N,1,0,GISS nhạy hơn bản trước nhưng vẫn khớp quan trắc
+1,Opus,52,ar,cc27_0496,323597,gold_NEI,gold_nei,X,3,0,Tìm khí CO trên ngoại hành tinh
+1,Opus,53,de,cc27_0435,364221,unl_1_5,unj_1_5,S,3,0,"Hạn ở châu Á nặng hơn, một phần do khí hậu"
+1,Opus,54,de,cc27_0742,196614,gold_SR,gold_outpool,S,2,1,"Cây lâu năm trữ carbon; MT mất nghĩa lâu năm, lưu trữ"
+1,Opus,55,ar,cc27_0242,9089,gold_NEI,gold_nei,R,2,0,Câu nền thừa nhận liên hệ CO2 và khí hậu
+1,Opus,56,de,cc27_0276,190259,gold_SR,gold_deep,N,1,0,"Ước tính SCC, không nêu định nghĩa thiệt hại"
+1,Opus,57,ar,cc27_0927,261153,unl_1_5,unj_1_5,N,1,0,"Nhắc suy thoái và bất công xã hội, không nêu quan hệ"
+1,Opus,58,ar,cc27_0132,15850,bm25_300_600,neg_deep,N,1,0,"Tác động aerosol, không kết luận về vai trò CO2"
+1,Opus,59,ar,cc27_0938,167216,unl_6_10,unj_6_10,X,2,0,"Chức năng cơ học, dẫn nước của gỗ, không phải sinh thái"
+1,Opus,60,de,cc27_0126,34333,gold_SR,gold_deep,R,2,0,"CO2 gây ấm nói chung, chỉ ngoại lệ ở Nam Cực"
+1,Opus,61,de,cc27_0810,22562,unl_1_5,unj_1_5,R,1,0,"Nêu ít con, bỏ xe; không nhắc ăn chay"
+1,Opus,62,de,cc27_0320,51447,unl_1_5,unj_1_5,N,2,0,"Phản hồi khí hậu-carbon, không nói lợi ích CO2"
+1,Opus,63,de,cc27_0067,376354,gold_SR,gold_top10,R,3,0,Dao động nội tại góp dưới 10% ấm lên
+1,Opus,64,ar,cc27_0132,71738,bm25_300_600,neg_deep,N,1,0,"Khảo sát hiểu biết công chúng, phần thấy chỉ là metadata"
+1,Opus,65,de,cc27_0522,158226,unl_6_10,unj_6_10,R,3,0,Thời Trung cổ ấm yếu hơn thế kỷ 20
+1,Opus,66,de,cc27_0443,236361,gold_NEI,gold_nei,X,2,0,"Methane từ băng vĩnh cửu, không có nhựa"
+1,Opus,67,ar,cc27_0876,236376,unl_6_10,unj_6_10,R,3,0,Bắc Cực tan với tốc độ đáng báo động
+1,Opus,68,ar,cc27_0085,188754,gold_SR,gold_deep,N,2,0,Phần thấy được không nêu mức tăng 1 độ
+1,Opus,69,de,cc27_0561,391641,gold_SR,gold_top10,S,1,1,"Chăn nuôi gắn phá rừng, thiếu tỷ lệ; Mast thành manure"
+1,Opus,70,de,cc27_0415,157426,bm25_300_600,neg_deep,N,2,0,"Vòng cây dùng dựng độ ẩm đất, không nói suy giảm"
+1,Opus,71,de,cc27_0836,212279,gold_SR,gold_outpool,S,2,0,Dự báo Saudi tăng 3-5 độ nếu không giảm phát thải
+1,Opus,72,ar,cc27_0449,135140,unl_6_10,unj_6_10,S,3,0,"Greenland tan tăng, nước ngọt đổ ra biển"
+1,Opus,73,ar,cc27_0792,109548,unl_6_10,unj_6_10,N,1,0,"Hại loài vôi hóa, không xét loài hưởng lợi"
+1,Opus,74,ar,cc27_0081,75592,gold_SR,gold_outpool,R,3,0,Hầu như không còn nghi ngờ vai trò con người
+1,Opus,75,de,cc27_0318,194085,gold_SR,gold_top10,S,1,0,"Cây mang vi sinh cảnh cho đa dạng sinh học, gián tiếp"
+1,Opus,76,ar,cc27_0415,157069,gold_SR,gold_top10,S,3,0,Vòng cây cho thấy tăng trưởng giảm 3-6 thập kỷ
+1,Opus,77,de,cc27_0404,48149,gold_SR,gold_outpool,S,1,0,Chỉ câu nền: động vật nhai lại phát thải
+1,Opus,78,de,cc27_0174,13572,bm25_300_600,neg_deep,R,1,0,Nói bỏ dần nhiên liệu hóa thạch là khả thi
+1,Opus,79,de,cc27_0255,27177,unl_1_5,unj_1_5,R,3,0,Hai quần thể nhiều khả năng đang giảm
+1,Opus,80,ar,cc27_0532,194955,unl_1_5,unj_1_5,N,1,0,"Trung hòa của năng lượng sinh khối, không phải cây tự nhiên"
+1,Opus,81,de,cc27_0431,131315,gold_SR,gold_deep,S,2,0,Băng Larsen C tan mạnh cả mùa đông
+1,Opus,82,ar,cc27_0318,173865,gold_NEI,gold_nei,S,1,0,Câu nền: thảm thực vật ven sông hỗ trợ đa dạng
+1,Opus,83,de,cc27_0537,4616,gold_SR,gold_top10,S,3,0,Nói mục tiêu lương thực khó đạt nếu không đổi hệ thống
+1,Opus,84,ar,cc27_0914,364117,unl_6_10,unj_6_10,S,3,0,Hơi nước tăng khoảng 7% mỗi độ ấm lên
+1,Opus,85,de,cc27_0153,288815,unl_6_10,unj_6_10,S,3,0,Khí quyển Sao Hỏa chịu ảnh hưởng mạnh của bụi
+1,Opus,86,de,cc27_0519,117845,unl_1_5,unj_1_5,R,2,0,"Thập kỷ qua theo cận trên dự báo, nhanh hơn trước"
+1,Opus,87,de,cc27_0707,243734,gold_SR,gold_top10,S,3,0,"Dự báo vượt 1,5 độ trước năm 2029"
+1,Opus,88,ar,cc27_0695,39145,unl_6_10,unj_6_10,S,2,0,Cho rằng khử carbon hoàn toàn được nhờ hạt nhân
+1,Opus,89,ar,cc27_0700,257429,unl_1_5,unj_1_5,S,3,0,"Nam giới vùng mía suy thận cao, nghi do nhiệt"
+1,Opus,90,de,cc27_0377,157315,gold_SR,gold_top10,S,3,0,"Xưa do Mặt Trời, núi lửa; nay do khí nhà kính"
+1,Opus,91,ar,cc27_0607,146526,unl_1_5,unj_1_5,S,3,1,"Thềm Larsen tan rã, nguồn 1996; bắt đầu dịch thành still"
+1,Opus,92,de,cc27_0947,324383,unl_1_5,unj_1_5,S,2,1,Phát thải gây ấm và axit hóa; than dịch thành carbon
+1,Opus,93,ar,cc27_0524,279075,bm25_300_600,neg_deep,X,2,0,"Hệ dự báo Trái Đất, không nói vùng cực"
+1,Opus,94,ar,cc27_0178,188930,gold_NEI,gold_nei,N,2,0,Không nêu nồng độ hay kỷ lục CO2
+1,Opus,95,de,cc27_0275,81263,gold_SR,gold_deep,S,3,0,San hô Caribe giảm khoảng 80% từ thập niên 1970
+1,Opus,96,ar,cc27_0406,60851,gold_SR,gold_outpool,R,1,0,Hô hấp đất thải carbon; claim có thể nói người thở
+1,Opus,97,de,cc27_0734,35403,unl_6_10,unj_6_10,S,2,0,Cho rằng CO2 không phải yếu tố chính
+1,Opus,98,de,cc27_0867,954,unl_6_10,unj_6_10,S,1,0,"CCS có triển vọng, không bàn dự án kiểu Manhattan"
+1,Opus,99,ar,cc27_0469,371722,unl_1_5,unj_1_5,S,3,0,Đại dương ấm lên đến 2000 m
+1,Opus,100,de,cc27_0424,274701,unl_6_10,unj_6_10,N,2,0,"Kinh tế học hành động, không đo kết quả đã đạt"
+1,Opus,101,de,cc27_0945,20655,gold_NEI,gold_nei,R,2,0,Khẳng định tình trạng khẩn cấp khí hậu toàn cầu
+1,Opus,102,ar,cc27_0537,47094,gold_SR,gold_outpool,S,2,0,Nhu cầu thức ăn chăn nuôi làm trầm trọng thiếu lương thực
+1,Opus,103,ar,cc27_0130,186273,gold_SR,gold_deep,S,2,0,Nhiệt độ tăng gần tỷ lệ với tổng CO2
+1,Opus,104,de,cc27_0556,39271,unl_1_5,unj_1_5,S,2,0,"Cho rằng cưỡng bức nhân sinh nhỏ, mô hình bất định"
+1,Opus,105,de,cc27_0174,76635,gold_SR,gold_top10,S,2,0,Nói nhiên liệu truyền thống còn dùng hàng thập kỷ
+1,Opus,106,de,cc27_0287,18446,unl_6_10,unj_6_10,S,1,0,Chỉ nhắc suy thoái đất như thách thức lương thực
+1,Opus,107,ar,cc27_0047,111278,gold_SR,gold_top10,N,1,1,Nhấn mạnh than của Úc; MT bỏ mất chữ alone
+1,Opus,108,ar,cc27_0775,109806,gold_SR,gold_outpool,R,2,0,Coi axit hóa là mối đe dọa lớn với san hô
+1,Opus,109,de,cc27_0428,237284,bm25_300_600,neg_deep,N,1,0,"Nguồn nitơ sông Lena, không nói nhiều hơn dự kiến"
+1,Opus,110,ar,cc27_0169,4421,unl_1_5,unj_1_5,S,3,0,Nhà tiết kiệm năng lượng giảm phát thải chi phí thấp
+1,Opus,111,de,cc27_0097,49235,gold_NEI,gold_nei,S,1,0,"Nói methane là khí mạnh, không so với CO2"
+1,Opus,112,ar,cc27_0219,241976,unl_1_5,unj_1_5,R,2,0,El Niño có biên độ lớn hơn La Niña
+1,Opus,113,ar,cc27_0473,254792,bm25_300_600,neg_deep,X,3,1,Đối lưu nhiệt đới; dồi dào dịch thành profitable
+1,Opus,114,ar,cc27_0304,131957,unl_1_5,unj_1_5,S,3,0,"Bắc Cực giảm 4%, Nam Cực tăng 1,5% mỗi thập kỷ"
+1,Opus,115,de,cc27_0554,25339,bm25_300_600,neg_deep,S,1,0,"Ấm lên ở Vân Nam, dữ liệu cũ và cục bộ"
+1,Opus,116,de,cc27_0088,23299,unl_6_10,unj_6_10,S,3,0,Bắc Băng Dương gần hết băng hè trước 2050
+1,Opus,117,ar,cc27_0178,35453,unl_6_10,unj_6_10,S,2,0,CO2 cao chưa từng có trong lịch sử loài người
+1,Opus,118,ar,cc27_0009,268601,gold_SR,gold_top10,S,3,0,Đặt vấn đề quan hệ nhân quả ngược T sang CO2
+1,Opus,119,ar,cc27_0544,1684,unl_6_10,unj_6_10,S,2,0,Đề xuất polymer tự nhiên phân hủy sinh học
+1,Opus,120,de,cc27_0055,9350,gold_SR,gold_top10,S,2,0,"Bắc Alaska ấm lên, tuyết tan sớm 8 ngày"
+1,Opus,121,de,cc27_0242,41443,gold_SR,gold_top10,R,3,0,Nhiệt độ tỷ lệ với CO2 tích lũy
+1,Opus,122,ar,cc27_0649,159005,unl_6_10,unj_6_10,R,3,0,Cho rằng yếu tố tự nhiên có thể chiếm ưu thế
+1,Opus,123,ar,cc27_0126,46655,unl_1_5,unj_1_5,S,2,0,CO2 và nhiệt độ tương quan yếu suốt 425 triệu năm
+1,Opus,124,de,cc27_0940,51729,unl_1_5,unj_1_5,R,2,0,IPCC: nhiệt độ tăng gần 1 độ trong 100 năm
+1,Opus,125,de,cc27_0104,4969,gold_SR,gold_top10,S,3,0,Đất là bể carbon hữu cơ lớn nhất
+1,Opus,126,de,cc27_0941,30841,unl_1_5,unj_1_5,S,1,0,Nêu nhiều thách thức và lạm dụng tài nguyên
+1,Opus,127,de,cc27_0169,46588,gold_SR,gold_deep,S,2,1,Tòa nhà chiếm 39% CO2; Erwärmung dịch thành heating
+1,Opus,128,ar,cc27_0040,132876,unl_1_5,unj_1_5,S,2,0,"Băng Nam Cực tan làm biển dâng, nhưng là băng lục địa"
+1,Opus,129,ar,cc27_0510,144061,gold_SR,gold_outpool,N,1,0,"Thí nghiệm địa hình Nam Cực, không kiểm định mô hình"
+1,Opus,130,ar,cc27_0742,196614,gold_SR,gold_outpool,S,2,1,Cây lâu năm trữ carbon; MT đổi thành sustainable
+1,Opus,131,de,cc27_0854,260968,gold_NEI,gold_nei,X,3,0,"Bò sữa thích bóng râm, không nói nước dùng"
+1,Opus,132,ar,cc27_0737,33436,unl_1_5,unj_1_5,S,2,0,"Băng cực tan làm biển dâng, hại vùng ven biển"
+1,Opus,133,de,cc27_0198,33048,unl_1_5,unj_1_5,R,3,0,Vết đen và nhiệt độ không tương quan có ý nghĩa
+1,Opus,134,de,cc27_0377,293017,gold_SR,gold_deep,S,1,0,Chỉ nêu nguyên nhân tự nhiên của Kỷ Băng hà nhỏ
+1,Opus,135,ar,cc27_0425,187431,unl_1_5,unj_1_5,S,2,0,"Net zero là trọng tâm, đạt mục tiêu Paris"
+1,Opus,136,ar,cc27_0162,24789,unl_1_5,unj_1_5,S,2,0,"Mất băng hầu khắp, chỉ 2/28 điểm ổn định"
+1,Opus,137,de,cc27_0711,256587,unl_1_5,unj_1_5,S,3,0,"Tổng quan: ô nhiễm không khí hại sức khỏe, môi trường"
+1,Opus,138,de,cc27_0423,58470,unl_6_10,unj_6_10,N,1,0,"Nhấn mạnh con người, không bàn chu trình tự nhiên"
+1,Opus,139,ar,cc27_0823,37873,gold_SR,gold_top10,S,2,1,Ít thịt giảm phát thải; MT đảo ngừng thành tiếp tục
+1,Opus,140,ar,cc27_0166,43276,unl_6_10,unj_6_10,X,2,0,"Ngành giấy và bột giấy, không phải nhựa"
+1,Opus,141,de,cc27_0174,41328,bm25_300_600,neg_deep,N,2,0,"Cơ cấu phát thải Trung Quốc 2015, không dự báo"
+1,Opus,142,ar,cc27_0257,26327,gold_SR,gold_top10,S,2,0,"Hoài nghi lâu đời ở Mỹ, nay tinh vi hơn"
+1,Opus,143,de,cc27_0460,41199,unl_1_5,unj_1_5,S,2,1,Chăn nuôi vượt giao thông; MT đảo nghĩa kaum
+1,Opus,144,ar,cc27_0246,14736,unl_6_10,unj_6_10,X,3,0,"Khai thác bãi rác, không phải Bitcoin"
+1,Opus,145,ar,cc27_0275,3768,gold_NEI,gold_nei,S,2,0,"San hô Caribe suy giảm mạnh, không nêu mốc năm"
+1,Opus,146,ar,cc27_0771,263941,unl_1_5,unj_1_5,S,3,0,"Tác động đã xảy ra, cần hành động khẩn cấp"
+1,Opus,147,de,cc27_0310,130907,bm25_300_600,neg_deep,S,1,0,Chỉ một câu: Thule có cân bằng khối âm
+1,Opus,148,de,cc27_0218,71809,unl_6_10,unj_6_10,N,1,0,"Thông tin sai làm giảm chấp nhận, không xét cáo buộc này"
+1,Opus,149,de,cc27_0643,50238,bm25_300_600,neg_deep,N,1,1,"Gỗ ít carbon hàm chứa, không nói lưu trữ; CLT dịch sai"
+1,Opus,150,ar,cc27_0938,66035,gold_SR,gold_outpool,N,1,0,"Nói khúc gỗ trong suối, không phải cây sống"
+1,Opus,151,de,cc27_0068,198400,gold_NEI,gold_nei,S,3,0,Cây trong nông lâm kết hợp hấp thụ carbon
+1,Opus,152,ar,cc27_0804,13529,unl_6_10,unj_6_10,S,3,0,"Thực vật lãnh nguyên núi cao dịch chuyển, thu hẹp"
+1,Opus,153,de,cc27_0797,154698,bm25_300_600,neg_deep,X,1,0,"Núi lửa Tambora gây lạnh, không nói thời kỳ ấm"
+1,Opus,154,ar,cc27_0393,387840,gold_NEI,gold_nei,S,2,0,CO2 tăng dần tại một trạm Amsterdam Island
+1,Opus,155,ar,cc27_0889,7278,unl_6_10,unj_6_10,S,2,1,Methane đứng sau CO2; permafrost dịch thành permanent ice
+1,Opus,156,ar,cc27_0046,192084,gold_SR,gold_deep,N,1,0,"Nêu Thụy Điển làm gương, không có số liệu Mỹ"
+1,Opus,157,ar,cc27_0616,22040,gold_SR,gold_top10,S,3,0,Cải tạo nhà giảm 65% nhu cầu sưởi
+1,Opus,158,ar,cc27_0227,4645,unl_6_10,unj_6_10,S,1,0,Tác giả coi phát thải khó tránh khi thiếu công nghệ
+1,Opus,159,ar,cc27_0594,375296,gold_SR,gold_deep,S,3,0,AR4: ấm lên từ giữa thế kỷ 20 do khí nhà kính
+1,Opus,160,ar,cc27_0513,152406,bm25_300_600,neg_deep,X,2,0,"Tuyết tan và albedo, không nói đêm quang mây"
+1,Opus,161,de,cc27_0558,263561,gold_NEI,gold_nei,S,2,0,"Dẫn nguyên tắc giảm, tái dùng, tái chế trong lọc máu"
+1,Opus,162,ar,cc27_0244,113809,bm25_300_600,neg_deep,X,1,0,"Tập tính cua dừa, chỉ nhắc tuyệt chủng cục bộ"
+1,Opus,163,de,cc27_0555,191651,bm25_300_600,neg_deep,X,2,0,"Thị trường phát thải, không nói nông nghiệp"
+1,Opus,164,de,cc27_0732,59516,gold_SR,gold_outpool,S,3,0,CO2 thúc đẩy phủ xanh rừng Úc 38 năm
+1,Opus,165,ar,cc27_0951,9695,gold_SR,gold_outpool,S,2,0,Phát thải của con người quyết định mức độ tác động
+1,Opus,166,ar,cc27_0663,44110,unl_6_10,unj_6_10,S,3,0,Băng biển Bắc Cực giảm đều nhiều thập kỷ
+1,Opus,167,ar,cc27_0594,420,gold_SR,gold_deep,S,3,0,AR4: ấm lên từ giữa thế kỷ 20 do khí nhà kính
+1,Opus,168,de,cc27_0071,125729,gold_SR,gold_outpool,S,1,0,"Nhiều chính sách xung đột, không nói do dự báo cũ"
+1,Opus,169,ar,cc27_0632,77278,gold_NEI,gold_nei,S,2,0,"Tẩy trắng toàn cầu kỷ lục, không nêu riêng GBR"
+1,Opus,170,ar,cc27_0155,280136,unl_6_10,unj_6_10,S,3,0,Hoàn lưu Đại Tây Dương gây đổi khí hậu ngàn năm
+1,Opus,171,ar,cc27_0437,267368,unl_1_5,unj_1_5,R,1,0,"Chênh lệch gấp ba quanh 2 tấn, gợi ý lớn hơn"
+1,Opus,172,de,cc27_0352,193609,gold_NEI,gold_nei,R,2,0,Nghiên cứu gần đây bác giả thuyết trung hòa carbon
+1,Opus,173,de,cc27_0515,130972,unl_1_5,unj_1_5,S,2,0,Toàn cầu ấm 3-8 độ từ băng hà sang Holocene
+1,Opus,174,ar,cc27_0209,190885,gold_SR,gold_top10,N,2,0,"Chính sách NOx ở ERCOT, chi phí 4-13%, khác kế hoạch"
+1,Opus,175,de,cc27_0401,189801,unl_1_5,unj_1_5,S,2,0,"Nói con người vượt ranh giới hành tinh, khủng hoảng khí hậu"
+1,Opus,176,de,cc27_0768,364892,gold_SR,gold_outpool,S,2,0,Trao đổi nhiệt và muối duy trì hoàn lưu toàn cầu
+1,Opus,177,ar,cc27_0708,6137,gold_SR,gold_deep,S,3,1,"Kỷ lục lạnh giảm, nóng tăng; MT dịch sai phá kỷ lục"
+1,Opus,178,de,cc27_0208,52115,gold_SR,gold_outpool,X,2,0,Phân cụm mây từ vệ tinh
+1,Opus,179,de,cc27_0562,242485,bm25_300_600,neg_deep,N,2,0,"Dự báo lũ cho cứu trợ, không có xu hướng lũ"
+1,Opus,180,de,cc27_0660,44685,unl_1_5,unj_1_5,N,2,0,"Ước tính lạnh đi 0,1 K, không so với trước"
+1,Opus,181,ar,cc27_0794,362164,gold_NEI,gold_nei,S,1,0,"Nêu 5% cưỡng bức bức xạ, khác thước đo phát thải"
+1,Opus,182,de,cc27_0513,380122,bm25_300_600,neg_deep,X,2,0,"Xu hướng nhiệt độ nhiều năm, không nói đêm quang mây"
+1,Opus,183,ar,cc27_0566,33534,unl_1_5,unj_1_5,S,2,0,CO2 tăng từ 270 lên hơn 380 ppmv
+1,Opus,184,de,cc27_0619,373951,gold_SR,gold_outpool,S,3,0,"Hạn ở Ethiopia thường xuyên hơn, gây mất an ninh lương thực"
+1,Opus,185,ar,cc27_0251,135102,unl_1_5,unj_1_5,S,2,0,"Thềm băng tạo áp lực ngược, cản băng chảy"
+1,Opus,186,de,cc27_0938,66035,gold_SR,gold_outpool,N,1,0,"Nói khúc gỗ trong suối, không phải cây sống"
+1,Opus,187,ar,cc27_0416,163119,unl_6_10,unj_6_10,N,2,0,"Bàn cực đoan thời hiatus, không quy nguyên nhân ấm lên"
+1,Opus,188,ar,cc27_0232,262438,unl_1_5,unj_1_5,S,2,0,Phát thải và nhiệt độ cùng tăng gần đây
+1,Opus,189,de,cc27_0883,259126,unl_6_10,unj_6_10,R,2,0,Biến đổi khí hậu gây hại sức khỏe nhiều mặt
+1,Opus,190,ar,cc27_0007,286226,gold_SR,gold_deep,R,2,0,"Cho rằng kết luận phụ thuộc bộ dữ liệu, chưa chắc"
+1,Opus,191,ar,cc27_0478,27177,gold_SR,gold_top10,R,3,0,Hai quần thể nhiều khả năng đang giảm
+1,Opus,192,ar,cc27_0298,187314,unl_6_10,unj_6_10,S,1,0,"Paris và net zero nửa sau thế kỷ, lệch mốc"
+1,Opus,193,ar,cc27_0702,237086,bm25_300_600,neg_deep,X,2,0,"Thông lượng khí hồ, đầm lầy cận Bắc Cực"
+1,Opus,194,ar,cc27_0920,362062,unl_6_10,unj_6_10,S,2,0,Máy bay thương mại dựa vào nhiên liệu hydrocarbon
+1,Opus,195,ar,cc27_0574,241756,gold_SR,gold_deep,S,3,0,Bão và nước dâng đe dọa ven biển toàn cầu
+1,Opus,196,de,cc27_0004,20314,unl_6_10,unj_6_10,S,3,0,"Trái Đất ấm 0,13 độ mỗi thập kỷ"
+1,Opus,197,ar,cc27_0785,20645,unl_6_10,unj_6_10,R,2,0,"Dự báo ấm 5-6 độ, tương quan CO2 mạnh"
+1,Opus,198,ar,cc27_0871,2565,unl_1_5,unj_1_5,S,3,0,"Quỹ đạo khởi động, CO2 tăng theo sau"
+1,Opus,199,ar,cc27_0524,131160,unl_1_5,unj_1_5,S,2,0,Tạo sản phẩm viễn thám cho ba cực
+1,Opus,200,ar,cc27_0050,30841,unl_1_5,unj_1_5,N,1,0,"Nói cân bằng đến cách mạng công nghiệp, không có nhiệt độ"
+2,Sonnet,1,ar,cc27_0537,47094,gold_SR,gold_outpool,S,2,0,Cạnh tranh lương thực và khí hậu đe dọa an ninh
+2,Sonnet,2,ar,cc27_0225,2144,gold_SR,gold_deep,S,2,0,Cần giảm mạnh phát thải từ nhiên liệu hóa thạch
+2,Sonnet,3,de,cc27_0431,131315,gold_SR,gold_deep,S,2,0,Tan chảy bề mặt mùa đông trên thềm băng Nam Cực
+2,Sonnet,4,ar,cc27_0056,371598,gold_NEI,gold_nei_new,R,1,0,Chỉ nói chững 15 năm; vẫn thừa nhận ấm lên trước đó
+2,Sonnet,5,ar,cc27_0166,43276,unl_6_10,unj_6_10,X,3,0,"Ngành giấy, không liên quan nhựa"
+2,Sonnet,6,de,cc27_0088,23299,unl_6_10,unj_6_10,S,3,0,Bắc Băng Dương có thể gần hết băng mùa hè trước 2050
+2,Sonnet,7,de,cc27_0556,39271,unl_1_5,unj_1_5,N,1,0,"Nêu bất định mô hình, không bàn trực tiếp độ nhạy CO2"
+2,Sonnet,8,ar,cc27_0510,144061,gold_SR,gold_outpool,X,2,0,"Thí nghiệm địa hình Nam Cực, không đánh giá độ chính xác"
+2,Sonnet,9,de,cc27_0260,257515,gold_SR,gold_top10,R,1,0,"Nói khí hậu đã làm đổi tần suất, cường độ cực đoan"
+2,Sonnet,10,ar,cc27_0403,44192,unl_6_10,unj_6_10,S,3,0,Xe điện giảm CO2 và tử vong
+2,Sonnet,11,de,cc27_0890,261617,gold_SR,gold_top10,S,3,0,Giảm thịt làm giảm phát thải
+2,Sonnet,12,ar,cc27_0478,27177,gold_SR,gold_top10,R,3,0,Ít nhất hai quần thể gấu đang giảm
+2,Sonnet,13,de,cc27_0782,185553,gold_NEI,gold_nei_new,N,3,0,Không nhắc đến đi máy bay
+2,Sonnet,14,ar,cc27_0496,323597,gold_NEI,gold_nei,X,3,0,Về khí quyển ngoại hành tinh
+2,Sonnet,15,de,cc27_0432,105217,gold_NEI,gold_nei_new,N,2,0,Không so sánh phát thải tự nhiên với con người
+2,Sonnet,16,ar,cc27_0920,362062,unl_6_10,unj_6_10,S,3,0,Hàng không phụ thuộc nhiên liệu hydrocarbon lỏng
+2,Sonnet,17,ar,cc27_0298,187314,unl_6_10,unj_6_10,S,2,0,"Thỏa thuận Paris, net zero nửa sau thế kỷ"
+2,Sonnet,18,de,cc27_0466,73907,gold_NEI,gold_nei_new,N,2,0,Không có số liệu đồng thuận của nhà khoa học
+2,Sonnet,19,ar,cc27_0914,364117,unl_6_10,unj_6_10,S,3,0,Hơi nước khí quyển tăng khoảng 7% mỗi độ
+2,Sonnet,20,de,cc27_0685,364012,unl_1_5,unj_1_5,N,1,0,"Carbon đen giảm phản hồi, không phải tăng cô lập"
+2,Sonnet,21,ar,cc27_0876,236376,unl_6_10,unj_6_10,R,2,0,Bắc Cực ấm và tan ở tốc độ đáng báo động
+2,Sonnet,22,ar,cc27_0040,132876,unl_1_5,unj_1_5,S,2,0,Băng Nam Cực tan làm mực nước ven bờ dâng
+2,Sonnet,23,de,cc27_0573,154773,unl_6_10,unj_6_10,S,3,0,Cả cưỡng bức con người lẫn biến thiên tự nhiên
+2,Sonnet,24,de,cc27_0255,134532,gold_NEI,gold_nei_new,N,2,0,"Nói quần thể đáng lo, không có xu hướng số lượng"
+2,Sonnet,25,ar,cc27_0823,37873,gold_SR,gold_top10,S,3,1,MT đảo nghĩa; giảm thịt có lợi môi trường
+2,Sonnet,26,de,cc27_0459,369453,bm25_300_600,neg_deep,X,2,0,"Về vận chuyển nhiệt đại dương, không nói mây"
+2,Sonnet,27,de,cc27_0560,131485,gold_NEI,gold_nei_new,N,2,0,Không nói về quá khứ hay nền văn minh cổ
+2,Sonnet,28,de,cc27_0435,364221,unl_1_5,unj_1_5,S,3,0,"Khí hậu làm hạn hán trầm trọng, khó khăn phát triển"
+2,Sonnet,29,de,cc27_0443,236361,gold_NEI,gold_nei,X,3,0,"Methane từ băng vĩnh cửu, không liên quan nhựa"
+2,Sonnet,30,de,cc27_0770,893,gold_SR,gold_top10,S,3,0,Phân hủy chuyển carbon hữu cơ lại thành CO2
+2,Sonnet,31,de,cc27_0236,381847,gold_NEI,gold_nei_new,S,3,0,Ước lượng tỷ số xác suất sự kiện kỷ lục
+2,Sonnet,32,ar,cc27_0805,30430,gold_NEI,gold_nei_new,N,2,1,Không so sánh chế độ ăn thuần chay
+2,Sonnet,33,ar,cc27_0318,173865,gold_NEI,gold_nei,N,2,0,"Về ổn định bờ sông, đa dạng chỉ nhắc qua"
+2,Sonnet,34,ar,cc27_0239,365938,unl_1_5,unj_1_5,N,2,0,"Còn tranh luận việc gia tốc, bàn thời điểm phát hiện"
+2,Sonnet,35,de,cc27_0945,20655,gold_NEI,gold_nei,N,2,0,Không nhắc bức thư 500 nhà khoa học
+2,Sonnet,36,ar,cc27_0806,30166,unl_1_5,unj_1_5,S,3,0,Cần giảm cả thịt và sữa
+2,Sonnet,37,ar,cc27_0949,20337,unl_6_10,unj_6_10,N,2,0,"Lịch sử CO2 cổ, không nói thời gian lưu"
+2,Sonnet,38,ar,cc27_0524,131160,unl_1_5,unj_1_5,S,3,0,Dự án viễn thám vệ tinh cho các cực
+2,Sonnet,39,de,cc27_0460,41199,unl_1_5,unj_1_5,S,2,1,MT đảo nghĩa; chăn nuôi phát thải hơn giao thông
+2,Sonnet,40,de,cc27_0097,49235,gold_NEI,gold_nei,S,2,0,Methane là khí nhà kính mạnh
+2,Sonnet,41,ar,cc27_0242,9089,gold_NEI,gold_nei,R,2,0,Thừa nhận liên hệ giữa CO2 và biến đổi khí hậu
+2,Sonnet,42,de,cc27_0424,274701,unl_6_10,unj_6_10,N,1,0,"Bàn lợi ích hành động, chưa chứng minh đã hiệu quả"
+2,Sonnet,43,ar,cc27_0640,52167,gold_SR,gold_top10,S,3,0,CFC cũng góp phần biến đổi khí hậu
+2,Sonnet,44,de,cc27_0172,335316,bm25_300_600,neg_deep,X,3,0,"Về hoạt hóa chlorine, không nói nguồn nhiệt"
+2,Sonnet,45,ar,cc27_0047,111278,gold_SR,gold_top10,N,2,1,"Về đánh giá mỏ than, không nói thỏa thuận toàn cầu"
+2,Sonnet,46,de,cc27_0742,196614,gold_SR,gold_outpool,S,1,0,Cây lâu năm có tiềm năng lưu trữ carbon
+2,Sonnet,47,de,cc27_0568,377392,gold_NEI,gold_nei_new,N,3,0,Không đánh giá mô hình quá nhạy
+2,Sonnet,48,ar,cc27_0556,307255,bm25_300_600,neg_deep,R,1,0,pCO2 tăng gây ấm lên đáng kể thời Aptian
+2,Sonnet,49,ar,cc27_0871,2565,unl_1_5,unj_1_5,S,3,0,"Quỹ đạo khởi phát, CO2 khuếch đại sau"
+2,Sonnet,50,ar,cc27_0069,25129,gold_NEI,gold_nei,N,2,0,Về phấn hoa và dị ứng người
+2,Sonnet,51,de,cc27_0862,38308,gold_NEI,gold_nei_new,S,2,0,"Đất cung cấp lương thực, đệm khí nhà kính"
+2,Sonnet,52,ar,cc27_0106,59516,gold_NEI,gold_nei_new,X,2,0,Về CO2 làm cây xanh hơn
+2,Sonnet,53,de,cc27_0041,286964,gold_NEI,gold_nei_new,X,2,0,Không nói về núi lửa
+2,Sonnet,54,de,cc27_0068,198400,gold_NEI,gold_nei,S,3,0,Cây trong nông lâm kết hợp là bể carbon
+2,Sonnet,55,de,cc27_0198,33048,unl_1_5,unj_1_5,R,3,0,Tương quan vết đen và nhiệt độ không có ý nghĩa
+2,Sonnet,56,ar,cc27_0833,233840,gold_NEI,gold_nei_new,N,1,0,Nhựa trong tổ chim làm tăng bị săn
+2,Sonnet,57,ar,cc27_0010,73811,gold_NEI,gold_nei_new,N,2,0,Lý do người bảo vệ môi trường vẫn ăn thịt
+2,Sonnet,58,de,cc27_0712,76286,unl_1_5,unj_1_5,R,2,0,Hơn 97% nhà khí hậu học đồng thuận
+2,Sonnet,59,ar,cc27_0393,387840,gold_NEI,gold_nei,S,3,0,Trạm Amsterdam cho thấy CO2 tăng
+2,Sonnet,60,de,cc27_0709,11206,gold_NEI,gold_nei_new,S,1,0,Mô hình khớp hiện tại chưa chắc dự báo tốt
+2,Sonnet,61,ar,cc27_0425,187552,gold_NEI,gold_nei_new,N,1,0,"Bàn phát thải còn lại, không lập luận sự cần thiết"
+2,Sonnet,62,de,cc27_0275,81263,gold_SR,gold_deep,S,3,0,San hô Caribe giảm khoảng 80% từ 1970s
+2,Sonnet,63,ar,cc27_0780,286964,gold_NEI,gold_nei_new,N,2,0,"Lịch sử nhận thức, không nêu mốc bắt đầu ấm"
+2,Sonnet,64,ar,cc27_0632,77278,gold_NEI,gold_nei,S,2,0,"Đợt tẩy trắng toàn cầu nghiêm trọng nhất, không riêng GBR"
+2,Sonnet,65,ar,cc27_0136,323871,gold_NEI,gold_nei,X,3,0,Về khí quyển Sao Thổ
+2,Sonnet,66,de,cc27_0456,358,gold_NEI,gold_nei_new,N,2,0,"So vệ tinh với tái phân tích, không phải proxy"
+2,Sonnet,67,de,cc27_0391,12068,gold_NEI,gold_nei_new,N,2,0,Không nói về phá rừng mưa
+2,Sonnet,68,ar,cc27_0251,135102,unl_1_5,unj_1_5,S,2,0,Thềm băng tạo áp lực ngược hãm dòng băng
+2,Sonnet,69,de,cc27_0555,191651,bm25_300_600,neg_deep,X,3,0,"Về mua bán phát thải, không nói nông nghiệp"
+2,Sonnet,70,ar,cc27_0480,34280,gold_NEI,gold_nei_new,S,2,0,Trung Quốc ấm từ 1950s do con người
+2,Sonnet,71,de,cc27_0174,13572,bm25_300_600,neg_deep,N,2,0,"Bàn tách tăng trưởng, không dự báo tỷ trọng"
+2,Sonnet,72,de,cc27_0404,48149,gold_SR,gold_outpool,S,1,0,Phần nền nói ăn thực vật giảm khí nhà kính
+2,Sonnet,73,de,cc27_0414,50381,gold_NEI,gold_nei_new,S,3,0,"Gió và mặt trời biến động, gián đoạn"
+2,Sonnet,74,de,cc27_0352,193609,gold_NEI,gold_nei,R,2,0,"Trung hòa carbon sinh khối bị bác, GWPbio dương"
+2,Sonnet,75,ar,cc27_0275,3768,gold_NEI,gold_nei,S,2,0,"San hô suy giảm mạnh, gồm vùng Caribe"
+2,Sonnet,76,de,cc27_0276,190259,gold_SR,gold_deep,N,1,0,"Ước lượng SCC, không giải thích khái niệm"
+2,Sonnet,77,ar,cc27_0731,21876,gold_NEI,gold_nei,N,2,0,Một mô hình nhạy hơn nhưng khớp quan sát
+2,Sonnet,78,de,cc27_0574,117609,unl_6_10,unj_6_10,S,3,0,Bão và nước dâng đe dọa lớn ven biển
+2,Sonnet,79,ar,cc27_0130,186273,gold_SR,gold_deep,S,2,0,Nhiệt độ tăng tỷ lệ với lượng CO2 phát thải
+2,Sonnet,80,ar,cc27_0437,267368,unl_1_5,unj_1_5,N,1,0,"Chênh lệch chung gấp ba, không tách thịt đỏ"
+2,Sonnet,81,de,cc27_0174,41328,bm25_300_600,neg_deep,N,2,0,"Cơ cấu phát thải Trung Quốc, không dự báo nhu cầu"
+2,Sonnet,82,de,cc27_0519,4484,gold_NEI,gold_nei_new,R,1,0,Dự báo mới cho rằng mực biển dâng cao hơn
+2,Sonnet,83,ar,cc27_0081,75592,gold_SR,gold_outpool,R,3,0,Bằng chứng gần như kết luận về con người
+2,Sonnet,84,de,cc27_0558,263561,gold_NEI,gold_nei,S,1,0,"Phần nền nêu giảm, tái dùng, tái chế"
+2,Sonnet,85,de,cc27_0890,257800,gold_NEI,gold_nei_new,S,3,0,Chế độ ít thịt giảm dấu chân môi trường
+2,Sonnet,86,de,cc27_0200,119899,gold_SR,gold_deep,R,2,0,Nhà khoa học vẫn dự báo nước biển dâng
+2,Sonnet,87,ar,cc27_0392,3740,gold_NEI,gold_nei,S,1,0,"Thực vật đô thị giảm ô nhiễm, kết quả hỗn hợp"
+2,Sonnet,88,ar,cc27_0765,21833,gold_NEI,gold_nei_new,N,2,1,MT sai đảo nhiệt; không đo tác động toàn cầu
+2,Sonnet,89,de,cc27_0069,172957,unl_1_5,unj_1_5,S,2,0,"Nhiệt cao gây hại cây, dù CO2 có lợi"
+2,Sonnet,90,ar,cc27_0794,362164,gold_NEI,gold_nei,S,2,0,Hàng không khoảng 5% cưỡng bức bức xạ
+2,Sonnet,91,de,cc27_0153,288815,unl_6_10,unj_6_10,S,3,0,Bụi ảnh hưởng mạnh khí quyển Sao Hỏa
+2,Sonnet,92,ar,cc27_0785,20645,unl_6_10,unj_6_10,R,2,0,"Cho rằng nhạy CO2 cao, dự báo 5-6 độ"
+2,Sonnet,93,ar,cc27_0756,189578,unl_1_5,unj_1_5,S,2,0,"Cân bằng giảm phát thải, hấp thụ, thích ứng"
+2,Sonnet,94,ar,cc27_0126,46655,unl_1_5,unj_1_5,S,2,0,"CO2 tương quan yếu, âm với nhiệt độ cổ"
+2,Sonnet,95,de,cc27_0854,260968,gold_NEI,gold_nei,X,3,0,Bò sữa chọn bóng râm
+2,Sonnet,96,de,cc27_0797,154698,bm25_300_600,neg_deep,X,3,0,Về phun trào Tambora gây lạnh
+2,Sonnet,97,ar,cc27_0524,279075,bm25_300_600,neg_deep,X,2,0,"Mô hình hệ Trái đất, không nói vệ tinh cực"
+2,Sonnet,98,de,cc27_0278,37713,gold_NEI,gold_nei,N,2,0,"Phát thải du lịch do vận tải, không nói ô tô"
+2,Sonnet,99,de,cc27_0242,41443,gold_SR,gold_top10,R,3,0,Nhiệt độ tỷ lệ với phát thải tích lũy
+2,Sonnet,100,de,cc27_0359,189160,bm25_300_600,neg_deep,N,2,0,Không nhắc fracking
+2,Sonnet,101,de,cc27_0497,9668,gold_NEI,gold_nei_new,R,2,0,Giả định trung hòa carbon đánh giá thấp tác động
+2,Sonnet,102,ar,cc27_0267,262438,unl_1_5,unj_1_5,S,2,0,"Khí nhà kính làm tăng nhiệt, nhanh hơn từ 1981"
+2,Sonnet,103,de,cc27_0401,189801,unl_1_5,unj_1_5,S,3,0,Khủng hoảng khí hậu và quản trị toàn cầu
+2,Sonnet,104,de,cc27_0428,237284,bm25_300_600,neg_deep,N,2,0,"Nitơ sông Lena, không phải phát hiện nguồn khổng lồ"
+2,Sonnet,105,de,cc27_0128,262021,unl_1_5,unj_1_5,S,3,0,"Sóng nhiệt thường xuyên, dữ dội hơn do con người"
+2,Sonnet,106,ar,cc27_0178,188930,gold_NEI,gold_nei,N,2,0,Không nói mức CO2 so hàng triệu năm
+2,Sonnet,107,de,cc27_0287,18446,unl_6_10,unj_6_10,S,2,0,Suy thoái đất thách thức an ninh lương thực
+2,Sonnet,108,de,cc27_0556,15055,gold_SR,gold_deep,R,2,0,Liên hệ CO2 và nhiệt độ đã xác lập
+2,Sonnet,109,de,cc27_0734,35403,unl_6_10,unj_6_10,S,2,0,Cho rằng CO2 không chi phối nhiệt độ
+2,Sonnet,110,ar,cc27_0169,4421,unl_1_5,unj_1_5,S,3,0,Công trình tiết kiệm năng lượng giảm phát thải
+3,Sonnet,1,de,cc27_0090,59462,unl_11_30,unj_11_30,S,2,0,"Cháy rừng California hoành hành, cần dự báo tốt hơn"
+3,Sonnet,2,ar,cc27_0132,57588,unl_31_100,unj_31_100,X,2,0,"Phát thải cháy rừng, không bàn nguyên nhân nóng lên"
+3,Sonnet,3,ar,cc27_0139,262332,unl_31_100,unj_31_100,S,2,0,"Nêu biến đổi khí hậu là thách thức, đe dọa lớn"
+3,Sonnet,4,de,cc27_0716,129611,unl_11_30,unj_11_30,N,2,0,"Suy giảm cục bộ, không nói loài tuyệt vọng"
+3,Sonnet,5,ar,cc27_0476,238603,unl_31_100,unj_31_100,N,2,0,"Dị thường hoàn lưu gắn băng biển, không nói dòng tia"
+3,Sonnet,6,de,cc27_0685,20348,unl_31_100,unj_31_100,N,2,0,"Carbon đất ảnh hưởng khí hậu, không đánh giá tăng hấp thụ"
+3,Sonnet,7,de,cc27_0317,248675,unl_101_280,unj_101_280,X,3,0,Chỉ số hình thành xoáy thuận nhiệt đới
+3,Sonnet,8,de,cc27_0061,129858,gold_NEI,gold_nei,N,2,0,"Lịch sử băng từ LGM, không nói từng không băng"
+3,Sonnet,9,ar,cc27_0843,7556,gold_NEI,gold_nei,N,2,1,Phát thải bò; MT dịch gà thành đồ đông lạnh
+3,Sonnet,10,de,cc27_0830,75103,unl_31_100,unj_31_100,X,2,0,"Ngôn ngữ học, không bàn hiệu ứng nhà kính"
+3,Sonnet,11,de,cc27_0040,136994,unl_11_30,unj_11_30,S,2,0,"Băng biển giảm, tan đáy thềm băng, liên quan mực biển"
+3,Sonnet,12,de,cc27_0900,19281,unl_31_100,unj_31_100,R,2,0,"Khẳng định CO2 tác động khí hậu, bác ý được nêu"
+3,Sonnet,13,ar,cc27_0244,204159,unl_11_30,unj_11_30,N,2,0,"Loài tuyệt chủng ngoài tự nhiên, không nêu tốc độ hằng năm"
+3,Sonnet,14,de,cc27_0211,76792,unl_11_30,unj_11_30,S,1,0,Tái sử dụng thép theo vòng tuần hoàn giảm gánh môi trường
+3,Sonnet,15,de,cc27_0756,19135,unl_31_100,unj_31_100,S,1,0,Lộ trình cân bằng phát triển và cắt giảm cho Trung Quốc
+3,Sonnet,16,ar,cc27_0114,130486,unl_11_30,unj_11_30,R,3,0,"Băng mỏng đi từ 1992, góp phần dâng mực biển"
+3,Sonnet,17,de,cc27_0345,11718,unl_11_30,unj_11_30,R,2,0,Hệ sinh thái Nam Cực nhạy cảm với ấm lên
+3,Sonnet,18,ar,cc27_0740,331967,unl_11_30,unj_11_30,N,2,0,"Đo hạt CLOUD, không xét tia vũ trụ"
+3,Sonnet,19,ar,cc27_0630,180637,unl_31_100,unj_31_100,N,2,1,Quản lý bạch đàn xâm lấn; MT đảo nghĩa trồng rừng
+3,Sonnet,20,de,cc27_0650,214295,unl_101_280,unj_101_280,X,3,0,Chim cu cu và đa dạng loài
+3,Sonnet,21,de,cc27_0867,4825,unl_31_100,unj_31_100,N,2,0,"Nhận thức công chúng về CCS, không bàn dự án lớn"
+3,Sonnet,22,de,cc27_0402,26952,unl_11_30,unj_11_30,S,3,0,"Gió Nam Đại Dương mạnh lên, thay đổi đại dương"
+3,Sonnet,23,de,cc27_0607,3869,unl_31_100,unj_31_100,X,2,0,"Xáo trộn sinh vật đáy, không nói thềm băng tan vỡ"
+3,Sonnet,24,de,cc27_0039,156345,unl_11_30,unj_11_30,N,2,0,"Sóng nhiệt ở Úc, không phải Bắc Mỹ"
+3,Sonnet,25,ar,cc27_0794,265008,unl_101_280,unj_101_280,X,3,0,"Hầm biogas nông thôn, không bàn hàng không"
+3,Sonnet,26,de,cc27_0347,1571,gold_SR,gold_SR,S,3,0,"Mực biển tăng, Tây Nam Thái Bình Dương tăng nhanh"
+3,Sonnet,27,de,cc27_0019,172867,unl_31_100,unj_31_100,X,3,0,"Cân bằng năng lượng vi khí tượng, khác khái niệm"
+3,Sonnet,28,ar,cc27_0781,107739,unl_31_100,unj_31_100,R,2,0,"pH giảm rõ, axit hóa; câu chữ claim hơi mơ hồ"
+3,Sonnet,29,de,cc27_0324,315849,unl_11_30,unj_11_30,N,2,0,"Dao động địa chất tự nhiên, không dự báo tiểu băng hà"
+3,Sonnet,30,de,cc27_0129,129177,unl_31_100,unj_31_100,S,3,0,Mất băng Nam Cực làm kịch bản dâng cao hơn
+3,Sonnet,31,ar,cc27_0792,116322,gold_SR,gold_SR,R,2,0,"Axit hóa gây tổn thương DNA, giảm tăng trưởng"
+3,Sonnet,32,ar,cc27_0035,158185,unl_11_30,unj_11_30,N,2,0,"Xác nhận có Tiểu băng hà, không bàn kết luận hiện nay"
+3,Sonnet,33,ar,cc27_0357,185266,gold_NEI,gold_nei,N,2,0,"Kịch bản tách tăng trưởng, không đo tổn hại sinh thái"
+3,Sonnet,34,ar,cc27_0130,4173,unl_101_280,unj_101_280,S,2,0,Mô phỏng: CO2 chi phối hơn thay đổi lớp phủ
+3,Sonnet,35,ar,cc27_0715,89761,unl_11_30,unj_11_30,R,3,0,Rạn san hô đang suy giảm tình trạng
+3,Sonnet,36,ar,cc27_0748,147503,unl_101_280,unj_101_280,X,3,1,Vật lý mây; MT sai núi băng và băng trên đất
+3,Sonnet,37,de,cc27_0153,288500,unl_11_30,unj_11_30,S,2,0,Nhảy cát do gió quan trọng trên Sao Hỏa
+3,Sonnet,38,de,cc27_0583,70844,unl_11_30,unj_11_30,N,2,0,"Chặt trắng rừng, không nói chỉ người chặt cây"
+3,Sonnet,39,ar,cc27_0365,48923,unl_31_100,unj_31_100,S,3,0,Vai trò khí nhà kính của CO2 được thừa nhận rộng
+3,Sonnet,40,ar,cc27_0424,175428,unl_101_280,unj_101_280,X,3,0,Thoát hơi nước đậu tương
+3,Sonnet,41,de,cc27_0556,316067,gold_SR,gold_SR,N,1,0,"Aerosol che bớt ấm lên, bác bỏ chỉ gián tiếp"
+3,Sonnet,42,ar,cc27_0761,187375,gold_NEI,gold_nei,S,2,0,Đức sẽ lỡ mục tiêu 2020 do than
+3,Sonnet,43,ar,cc27_0541,51551,gold_SR,gold_SR,S,3,0,Đo độ cao cho thấy rìa Greenland mỏng nhanh
+3,Sonnet,44,de,cc27_0071,189468,unl_11_30,unj_11_30,S,1,0,Chiến lược thích ứng tất định không phù hợp
+3,Sonnet,45,ar,cc27_0925,12988,unl_31_100,unj_31_100,N,2,0,Chỉ có dữ liệu 700 năm
+3,Sonnet,46,de,cc27_0632,81163,unl_101_280,unj_101_280,N,2,0,"Di truyền san hô GBR, không nói tẩy trắng"
+3,Sonnet,47,ar,cc27_0771,125807,gold_SR,gold_SR,S,2,0,"Nhiều thành phố đang chịu tác động, cần thích ứng"
+3,Sonnet,48,ar,cc27_0831,385913,gold_NEI,gold_nei,X,2,1,Mô phỏng cây trồng; MT đảo quan hệ CO2 đi sau nhiệt
+3,Sonnet,49,de,cc27_0941,27850,unl_11_30,unj_11_30,N,2,0,"Gắn kết công chúng, không so vấn đề khác"
+3,Sonnet,50,de,cc27_0132,342528,unl_11_30,unj_11_30,S,2,0,Bài cho rằng CO2 người ít ảnh hưởng
+3,Sonnet,51,de,cc27_0802,19047,unl_31_100,unj_31_100,N,2,0,"Carbon đại dương qua hạt chìm, không phải thảm thực vật"
+3,Sonnet,52,de,cc27_0158,189643,unl_11_30,unj_11_30,S,2,0,"Cần giảm phát thải mạnh, sớm để giảm tác hại"
+3,Sonnet,53,de,cc27_0222,75547,unl_101_280,unj_101_280,X,3,0,Bài tâm lý học bị rút
+3,Sonnet,54,ar,cc27_0556,40737,unl_31_100,unj_31_100,N,1,0,"Phần nền nêu dự báo IPCC, không xét độ nhạy"
+3,Sonnet,55,ar,cc27_0544,356497,unl_101_280,unj_101_280,X,3,0,Ký sinh trùng và laser biospeckle
+3,Sonnet,56,ar,cc27_0674,236929,gold_SR,gold_SR,R,2,0,Tuyến tây vẫn dễ bị băng nhiều năm chắn
+3,Sonnet,57,de,cc27_0725,38500,unl_31_100,unj_31_100,R,2,0,Nắng nóng gần đây có đóng góp của con người
+3,Sonnet,58,de,cc27_0042,279022,unl_11_30,unj_11_30,X,3,0,"Mưa lớn Gauteng, không so cơ sở dữ liệu CRU"
+3,Sonnet,59,ar,cc27_0214,185454,unl_11_30,unj_11_30,N,2,0,"Chuyển dịch ngành và rủi ro tài chính, không bàn việc làm"
+3,Sonnet,60,de,cc27_0755,186745,gold_SR,gold_SR,N,2,0,"Bùng nổ khí cản năng lượng sạch, không nói không cần"
+3,Sonnet,61,ar,cc27_0157,258598,unl_31_100,unj_31_100,R,2,0,Giảm sản phẩm động vật giúp giảm phát thải đáng kể
+3,Sonnet,62,ar,cc27_0489,280038,gold_NEI,gold_nei,X,2,0,Phong hóa và chu trình carbon địa chất
+3,Sonnet,63,de,cc27_0951,15485,unl_11_30,unj_11_30,R,3,0,"Tác giả hoài nghi, cho CO2 gây ấm rất ít"
+3,Sonnet,64,ar,cc27_0711,257551,unl_31_100,unj_31_100,S,3,0,Ô nhiễm không khí hại tim phổi và não
+3,Sonnet,65,ar,cc27_0578,26309,unl_101_280,unj_101_280,X,3,0,Chu trình carbon đất than bùn
+3,Sonnet,66,ar,cc27_0948,205204,unl_31_100,unj_31_100,X,2,0,"Mùa ra quả theo mưa, không bàn mất rừng"
+3,Sonnet,67,ar,cc27_0364,191415,unl_101_280,unj_101_280,N,2,0,"Bàn chính sách từng bước, không kêu gọi bỏ than"
+3,Sonnet,68,de,cc27_0172,142339,gold_NEI,gold_nei,N,2,0,"Sông băng Greenland mùa hè, không xét nhiệt mùa đông"
+3,Sonnet,69,de,cc27_0289,76088,unl_31_100,unj_31_100,X,3,0,Xã luận về vận động bảo tồn
+3,Sonnet,70,de,cc27_0504,49334,unl_11_30,unj_11_30,N,2,0,"Thái độ người tiêu dùng, không đo tác động"
+3,Sonnet,71,ar,cc27_0415,160697,gold_SR,gold_SR,S,2,0,Vòng cây cho thấy suy giảm tăng trưởng
+3,Sonnet,72,de,cc27_0556,189641,unl_11_30,unj_11_30,R,2,0,Nhiệt độ tỷ lệ với phát thải CO2 tích lũy
+3,Sonnet,73,de,cc27_0475,5437,unl_31_100,unj_31_100,S,2,0,Cần mở rộng năng lượng tái tạo chưa từng có
+3,Sonnet,74,ar,cc27_0165,127428,unl_11_30,unj_11_30,N,3,0,"Công lý khí hậu giữa quốc gia, không nói chủng tộc"
+3,Sonnet,75,ar,cc27_0107,151010,unl_101_280,unj_101_280,X,3,0,Tuyết ở Hokkaido
+3,Sonnet,76,de,cc27_0283,24649,unl_11_30,unj_11_30,N,2,0,"Khí hậu Úc biến động, không nêu quy luật lạnh khô"
+3,Sonnet,77,ar,cc27_0213,25804,unl_101_280,unj_101_280,X,2,0,"Phương pháp định nghĩa sóng nhiệt, không bàn quy trách nhiệm"
+3,Sonnet,78,de,cc27_0871,287993,gold_NEI,gold_nei,N,2,0,"CO2 thời Tiểu băng hà, không phải sau băng kỳ"
+3,Sonnet,79,ar,cc27_0548,72202,unl_31_100,unj_31_100,S,3,0,Đồng thuận khoa học vững về biến đổi khí hậu
+3,Sonnet,80,ar,cc27_0283,373009,unl_101_280,unj_101_280,X,3,0,Ẩm độ cao nguyên Altiplano Nam Mỹ
+3,Sonnet,81,de,cc27_0772,230637,unl_101_280,unj_101_280,X,3,0,"Chim đồng cỏ, không nói canh tác hữu cơ"
+3,Sonnet,82,ar,cc27_0448,369393,gold_SR,gold_SR,S,2,0,"Mực biển toàn cầu dâng, tác động Thái Bình Dương"
+3,Sonnet,83,ar,cc27_0321,2444,gold_SR,gold_SR,S,2,0,"Nêu 28 lần trong 100 năm, gần con số 24"
+3,Sonnet,84,ar,cc27_0238,71694,gold_SR,gold_SR,S,3,0,Ăn thực vật thuộc bốn hành động tác động cao
+3,Sonnet,85,ar,cc27_0226,46572,gold_NEI,gold_nei,N,2,0,"Công cụ AI hình dung tác động, không xét tốc độ"
+3,Sonnet,86,de,cc27_0080,186770,unl_11_30,unj_11_30,X,3,0,"Trái phiếu xanh, không bàn Clean Power Plan"
+3,Sonnet,87,ar,cc27_0663,240224,gold_NEI,gold_nei,S,3,0,Băng biển Bắc Cực co lại nhiều thập kỷ qua
+3,Sonnet,88,de,cc27_0073,171329,unl_31_100,unj_31_100,S,2,0,Cây cố định CO2 từ khí quyển
+3,Sonnet,89,ar,cc27_0498,365562,unl_31_100,unj_31_100,X,2,0,Nguyên nhân methane chững lại
+3,Sonnet,90,ar,cc27_0019,318172,gold_SR,gold_SR,N,2,0,"Bàn cưỡng bức bức xạ, không phải mất cân bằng"
+3,Sonnet,91,de,cc27_0566,176242,gold_NEI,gold_nei,S,2,0,"CO2 khí quyển tăng, lấy mẫu toàn cầu"
+3,Sonnet,92,de,cc27_0880,40230,gold_SR,gold_SR,S,3,0,"Chờ đợi bảo đảm ấm thêm, phải giảm phát thải"
+3,Sonnet,93,ar,cc27_0078,373179,unl_31_100,unj_31_100,N,2,0,"Phê phương pháp dự báo, không nói tốc độ chậm"
+3,Sonnet,94,ar,cc27_0796,39271,unl_11_30,unj_11_30,N,2,0,"Nghi ngờ quy cho CO2, không chứng minh do Mặt Trời"
+3,Sonnet,95,ar,cc27_0293,185903,unl_31_100,unj_31_100,X,2,0,"Chiết khấu liên thế hệ, không bàn độ tin dữ liệu"
+3,Sonnet,96,de,cc27_0587,191682,gold_SR,gold_SR,S,2,0,"Công nghệ cần thiết đã có, cần triển khai"
+3,Sonnet,97,ar,cc27_0599,5739,unl_31_100,unj_31_100,X,3,0,Biến thiên 14C trong quá khứ
+3,Sonnet,98,de,cc27_0458,36798,gold_NEI,gold_nei,N,2,0,"Hơi nước quan trọng, không nói mạnh nhất"
+3,Sonnet,99,ar,cc27_0055,36756,unl_31_100,unj_31_100,N,2,0,"Ấm lên gắn với PDO, bàn bức xạ mặt trời"
+3,Sonnet,100,ar,cc27_0537,437,unl_11_30,unj_11_30,S,3,0,Nông nghiệp hiện tại dễ tổn thương trước cực đoan
+3,Sonnet,101,de,cc27_0080,191322,unl_11_30,unj_11_30,N,2,0,"Hiệu quả năng lượng ngành điện, không đánh giá CPP"
+3,Sonnet,102,de,cc27_0411,296167,unl_11_30,unj_11_30,X,3,1,Tảo sau tan băng; MT dịch thềm băng thành san hô
+3,Sonnet,103,de,cc27_0551,2366,unl_11_30,unj_11_30,S,2,0,Thay sữa bằng thực vật giảm phát thải
+3,Sonnet,104,ar,cc27_0714,275218,gold_NEI,gold_nei,X,3,0,Cách ly phi hành gia NASA thời COVID
+3,Sonnet,105,de,cc27_0065,72278,unl_11_30,unj_11_30,S,3,0,Đồng thuận khoa học rằng con người gây biến đổi
+3,Sonnet,106,de,cc27_0117,368194,gold_NEI,gold_nei,S,2,0,"Mực biển dâng, tốc độ 1,8 mm mỗi năm"
+3,Sonnet,107,de,cc27_0340,169888,gold_NEI,gold_nei,X,2,0,Thời điểm ra lá và năng suất rừng
+3,Sonnet,108,ar,cc27_0866,151723,unl_11_30,unj_11_30,N,2,0,Bức xạ tuyết rơi trong mô hình băng biển
+3,Sonnet,109,de,cc27_0930,259014,unl_11_30,unj_11_30,N,2,0,Kết quả sức khỏe trái chiều
+3,Sonnet,110,ar,cc27_0358,18381,gold_SR,gold_SR,S,2,0,Quan sát gợi ý dự báo IPCC có thể thấp

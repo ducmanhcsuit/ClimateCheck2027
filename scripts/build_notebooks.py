@@ -1,0 +1,255 @@
+"""Sinh 9 notebook độc lập của V5 từ src/climatecheck.
+
+    python scripts/build_notebooks.py            ghi lại notebooks/0*.ipynb
+    python scripts/build_notebooks.py --check    chỉ kiểm tra notebook có khớp mã nguồn không
+
+Sửa mã ở src/climatecheck rồi chạy lại script này, không sửa trực tiếp trong notebook. Mỗi notebook chứa sẵn đúng những module nó
+cần (dò theo câu import), nên chỉ cần tải một tệp .ipynb lên Kaggle."""
+import ast
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE, TARGET = ROOT / "src", ROOT / "notebooks"
+REMOTE = "/tmp/cc27_src"  # ngoài /kaggle/working để mã không lẫn vào output
+HF, SK = "transformers>=4.56.2,<6", "scikit-learn>=1.2"
+
+NOTEBOOKS = {
+    "00_shared_preprocessing": dict(
+        title="00 · Shared Preprocessing", module="climatecheck.preprocessing.build_shared", gpu=False,
+        requires=[HF, "sentencepiece>=0.2,<1", "protobuf>=3.20", "pyarrow>=14"],
+        purpose="Đọc dữ liệu chính thức **một lần**, chuẩn hóa, dịch claim và chia 5 fold theo `claim_id`. Mọi notebook sau dùng đúng bản này.",
+        inputs=["Dữ liệu cuộc thi: corpus 394.269 abstract và claim train/test của AR, DE",
+                "*(nên có)* output notebook V4.4, để dùng lại bản dịch NLLB cũ"],
+        outputs=[("shared/corpus.parquet", "abstract_id, tiêu đề, văn bản, năm, số trích dẫn, thực thể OpenAlex"),
+                 ("shared/claims.parquet", "claim gốc, bản dịch thống nhất, split, fold"),
+                 ("shared/judgments.parquet", "nhãn train"), ("shared/shared_manifest.json", "`shared_key` nhận diện phiên bản dữ liệu")],
+        accelerator="None (CPU) khi gắn output V4.4; GPU T4 x2 và Internet nếu phải dịch lại",
+        time="≈ 5 phút nếu có sẵn bản dịch; ≈ 20–30 phút nếu phải dịch lại",
+        notes="Chạy xong thì **không chạy lại** trừ khi đổi dữ liệu. Nếu `shared_key` đổi, notebook 06 sẽ từ chối các nhánh cũ.",
+        config=[("TIME_BUDGET_HOURS", 11.0, "quá ngân sách thì dừng sạch, giữ phần đã tính"),
+                ("CORPUS_FILES", [], "để trống: tự tìm trong /kaggle/input"), ("CLAIM_FILES", {}, "để trống: tự tìm")],
+        show='import json\nfrom pathlib import Path\nprint(Path(work, "shared/shared_manifest.json").read_text(encoding="utf-8"))'),
+    "01_sparse_retrieval": dict(
+        title="01 · Sparse Retrieval", module="climatecheck.retrieval.sparse", gpu=True, requires=[HF, SK, "scipy>=1.10", "pyarrow>=14"],
+        purpose="Tìm theo từ khóa bằng bản dịch tiếng Anh.",
+        inputs=["Output notebook 00"],
+        outputs=[("branches/bm25.parquet, bm25_rare.parquet", "hai nhánh BM25 của V4 (bắt buộc cho notebook 06)"),
+                 ("branches/bm25_prf.parquet", "BM25 mở rộng truy vấn kiểu RM3 từ top 10 của chính nó"),
+                 ("branches/splade.parquet", "SPLADE (`Splade_PP_en_v2`, Apache-2.0)"), ("splade_index/, bm25-*.sqlite", "chỉ mục, dùng lại được")],
+        time="≈ 0,5–1 giờ, phần lớn là lập chỉ mục SPLADE",
+        notes="Không có GPU thì bỏ `\"splade\"` khỏi `RETRIEVERS`; ba nhánh còn lại chạy bằng CPU trong vài phút.",
+        config=[("RETRIEVERS", ["bm25", "bm25_rare", "bm25_prf", "splade"], "bm25 và bm25_rare là bắt buộc"),
+                ("PRF_DOCS", 10, ""), ("PRF_TERMS", 20, ""), ("PRF_ALPHA", 0.5, "trọng số truy vấn gốc"),
+                ("TIME_BUDGET_HOURS", 11.0, "")], show="branches"),
+    "02_dense_retrieval": dict(
+        title="02 · Dense Retrieval", module="climatecheck.retrieval.dense", gpu=True, requires=[HF, "safetensors>=0.4", "pyarrow>=14"],
+        purpose="Tìm theo nghĩa bằng ba encoder, mỗi encoder tìm bằng claim gốc (`_orig`) và bản dịch (`_en`).",
+        inputs=["Output notebook 00", "*(nên có)* Dataset vector corpus đã mã hóa sẵn (xem `scripts/package_vectors.py`): đỡ được phần lâu nhất"],
+        outputs=[("branches/{e5,jina,qwen}_{orig,en}.parquet", "e5 và jina là bắt buộc cho notebook 06"),
+                 ("vectors/<encoder>/", "vector corpus, dùng lại ở notebook 05 và 07")],
+        time="≈ 4–7 giờ khi mã hóa cả ba encoder từ đầu; ≈ 10 phút khi đã có vector",
+        notes="Corpus được mã hóa theo khối 4.096 abstract. Hết ngân sách thì gắn output của phiên này làm Input và chạy lại.",
+        config=[("ENCODERS", ["e5", "jina", "qwen"], "muốn chia nhiều phiên: chạy từng encoder, xem README"),
+                ("VIEWS", ["orig", "en"], ""), ("TIME_BUDGET_HOURS", 11.0, "")], show="branches"),
+    "03_graph_retrieval": dict(
+        title="03 · Graph Retrieval", module="climatecheck.retrieval.graph", gpu=False, requires=[SK, "scipy>=1.10", "pyarrow>=14"],
+        purpose="Nối abstract với thực thể (từ khóa, khái niệm, chủ đề OpenAlex) rồi lan truyền từ claim bằng Personalized PageRank.",
+        inputs=["Output notebook 00", "*(tùy chọn)* output notebook 01, để dùng lại chỉ mục BM25"],
+        outputs=[("branches/graph_ppr.parquet", "thứ hạng theo PageRank")],
+        time="≈ 10–20 phút, **chỉ cần CPU**",
+        notes="Tên thực thể được dò lại trong mọi abstract, nên abstract thiếu metadata OpenAlex vẫn có trong đồ thị.",
+        config=[("SEED_DOCS", 20, "số abstract BM25 làm mầm"), ("SEED_SHARE", 0.5, "khối lượng mầm đặt vào abstract; còn lại vào thực thể của claim"),
+                ("RESTART", 0.5, "xác suất quay về mầm"), ("MAX_DF", 0.05, "bỏ thực thể có trong hơn 5% corpus")], show="branches"),
+    "04_colbert_retrieval": dict(
+        title="04 · Late Interaction (ColBERT)", module="climatecheck.retrieval.colbert", gpu=True, requires=[HF, "safetensors>=0.4", "pyarrow>=14"],
+        purpose="So khớp từng token của claim với từng token của abstract (MaxSim) bằng ColBERTv2, trên toàn corpus.",
+        inputs=["Output notebook 00"],
+        outputs=[("branches/colbertv2.parquet", "thứ hạng MaxSim chính xác"), ("colbert_blocks/", "kết quả từng khối, để chạy tiếp")],
+        time="≈ 0,5–1,5 giờ",
+        notes="Không lưu chỉ mục token (cần khoảng 20 GB): mỗi lô abstract được mã hóa rồi chấm ngay.",
+        config=[("QUERY_LENGTH", 48, ""), ("DOC_LENGTH", 300, ""), ("DOC_BATCH", 32, "giảm nếu hết bộ nhớ GPU"), ("TIME_BUDGET_HOURS", 11.0, "")],
+        show="branches"),
+    "05_generative_retrieval": dict(
+        title="05 · Generative Retrieval", module="climatecheck.retrieval.generative", gpu=True,
+        requires=[HF, SK, "scipy>=1.10", "safetensors>=0.4", "pyarrow>=14"],
+        purpose="LLM (`Qwen3-4B-Instruct-2507`) viết đoạn giả định (HyDE), nhiều cách diễn đạt và mệnh đề con; các văn bản này chỉ dùng để tìm.",
+        inputs=["Output notebook 00", "Output notebook 02 (vector jina). Thiếu thì notebook tự mã hóa lại corpus, mất thêm vài giờ"],
+        outputs=[("branches/hyde.parquet", "HyDE + jina"), ("branches/hyde_bm25.parquet", "claim lặp 5 lần + đoạn HyDE, tìm bằng BM25 (kiểu Query2doc)"),
+                 ("branches/multi_query.parquet, decomposition.parquet", "nhiều truy vấn gộp bằng RRF"), ("generated_queries.json", "văn bản LLM sinh ra")],
+        time="≈ 1–2 giờ khi đã có vector jina",
+        notes="Prompt chỉ có claim gốc và bản dịch của chính claim đó, không dùng claim của ngôn ngữ kia.",
+        config=[("RETRIEVERS", ["hyde", "hyde_bm25", "multi_query", "decomposition"], ""), ("ENCODER", "jina", ""),
+                ("N_QUERIES", 4, "số cách diễn đạt"), ("CLAIM_REPEAT", 5, "trọng số claim trong hyde_bm25"), ("LLM_BATCH", 16, "giảm nếu hết bộ nhớ GPU"),
+                ("TIME_BUDGET_HOURS", 11.0, "")], show="branches"),
+    "06_candidate_fusion": dict(
+        title="06 · Candidate Fusion", module="climatecheck.fusion.fuse", gpu=False, requires=[SK, "scipy>=1.10", "pyarrow>=14"],
+        purpose="Đọc mọi nhánh, đo đóng góp riêng của từng nhánh và dựng pool cho các thí nghiệm E0–E4.",
+        inputs=["Output notebook 00", "Output notebook 01 và 02 (bắt buộc)", "Output notebook 03, 04, 05 (có nhánh nào gắn nhánh đó; thiếu thì thí nghiệm liên quan bị bỏ qua)"],
+        outputs=[("pools/{V44,E0…E4}.parquet", "pool ứng viên: 280 ứng viên gốc của V4 + 120 do logistic regression ngoài fold chọn"),
+                 ("fusion/branches.csv", "recall và số cặp gold chỉ nhánh đó tìm được"), ("fusion/experiments.csv", "recall từng pool, Δ so với V44 kèm CI 90%")],
+        time="≈ 10–30 phút, **chỉ cần CPU**",
+        notes="`V44` dựng lại đúng pool của V4.4 (recall ≈ 0,795 AR / 0,840 DE) và là mốc so sánh.",
+        config=[("EXPERIMENTS", {"E0": ["sparse", "dense"], "E1": ["sparse", "dense", "graph"], "E2": ["sparse", "dense", "colbert"],
+                                 "E3": ["sparse", "dense", "generative"], "E4": ["sparse", "dense", "graph", "colbert", "generative"]}, ""),
+                ("EXTEND", 120, "số ứng viên thêm vào pool gốc; giữ bằng nhau để so sánh công bằng"), ("EXCLUDE", [], 'bỏ nhánh theo tên, ví dụ ["hyde"]')],
+        show='import pandas as pd\ndisplay(pd.read_csv(work / "fusion/branches.csv"))\ndisplay(pd.read_csv(work / "fusion/experiments.csv"))'),
+    "07_adaptive_agent": dict(
+        title="07 · Adaptive Retrieval Agent", module="climatecheck.fusion.agent", gpu=True, requires=[HF, SK, "scipy>=1.10", "safetensors>=0.4", "pyarrow>=14"],
+        purpose="Với từng claim, LLM đọc các abstract đầu bảng rồi quyết định **đủ bằng chứng** hay **cần tìm thêm**; nếu thiếu thì viết truy vấn mới và tìm lại.",
+        inputs=["Output notebook 00", "Output notebook 06", "Output notebook 02 (vector corpus)",
+                "Output của mọi nhánh có trong pool `BASE_POOL` (mặc định E4: notebook 01–05), để dựng pool đối chứng"],
+        outputs=[("pools/E5.parquet", "pool E4 + ứng viên agent tìm thêm"), ("pools/E5_control.parquet", "cùng số ứng viên thêm nhưng không dùng agent"),
+                 ("fusion/agent_decisions.parquet", "quyết định, truy vấn và điểm đọc của từng claim"), ("fusion/agent_report.json", "số liệu so sánh")],
+        time="≈ 1–3 giờ",
+        notes="Agent có ích khi `E5` hơn `E5_control`; hơn E4 chưa đủ, vì chỉ riêng việc thêm ứng viên đã làm tăng recall. "
+              "Xem `share_searched` trong báo cáo: gần 0 hoặc gần 1 nghĩa là `THRESHOLD` không phân biệt được claim nào, cần đổi ngưỡng (chọn theo tỷ lệ này, không theo nhãn).",
+        config=[("BASE_POOL", "E4", "đổi thành pool tốt nhất của notebook 06 nếu không chạy đủ 5 nhánh"), ("MAX_ROUNDS", 2, "số lần được tìm thêm"),
+                ("READ", 5, "số abstract đọc mỗi vòng"), ("ENOUGH", 2, "số abstract có bằng chứng để coi là đủ"), ("THRESHOLD", 0.5, ""),
+                ("ADD", 60, "tối đa số ứng viên thêm cho mỗi claim"), ("LLM_BATCH", 8, "giảm nếu hết bộ nhớ GPU"), ("TIME_BUDGET_HOURS", 11.0, "")],
+        show='print((work / "fusion/agent_report.json").read_text(encoding="utf-8"))'),
+    "08_rerank_verify_submit": dict(
+        title="08 · Rerank, Verify, Submit", module="climatecheck.rerank.run", gpu=True,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        purpose="Chấm và xếp hạng **một** pool bằng phần rerank của V4.4.1, gán nhãn Supports / Refutes / NEI và xuất ZIP nộp bài.",
+        inputs=["Output notebook 00 (đã gồm corpus, claim và nhãn, không cần gắn lại dữ liệu cuộc thi)", "Output notebook 06 (pool V44, E0–E4) hoặc 07 (pool E5, E5_control)",
+                "Output notebook 01, 02, 03, 04, 05 (thêm 07 với pool E5): hạng và điểm của từng nhánh, cho các thí nghiệm `_br` và `no_*`. Phải đúng phiên bản mà notebook 06 đã đọc",
+                "Output notebook V4.4, hoặc output của chính notebook này ở lần chạy trước: thư mục `cc27-cache` giữ mọi điểm đã chấm"],
+        outputs=[("submissions-<RUN_ID>.zip", "gói tải về: các ZIP nộp bài `exp_<pool>_<thí nghiệm>.zip` + manifest + dự đoán OOF + log"),
+                 ("cc27-cache/", "điểm đã chấm; `cc27-cache/pairs/` lưu theo từng cặp nên pool khác cũng dùng lại được")],
+        time="≈ 1,5–2 giờ với pool E4 khi gắn output lượt E4 trước; lâu hơn nếu pool có nhiều cặp chưa chấm",
+        notes="Mỗi lần chạy chấm một pool. Các thí nghiệm `_br` chỉ khác thí nghiệm cùng tên không có `_br` ở nhóm feature `branches` (hạng và điểm của các nhánh mới). "
+              "`mt2` giữ nguyên pool và mọi feature của `br_s10`, chỉ thêm feature tính từ bản dịch thứ hai của claim Ả Rập (đi kèm notebook, không cần gắn thêm Input). "
+              "`mt2_late` học ranker riêng cho mỗi bản dịch rồi trung bình thứ hạng; đây là phép so phụ, chỉ xét khi `mt2` không đạt. "
+              "Notebook in sẵn dòng **CẤU HÌNH THEO QUY TẮC** theo các ngưỡng đặt trước. "
+              "`COMBO_BASE` bật lượt gộp (`qwenft` + rerank hai lượt); lượt này cần gắn thêm Dataset vector của notebook 02, và có dòng **QUY TẮC LƯỢT GỘP** riêng. "
+              "Các thí nghiệm `no_*` của v5.2.0 vẫn chạy được khi thêm tên vào `RUN_EXPERIMENTS`. "
+              "**Chọn cấu hình theo T1 OOF trên train, không theo điểm Codabench.**",
+        config=[("POOL_EXPERIMENT", "E4", "V44 · E0 · E1 · E2 · E3 · E4 (notebook 06) · E5 · E5_control (notebook 07)"),
+                ("RUN_EXPERIMENTS", ["ltr_ft_nliFT", "ltr_v4", "logreg_v4", "v4_ens_llm", "ltr_v4_br", "logreg_v4_br", "v4_ens_br_llm",
+                                     "ltr_br_s10", "br_s10", "ltr_mt2", "logreg_mt2", "mt2", "ltr_mt2sub", "logreg_mt2sub", "mt2_late"],
+                 "br_s10: v4_ens_br_llm với 10 seed · mt2: br_s10 thêm feature bản dịch thứ hai · mt2_late: gộp muộn hai bản dịch"),
+                ("EXPORT_EXPERIMENTS", ["br_s10", "mt2", "mt2_late"],
+                 "thí nghiệm được xuất ZIP: exp_<pool>_<tên>.zip; \"all\" = xuất hết"),
+                ("COMBO_BASE", "", "để trống ở lượt mt2 · lượt gộp: \"mt2\", \"mt2_late\" hoặc \"br_s10\", theo dòng CẤU HÌNH THEO QUY TẮC của lượt trước"),
+                ("ALLOW_COLD_START", False, "True: chấp nhận chạy không có cache (rất lâu)"), ("TIME_BUDGET_HOURS", 11.0, "")], show="submissions"),
+}
+SHOW = {"branches": "from climatecheck.common.launch import branch_table\nbranch_table(work)",
+        "submissions": "from climatecheck.common.launch import submission_table\nsubmission_table(work)"}
+
+
+def module_path(name):
+    base = SOURCE / Path(*name.split("."))
+    return base / "__init__.py" if base.is_dir() else base.with_suffix(".py")
+
+
+def needed_files(entry):
+    """Các tệp nguồn mà module `entry` cần, dò theo câu import nội bộ; kèm __init__.py của từng gói và các stage của notebook 08."""
+    queue, found = [entry, "climatecheck.common.launch"], set()
+    while queue:
+        name = queue.pop()
+        path = module_path(name)
+        if path in found:
+            continue
+        found.add(path)
+        parts = name.split(".")
+        queue += [".".join(parts[:i]) for i in range(1, len(parts))]
+        package = parts if path.name == "__init__.py" else parts[:-1]
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.ImportFrom) and node.level:
+                base = package[:len(package) - node.level + 1] + (node.module.split(".") if node.module else [])
+                if module_path(".".join(base)).is_file():
+                    queue.append(".".join(base))
+    if entry == "climatecheck.rerank.run":
+        from runpy import run_path
+        space = run_path(str(module_path(entry)), run_name="build")
+        found |= {SOURCE / "climatecheck/rerank/stages" / f"{s}.py" for s in space["STAGES"]}
+        found |= {SOURCE / "climatecheck/rerank/data" / name for name in space["DATA_FILES"]}
+    return sorted(found)
+
+
+def config_cell(items):
+    import pprint
+    lines = ["# Chỉ sửa ở ô này. Khóa gõ sai tên sẽ báo lỗi ngay khi chạy.", "CONFIG = dict("]
+    for name, value, comment in items:
+        text = pprint.pformat(value, width=110, sort_dicts=False).replace("\n", "\n" + " " * (5 + len(name)))
+        lines.append(f"    {name}={text},{f'  # {comment}' if comment else ''}")
+    return "\n".join([*lines, ")"])
+
+
+def intro(name, nb):
+    flow = ("Vị trí trong pipeline: `00` → (`01` `02` `03` `04` `05`, độc lập với nhau) → `06` → `07` → `08`.")
+    rows = "\n".join(f"| `{path}` | {text} |" for path, text in nb["outputs"])
+    return f"""# ClimateCheck 2027 · {nb['title']}
+
+{nb['purpose']}
+
+{flow}
+
+**Input cần gắn**
+
+""" + "\n".join(f"- {i}" for i in nb["inputs"]) + f"""
+
+**Output** (trong `/kaggle/working`)
+
+| Tệp | Nội dung |
+|---|---|
+{rows}
+
+**Accelerator:** {nb.get('accelerator') or ('GPU T4 x2, bật Internet' if nb['gpu'] else 'None (CPU)')} · **Thời gian:** {nb['time']} *(ước lượng, chưa đo trên Kaggle)*
+
+{nb['notes']}
+
+Cách chạy: gắn Input, sửa ô `CONFIG` nếu cần, chọn **Save Version → Save & Run All**. Mã nguồn nằm ở `src/climatecheck` của repo; notebook này được sinh bằng `scripts/build_notebooks.py`.
+"""
+
+
+def cell(kind, text, **metadata):
+    lines = text.rstrip("\n").split("\n")
+    out = {"cell_type": kind, "metadata": metadata, "source": [x + "\n" for x in lines[:-1]] + [lines[-1]]}
+    return out if kind == "markdown" else out | {"execution_count": None, "outputs": []}
+
+
+def build(name, nb):
+    files = needed_files(nb["module"])
+    remote = [f"{REMOTE}/{p.relative_to(SOURCE).as_posix()}" for p in files]
+    folders = sorted({r.rsplit("/", 1)[0] for r in remote})
+    hidden = {"jupyter": {"source_hidden": True}, "_kg_hide-input": True, "_kg_hide-output": True}
+    cells = [cell("markdown", intro(name, nb)), cell("markdown", "## 1. Cấu hình"), cell("code", config_cell(nb["config"])),
+             cell("markdown", f"## 2. Mã nguồn\nMỗi ô dưới đây (đã thu gọn) ghi một tệp của `src/climatecheck` vào `{REMOTE}`. Không cần sửa."),
+             cell("code", "import os\n" + f"for folder in {json.dumps(folders, indent=4)}:\n    os.makedirs(folder, exist_ok=True)", **hidden)]
+    for path, target in zip(files, remote):
+        cells.append(cell("code", f"%%writefile {target}\n" + path.read_text(encoding="utf-8"), **hidden))
+    cells += [cell("markdown", "## 3. Chạy"),
+              cell("code", f"""import sys
+sys.path.insert(0, "{REMOTE}")
+from climatecheck.common.launch import prepare, run
+
+prepare({json.dumps(nb['requires'])}, gpu={nb['gpu']})
+work = run("{nb['module']}", CONFIG)"""),
+              cell("markdown", "## 4. Kết quả"), cell("code", SHOW.get(nb["show"], nb["show"]))]
+    for i, c in enumerate(cells):
+        c["id"] = f"cc27-{name[:2]}-{i:02d}"
+    return {"cells": cells, "nbformat": 4, "nbformat_minor": 5, "metadata": {
+        "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}, "language_info": {"name": "python", "version": "3.11"},
+        "kaggle": {"accelerator": "nvidiaTeslaT4" if nb["gpu"] else "none", "isInternetEnabled": True, "isGpuEnabled": nb["gpu"]}}}
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    stale = []
+    for name, nb in NOTEBOOKS.items():
+        path, text = TARGET / f"{name}.ipynb", json.dumps(build(name, nb), ensure_ascii=False, indent=1) + "\n"
+        if "--check" in sys.argv:
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                stale.append(path.name)
+        else:
+            path.write_text(text, encoding="utf-8", newline="\n")
+            print(f"{path.name:<36}{len(needed_files(nb['module'])):>3} tệp nguồn {len(text.encode()) / 1024:>6.0f} KB")
+    if stale:
+        sys.exit(f"Notebook không khớp mã nguồn: {stale}. Chạy python scripts/build_notebooks.py")
+
+
+if __name__ == "__main__":
+    main()

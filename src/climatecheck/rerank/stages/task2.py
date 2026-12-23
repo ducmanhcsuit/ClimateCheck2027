@@ -1,0 +1,272 @@
+# Task 2: gán nhãn cho top 10.
+#   "nli0" / "nliFT": NLI, hiệu chỉnh window weight và neutral bias trên các cặp train có annotation (như v3;
+#                     điểm e2e trên train vì vậy hơi lạc quan).
+#   "stack" (v4): logistic regression 3 lớp trên các cặp train có annotation, OOF theo fold. Feature: xác suất
+#                 nli0 + nliFT (đầy đủ, cửa sổ), log S/R, P(không trung tính), điểm reranker, hạng trong
+#                 thứ hạng của thí nghiệm. Test = trung bình xác suất của 5 model fold.
+#   "stack_llm" (v4.1): như "stack", thêm xác suất A/B/C của LLM gán nhãn (zero-shot, chấm ở đây).
+def f1_metrics(y, p):
+    y, p = np.asarray(y), np.asarray(p)
+    counts = np.bincount(y, minlength=3)
+    f = []
+    for c in range(3):
+        tp = ((y == c) & (p == c)).sum()
+        fp = ((y != c) & (p == c)).sum()
+        fn = ((y == c) & (p != c)).sum()
+        f.append(float(2 * tp / max(1, 2 * tp + fp + fn)))
+    return {"macro_f1": float(np.mean(f)), "weighted_f1": float(np.dot(counts, f) / max(1, len(y))),
+            "f1_per_class": dict(zip(LABELS, f))}
+
+
+def verifiers_of(name):
+    t2 = EXPERIMENTS[name].get("t2", "nli0")
+    return ["nli0", "nliFT"] if t2.startswith("stack") else [t2]
+
+
+# Bổ sung NLI cho cặp top 10 chưa được chấm (ngoài tập NLI đã chấm).
+for verifier in sorted({v for n in RUN_EXPERIMENTS for v in verifiers_of(n)}):
+    need = defaultdict(set)
+    for name in RUN_EXPERIMENTS:
+        if verifier not in verifiers_of(name):
+            continue
+        for ranks in (RESULTS[name]["train_rank"], RESULTS[name]["test_rank"]):
+            for k, order in ranks.items():
+                need[k].update(i for i in order[:TOP_K] if (k, i) not in SCORES[f"{verifier}_full_N"])
+    extra = {k: sorted(v) for k, v in need.items() if v}
+    if extra:
+        print(f"{verifier}: chấm thêm {sum(map(len, extra.values()))} cặp top 10", flush=True)
+        (add_nli0 if verifier == "nli0" else add_nliFT)([extra], suffix="_extra")
+
+
+# ---------- v4.1: LLM gán nhãn Task 2 (zero-shot, đáp án một chữ cái A/B/C) ----------
+# Prompt có claim gốc và bản dịch của CHÍNH claim đó (view chính); không dùng claim ở ngôn ngữ kia.
+LLM_T2_SYSTEM = "You are an expert fact-checker for climate science. Judge only from the abstract you are given."
+LLM_T2_PROMPT = (
+    "Decide whether the scientific abstract provides evidence for or against the claim.\n\n"
+    "Claim ({lang}): {claim}\n"
+    "Claim (English translation): {english}\n\n"
+    "Abstract:\n{abstract}\n\n"
+    "Options:\n"
+    "A. Supports: the abstract provides evidence that the claim is true.\n"
+    "B. Refutes: the abstract provides evidence that the claim is false.\n"
+    "C. Not enough information: the abstract does not provide enough evidence to support or refute the claim.\n\n"
+    "Answer with a single letter: A, B or C.")
+LLM_T2_COLUMNS = ["llm_S", "llm_R", "llm_N"]
+LLM_T2_SLOT = "<<<ABSTRACT_SLOT>>>"
+LLM_T2_SIG = [model_ids.get("llm_t2"), LLM_T2_LENGTH, LLM_T2_SYSTEM, LLM_T2_PROMPT, LLM_T2_ANSWERS,
+              text_sig("original"), text_sig(VIEWS[0]), "abc-first-token-v1"]
+_llm_t2_parts = {}
+
+
+def llm_t2_parts(tokenizer, key):
+    """Token của phần prompt trước và sau abstract (theo claim), để cắt riêng abstract cho vừa LLM_T2_LENGTH."""
+    cached = _llm_t2_parts.get((id(tokenizer), key))
+    if cached is None:
+        user = LLM_T2_PROMPT.format(lang=LANG_NAME[key[0]], claim=claims[key], english=english[key], abstract=LLM_T2_SLOT)
+        text = tokenizer.apply_chat_template([{"role": "system", "content": LLM_T2_SYSTEM}, {"role": "user", "content": user}],
+                                             tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        if text.count(LLM_T2_SLOT) != 1:
+            raise ValueError("Chat template của llm_t2 làm hỏng chỗ chèn abstract.")
+        head, tail = text.split(LLM_T2_SLOT)
+        cached = (tokenizer.encode(head, add_special_tokens=False), tokenizer.encode(tail, add_special_tokens=False))
+        _llm_t2_parts[id(tokenizer), key] = cached
+    return cached
+
+
+def llm_t2_batch(pairs, tokenizer, model, device):
+    answer_ids = [tokenizer.convert_tokens_to_ids(a) for a in LLM_T2_ANSWERS]
+    if any(t is None or t == tokenizer.unk_token_id for t in answer_ids) or len(set(answer_ids)) != len(LLM_T2_ANSWERS):
+        raise ValueError(f"Đáp án {LLM_T2_ANSWERS} phải là các token khác nhau có trong từ vựng: {answer_ids}")
+    inputs = []
+    for key, idx in pairs:
+        head, tail = llm_t2_parts(tokenizer, key)
+        room = LLM_T2_LENGTH - len(head) - len(tail)
+        if room < 64:
+            raise ValueError("LLM_T2_LENGTH quá ngắn cho prompt và claim")
+        inputs.append(head + tokenizer.encode(documents[idx], add_special_tokens=False)[:room] + tail)
+    tokens = tokenizer.pad({"input_ids": inputs, "attention_mask": [[1] * len(x) for x in inputs]},
+                           padding=True, return_tensors="pt").to(device)
+    # Chỉ cần trạng thái ẩn ở vị trí cuối (padding bên trái) nhân với 3 hàng của lm_head: không tính logit cả từ vựng.
+    hidden = model.model(**tokens, use_cache=False).last_hidden_state[:, -1, :]
+    rows = model.get_output_embeddings().weight[answer_ids]
+    logits = torch.nn.functional.linear(hidden, rows).float()
+    if not torch.isfinite(logits).all():
+        raise ValueError("Logit llm_t2 không hữu hạn")
+    return logits.softmax(-1).cpu().numpy()
+
+
+LLM_T2_EXPERIMENTS = [n for n in RUN_EXPERIMENTS if EXPERIMENTS[n].get("t2") == "stack_llm"]
+if LLM_T2_EXPERIMENTS:
+    # Lớp 1: mọi cặp train có annotation (cố định, dùng lại được giữa các phiên). Lớp 2: top 10 test cần gán nhãn.
+    llm_layers = [{k: sorted(judgments[k]) for k in train_keys if judgments.get(k)}, defaultdict(set)]
+    for name in LLM_T2_EXPERIMENTS:
+        for k, order in RESULTS[name]["test_rank"].items():
+            llm_layers[1][k].update(order[:TOP_K])
+    llm_layers[1] = {k: sorted(v) for k, v in llm_layers[1].items()}
+    SCORES.update(run_layers("llm_t2", "llm_t2", LLM_T2_SIG, llm_layers, llm_t2_batch, LLM_T2_COLUMNS, LLM_T2_BATCH))
+    # Chẩn đoán: LLM một mình (argmax, không hiệu chỉnh) trên cặp train có annotation.
+    VALIDATION["llm_t2_zero_shot"] = {}
+    for lang in LANGUAGES:
+        pairs = [(k, i) for k in by_lang(train_keys, lang) for i in sorted(judgments[k])]
+        probs = np.asarray([[SCORES[c][p] for c in LLM_T2_COLUMNS] for p in pairs])
+        VALIDATION["llm_t2_zero_shot"][lang] = f1_metrics([LABELS.index(judgments[k][i]) for k, i in pairs], probs.argmax(1)) | {
+            "pred_share": dict(zip(LABELS, np.bincount(probs.argmax(1), minlength=3).astype(float) / max(1, len(pairs))))}
+    print("LLM Task 2 zero-shot (cặp train có annotation):",
+          {l: round(m["macro_f1"], 4) for l, m in VALIDATION["llm_t2_zero_shot"].items()}, flush=True)
+
+
+def nli_probs(verifier, pair, w):
+    full = np.asarray([SCORES[f"{verifier}_full_{t}"][pair] for t in ("S", "R", "N")])
+    win = np.asarray([SCORES[f"{verifier}_win_{t}"][pair] for t in ("S", "R", "N")])
+    return (1 - w) * full + w * win
+
+
+def predict(verifier, pair, w, bias):
+    scores = np.log(np.maximum(nli_probs(verifier, pair, w), 1e-8))
+    scores[2] += bias
+    return int(scores.argmax())
+
+
+JUDGED_PAIRS = [(k, i) for k in train_keys for i in sorted(judgments[k])]
+JUDGED_Y = np.asarray([LABELS.index(judgments[k][i]) for k, i in JUDGED_PAIRS])
+CAL_GRID = [(w, b) for w in (0., .25, .5) for b in (-.5, 0., .5)]
+CALIBRATION = {}
+for verifier in sorted({EXPERIMENTS[n].get("t2", "nli0") for n in RUN_EXPERIMENTS} - {"stack", "stack_llm"}):
+    measures = {str(v): f1_metrics(JUDGED_Y, [predict(verifier, p, *v) for p in JUDGED_PAIRS]) for v in CAL_GRID}
+    chosen = max(CAL_GRID, key=lambda v: measures[str(v)]["macro_f1"] + measures[str(v)]["weighted_f1"])
+    CALIBRATION[verifier] = {"window_weight": chosen[0], "neutral_bias": chosen[1], "grid": measures}
+    print(f"Hiệu chỉnh {verifier}: window={chosen[0]} bias={chosen[1]}",
+          {m: round(measures[str(chosen)][m], 4) for m in ("macro_f1", "weighted_f1")})
+
+STACK_SCORERS = ("qwen4_orig", "qwen4_en", "bgeft_en", "bgeft_orig", "bge0_en", "minilm_en")
+
+
+def stack_matrix(pairs, ranks, llm=False):
+    cols = []
+    sources = [f"{v}_{part}_" for v in ("nli0", "nliFT") for part in ("full", "win")] + (["llm_"] if llm else [])
+    for prefix in sources:
+        probs = {t: np.asarray([SCORES[f"{prefix}{t}"].get(p, np.nan) for p in pairs]) for t in "SRN"}
+        if prefix == "llm_" and np.isnan(probs["S"]).any():
+            raise ValueError("Thiếu điểm llm_t2 cho cặp cần gán nhãn (train có annotation hoặc top 10 test).")
+        cols += [probs["S"], probs["R"], probs["N"],
+                 np.log(probs["S"] + 1e-6) - np.log(probs["R"] + 1e-6), 1 - probs["N"]]
+    for column in STACK_SCORERS:
+        if column in SCORES:
+            cols.append(np.asarray([SCORES[column].get(p, np.nan) for p in pairs]))
+    position = {(k, i): r for k, order in ranks.items() for r, i in enumerate(order, start=1)}
+    cols.append(np.log1p([position.get(p, 1000) for p in pairs]))
+    cols.append(np.asarray([k[0] == "ar" for k, _ in pairs], dtype="float64"))
+    return np.stack(cols, 1).astype("float64")
+
+
+def stack_prepare(M, fit):
+    missing = np.isnan(M)
+    fill = np.nan_to_num(np.nanmedian(np.where(missing[fit], np.nan, M[fit]), axis=0))
+    Z = np.where(missing, fill, M)
+    mu, sd = Z[fit].mean(0), Z[fit].std(0)
+    sd[sd == 0] = 1
+    flags = missing[:, missing[fit].any(0)].astype("float64")
+    return np.hstack([(Z - mu) / sd, flags])
+
+
+def run_stack(result, llm=False):
+    """Trả về (nhãn OOF cho cặp train có annotation, nhãn test cho top 10 test)."""
+    test_pairs = [(k, i) for k, order in result["test_rank"].items() for i in order[:TOP_K]]
+    M_train = stack_matrix(JUDGED_PAIRS, result["train_rank"], llm)
+    M_test = stack_matrix(test_pairs, result["test_rank"], llm)
+    M = np.vstack([M_train, M_test])
+    n = len(JUDGED_PAIRS)
+    folds = np.asarray([FOLD[k[1]] for k, _ in JUDGED_PAIRS])
+    oof = np.zeros((n, 3))
+    test = np.zeros((len(test_pairs), 3))
+    for f in range(N_FOLDS):
+        fit = np.zeros(len(M), bool)
+        fit[:n] = folds != f
+        Z = stack_prepare(M, fit)
+        model = LogisticRegression(C=0.5, max_iter=3000, class_weight="balanced", random_state=SEED)
+        model.fit(Z[fit], JUDGED_Y[fit[:n]])
+        proba = model.predict_proba(Z)
+        held = np.flatnonzero(folds == f)
+        oof[held] = proba[held]
+        test += proba[n:] / N_FOLDS
+    train_labels = dict(zip(JUDGED_PAIRS, (LABELS[c] for c in oof.argmax(1))))
+    test_labels = dict(zip(test_pairs, (LABELS[c] for c in test.argmax(1))))
+    return train_labels, test_labels, f1_metrics(JUDGED_Y, oof.argmax(1))
+
+
+for name in RUN_EXPERIMENTS:
+    t2 = EXPERIMENTS[name].get("t2", "nli0")
+    result = RESULTS[name]
+    if t2.startswith("stack"):
+        train_labels, result["test_labels"], result["t2_judged_oof"] = run_stack(result, llm=t2 == "stack_llm")
+    else:
+        cal = (CALIBRATION[t2]["window_weight"], CALIBRATION[t2]["neutral_bias"])
+        result["test_labels"] = {(k, i): LABELS[predict(t2, (k, i), *cal)] for k, order in result["test_rank"].items() for i in order[:TOP_K]}
+        train_labels = {(k, i): LABELS[predict(t2, (k, i), *cal)] for k, order in result["train_rank"].items() for i in order[:TOP_K]}
+    result["train_labels"] = train_labels  # stack: chỉ cặp có annotation; nliFT/nli0: chỉ cặp top 10
+    e2e, detail = {}, {}
+    for lang in LANGUAGES:
+        gp = [(k, i) for k in by_lang(train_keys, lang) for i in sorted(judgments[k])]
+        top = {k: set(result["train_rank"][k][:TOP_K]) for k in by_lang(train_keys, lang)}
+        # Cặp gold không nằm trong top 10 bị tính là NEI (end-to-end).
+        y = np.asarray([LABELS.index(judgments[k][i]) for k, i in gp])
+        pred = np.asarray([LABELS.index(train_labels.get((k, i), LABELS[2])) if i in top[k] else 2 for k, i in gp])
+        e2e[lang] = f1_metrics(y, pred) | {"n_pairs": len(gp)}
+        claim_index = {k: j for j, k in enumerate(dict.fromkeys(k for k, _ in gp))}
+        detail[lang] = (np.asarray([claim_index[k] for k, _ in gp]), y, pred)
+    result["t2_oof_e2e"], result["t2_e2e_detail"] = e2e, detail
+
+
+# ---------- So sánh Task 2 có ghép cặp: cùng thứ hạng, chỉ khác bộ gán nhãn (ví dụ v4_ens_llm so với v4_ens) ----------
+def macro_f1_fast(y, p):
+    cm = np.bincount(y * 3 + p, minlength=9).reshape(3, 3)
+    return float(np.mean(2 * np.diag(cm) / np.maximum(1, cm.sum(0) + cm.sum(1))))
+
+
+def t2_bootstrap(name_a, name_b, lang, rng):
+    """Bootstrap theo claim (2,000 mẫu) cho chênh lệch macro-F1 e2e của a so với b trên cùng các cặp gold."""
+    claim_a, y, pred_a = RESULTS[name_a]["t2_e2e_detail"][lang]
+    claim_b, y_b, pred_b = RESULTS[name_b]["t2_e2e_detail"][lang]
+    if not (np.array_equal(claim_a, claim_b) and np.array_equal(y, y_b)):
+        raise ValueError(f"{name_a} và {name_b} không cùng tập cặp gold")
+    members = np.split(np.argsort(claim_a, kind="stable"), np.cumsum(np.bincount(claim_a))[:-1])
+    diffs = np.empty(BOOTSTRAP_SAMPLES)
+    for b in range(BOOTSTRAP_SAMPLES):
+        idx = np.concatenate([members[c] for c in rng.integers(0, len(members), len(members))])
+        diffs[b] = macro_f1_fast(y[idx], pred_a[idx]) - macro_f1_fast(y[idx], pred_b[idx])
+    lo, hi = np.quantile(diffs, [0.05, 0.95])
+    return {"base": name_b, "delta": macro_f1_fast(y, pred_a) - macro_f1_fast(y, pred_b),
+            "ci90": [float(lo), float(hi)], "ci95": np.quantile(diffs, [0.025, 0.975]).tolist(), "better": bool(lo > 0)}
+
+
+def same_ranking(a, b):
+    strip = lambda spec: {k: v for k, v in spec.items() if k not in {"t2", "base"}}
+    return strip(EXPERIMENTS[a]) == strip(EXPERIMENTS[b])
+
+
+rng_t2 = np.random.default_rng(SEED)
+for name in LLM_T2_EXPERIMENTS:
+    base = next((b for b in RUN_EXPERIMENTS if EXPERIMENTS[b].get("t2") == "stack" and same_ranking(name, b)), None)
+    if base is None:
+        print(f"{name}: không có thí nghiệm t2='stack' cùng thứ hạng để so Task 2.")
+        continue
+    RESULTS[name]["t2_vs_base"] = {lang: t2_bootstrap(name, base, lang, rng_t2) for lang in LANGUAGES}
+    print(f"Task 2 e2e {name} so với {base}: " + " · ".join(
+        f"{lang} {r['delta']:+.4f} [{r['ci90'][0]:+.3f}, {r['ci90'][1]:+.3f}]{'*' if r['better'] else ''}"
+        for lang, r in RESULTS[name]["t2_vs_base"].items()), flush=True)
+
+# v4.3: thêm hai loại so sánh Task 2 cho paper, ghi vào t2_comparisons.
+#   - cùng thứ hạng, "stack" so với "nliFT" (nliFT hiệu chỉnh trên chính train nên mốc này hơi lạc quan, tức Δ là thận trọng);
+#   - thí nghiệm có khóa base và cùng bộ gán nhãn (ví dụ v4_ens_np so với v4_ens): tác động của thứ hạng.
+rng_t2_extra = np.random.default_rng(SEED)
+for name in RUN_EXPERIMENTS:
+    spec = EXPERIMENTS[name]
+    bases = [b for b in RUN_EXPERIMENTS if spec.get("t2") == "stack" and EXPERIMENTS[b].get("t2") == "nliFT" and same_ranking(name, b)]
+    if spec.get("base") in RESULTS and EXPERIMENTS[spec["base"]].get("t2", "nli0") == spec.get("t2", "nli0"):
+        bases.append(spec["base"])
+    if not bases:
+        continue
+    RESULTS[name]["t2_comparisons"] = {b: {lang: t2_bootstrap(name, b, lang, rng_t2_extra) for lang in LANGUAGES} for b in bases}
+    for b, found in RESULTS[name]["t2_comparisons"].items():
+        print(f"Task 2 e2e {name} so với {b}: " + " · ".join(
+            f"{lang} {r['delta']:+.4f} CI95 [{r['ci95'][0]:+.3f}, {r['ci95'][1]:+.3f}]" for lang, r in found.items()), flush=True)
