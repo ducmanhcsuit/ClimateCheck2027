@@ -1659,3 +1659,23 @@ Quy ước: mỗi lần có kết quả submission hoặc người dùng báo k�
 - **Luật (đọc trang task ngày 2026-12-23):** mô hình đóng được phép dùng ("closed-source models are also allowed"); cấm dùng claim tiếng Anh gốc hoặc ánh xạ ngược về claim gốc. Bản dịch chỉ đọc câu Ả Rập, nhưng vẫn phải công khai như mục "Phải công khai" số 7 của `evidence.md`.
 - **Chưa biết:** điểm test.
 - **Bước tiếp theo:** nộp `exp_E4_mt2.zip` sau cùng, rồi chạy lượt `combo` (v5.4.0) với `COMBO_BASE="mt2"` (V13).
+
+## 2026-12-23 — Điểm test của lượt v5.3.1 trên `E4`: `mt2` đạt T1 AR 0.4764, cao nhất đến nay
+
+- **Nguồn kết quả:** ảnh trang submission Codabench do người dùng gửi; ba bài nộp lúc 19:43. Cột Score là Task 1 AR, như các lần trước. Ảnh không có T1 DE, T2 và các chỉ số thành phần.
+- **Phương pháp:** ba ZIP của RUN_ID `cc27-v5.3.1-E4-20261222T201011205082Z`; cấu hình và OOF ở mục ngay trên. Tôi ghép theo tên tệp trong ảnh, chưa đối chiếu SHA-256 của tệp đã nộp.
+
+| Submission | Cấu hình | T1 AR test | Δ test so với `br_s10` | T1 AR OOF | Δ OOF so với `br_s10` |
+|---|---|---:|---:|---:|---:|
+| **1159211** | **`mt2`** | **0.4764** | **+0.0202** | 0.4179 | +0.0099 |
+| 1159213 | `mt2_late` | 0.4682 | +0.0120 | 0.4155 | +0.0075 |
+| 1159215 | `br_s10` (mốc) | 0.4562 | | 0.4079 | |
+| 1139905 | `v4_ens_br_llm` (cấu hình chính cũ, v5.1.0) | 0.4574 | +0.0012 | 0.4076 | −0.0003 |
+
+- **So với bài tốt nhất trước đó** (1139905): `mt2` +0.0190.
+- **Đọc kết quả:** test cùng chiều với OOF, và thứ tự ba cấu hình của lượt này giống nhau ở hai bên. Mức tăng trên test lớn hơn OOF, nhưng test chỉ có 176 claim AR và không có CI, nên không dùng +0.0202 làm ước lượng độ lớn. 10 seed không giúp T1 AR (`br_s10` so với `v4_ens_br_llm`), cũng như trên OOF.
+- **Quyết định:** không đổi. `mt2` đã được chọn theo quy tắc đặt trước trên OOF, trước khi có điểm test; điểm này không dùng để chọn.
+- **Trạng thái:** `mt2` đã nộp.
+- **Bảng xếp hạng:** `br_s10` (1159215) có ID lớn nhất và đang có dấu ✓. Bảng chỉ giữ bài nộp cuối, nên nhiều khả năng đang hiện `br_s10` chứ không phải `mt2` (chưa kiểm tra trên bảng).
+- **Chưa biết:** T1 DE, T2 AR/DE và R@k, B-pref trên test. OOF T1 DE của `mt2` thấp hơn `v4_ens_br_llm` 0.0028 (CI chứa 0), nên cần xem T1 DE test.
+- **Bước tiếp theo:** đưa `mt2` lên bảng xếp hạng, lấy điểm chi tiết của 1159211, rồi chạy lượt `combo` với `COMBO_BASE="mt2"` (V13).
