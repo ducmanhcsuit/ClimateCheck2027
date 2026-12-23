@@ -1679,3 +1679,71 @@ Quy ước: mỗi lần có kết quả submission hoặc người dùng báo k�
 - **Bảng xếp hạng:** `br_s10` (1159215) có ID lớn nhất và đang có dấu ✓. Bảng chỉ giữ bài nộp cuối, nên nhiều khả năng đang hiện `br_s10` chứ không phải `mt2` (chưa kiểm tra trên bảng).
 - **Chưa biết:** T1 DE, T2 AR/DE và R@k, B-pref trên test. OOF T1 DE của `mt2` thấp hơn `v4_ens_br_llm` 0.0028 (CI chứa 0), nên cần xem T1 DE test.
 - **Bước tiếp theo:** đưa `mt2` lên bảng xếp hạng, lấy điểm chi tiết của 1159211, rồi chạy lượt `combo` với `COMBO_BASE="mt2"` (V13).
+
+## 2026-12-24 — Đăng ký trước năm thí nghiệm tiếp theo trên `E4` và cổng chấm mù của `llm_rel`
+
+- **Nguồn:** quyết định của người dùng ngày 2026-12-24. Mục này ghi **trước khi đọc đề chấm mù và trước khi viết mã** cho cả năm thí nghiệm. Lượt `combo` (V13) đã đăng ký ngày 2026-12-23, quy tắc không đổi.
+- **Chung:** nền và mốc so là `mt2` (pool `E4`, 5 fold theo `claim_id`, nhãn A, 10 seed LightGBM 27–36 cộng logreg), dù `combo` đạt hay không. Mỗi thí nghiệm là một phép so riêng, bootstrap ghép cặp theo claim. Dùng CI 95% vì có nhiều phép so.
+
+| Thí nghiệm | Thay đổi so với `mt2` | Quy tắc nhận |
+|---|---|---|
+| `mt2_full` | Thêm điểm BGE, BGE tinh chỉnh, NLI và Qwen3-Reranker-4B tính trên bản dịch AR thứ hai (`claims_ar_mt2.json`); BGE top 100, NLI và Qwen top 30 | Δ T1 AR có CI 95% trên 0; T1 DE không giảm quá 0.003 |
+| `mt2_br` | Thêm hạng và điểm của SPLADE, RM3, ColBERT, jina, Qwen3-Embedding chạy trên bản dịch AR thứ hai; pool giữ nguyên | Như `mt2_full` |
+| `mt2_de` | Thêm feature rẻ (như 19 feature của `mt2`) từ bản dịch DE thứ hai. Dịch 780 + 176 claim trong phiên mới, không xem AR, NLLB hay nhãn; khóa sha256 trước khi đo. Đo trên pool A trước; chỉ chạy `E4` nếu Δ T1 DE ở pool A có CI 90% trên 0 | Δ T1 DE có CI 95% trên 0; T1 AR không giảm quá 0.003 |
+| `llm_rel` | Thêm điểm mức bằng chứng do một LLM mạnh chấm cho top 30, làm feature, không làm nhãn. Claim AR chỉ dùng câu AR và bản dịch của nó. **Chỉ làm khi qua cổng dưới đây** | Δ T1 TB có CI 95% trên 0; không ngôn ngữ nào giảm quá 0.003 |
+| `t2_strong` | Thay bộ gán nhãn Task 2 Qwen3-4B-Instruct bằng LLM mạnh hơn; thứ hạng giữ nguyên | Δ T2 e2e TB có CI 95% trên 0 |
+
+- **Lượt cuối:** gộp các phần đã đạt (kể cả `combo` nếu đạt), so với `mt2` một lần: Δ T1 TB có CI 90% trên 0 và không ngôn ngữ nào giảm quá 0.003. Không đạt thì giữ `mt2`.
+- **Cổng chấm mù của `llm_rel`:**
+  - **Mẫu:** 200 bộ đôi, 100 AR và 100 DE, 200 `claim_id` khác nhau. Mỗi bộ gồm một cặp S/R ở hạng 11–30 và abstract chưa nhãn cùng claim có hạng gần nhất (lệch tối đa 5). Hạng lấy từ OOF 10 seed của cấu hình "thêm rẻ" (tương ứng `mt2`) trên **pool A**, vì máy không có thứ hạng đầy đủ trên `E4`. Bỏ các cặp đã dùng ở ba lượt chấm mù trước. Seed 2712.
+  - **Người chấm:** Claude Opus 5.6 trong phiên Claude Code này, một lượt, không sửa điểm sau khi mở khóa. Người chấm biết một nửa số cặp là S/R nhưng không biết cặp nào; đề không có mã claim, mã abstract hay hạng. Hai cặp của một bộ nằm ở hai nửa khác nhau của đề để không so trực tiếp được.
+  - **Đề:** claim gốc (AR kèm bản dịch thứ hai) và abstract; abstract dài hơn 1,400 ký tự giữ 600 ký tự đầu và 800 ký tự cuối.
+  - **Thang 0–9:** 0 lạc đề; 1–3 cùng chủ đề nhưng không có bằng chứng cho claim; 4–6 bằng chứng gián tiếp hoặc một phần; 7–9 bằng chứng trực tiếp ủng hộ hoặc bác bỏ.
+  - **Chỉ số chính:** xác suất cặp S/R có điểm cao hơn abstract chưa nhãn trong cùng bộ, hòa tính 0.5; CI 90% bootstrap theo claim.
+  - **Quy tắc:** ĐẠT khi xác suất ≥ 0.60 **và** cận dưới CI 90% trên 0.55. KHÔNG ĐẠT thì dừng `llm_rel`, không rút thêm mẫu, không đổi thang điểm.
+  - **Khóa trước khi chấm:** sha256 khóa `c3f3f9616c7132d958c06dfe1d797766461cf6297cb605e9dd2d9ade86442fe1`; sha256 đề `613b29937ec1b69f86461f63f918b684fc9a99a0d9c6122872621e93af667ef5`. Mã: `scripts/llm_gate/`; đề, khóa và điểm: `outputs/llm_gate/` (không vào git).
+- **Trạng thái:** cả năm thí nghiệm là đề xuất, chưa cài đặt. Cổng: đã rút mẫu, chưa chấm.
+
+## 2026-12-24 — Cổng chấm mù của `llm_rel`: ĐẠT, sát ngưỡng (xác suất 0.603, CI 90% [0.553, 0.653])
+
+- **Nguồn kết quả:** Claude Opus 5.6 chấm mù 400 cặp trên máy theo mục đăng ký trước ngay trên. Không phải submission, không chạy Kaggle.
+- **Phương pháp:** đúng như đăng ký, một lượt. Tệp điểm khóa trước khi mở khóa đề: sha256 `f89f802f37da3b113181e0962c6eee5513b5273c03d0cf196a4a418cb8f305c0`. Điểm từng cặp: `docs/paper/data/llm_gate_ratings.csv`.
+
+| Tín hiệu, cùng 200 bộ đôi | Xác suất cặp S/R thắng [CI 90%] | AR | DE |
+|---|---|---:|---:|
+| **LLM, thang 0–9 (chỉ số chính)** | **0.603 [0.553, 0.653]** | 0.570 | 0.635 |
+| LLM, gộp về bốn mức (0, 1–3, 4–6, 7–9) | 0.568 [0.528, 0.605] | 0.555 | 0.580 |
+| BGE tinh chỉnh, claim gốc | 0.545 [0.485, 0.605] | 0.430 | 0.660 |
+| Qwen3-Reranker-4B, claim gốc | 0.535 [0.478, 0.593] | 0.510 | 0.560 |
+| MiniLM, claim dịch | 0.527 [0.470, 0.585] | 0.590 | 0.465 |
+
+- **Áp quy tắc:** 0.603 ≥ 0.60 và cận dưới 0.553 > 0.55, nên cổng **ĐẠT**. Số chưa làm tròn là 0.6025 (97 thắng, 47 hòa, 56 thua): chỉ cần thêm một bộ từ thắng thành thua là KHÔNG ĐẠT.
+- **Đọc kết quả (phân tích thêm sau khi mở khóa):**
+  - LLM cao hơn Qwen3-Reranker-4B 0.068 [0.000, 0.132] và cao hơn BGE tinh chỉnh 0.058 [−0.010, 0.125]. Chưa chắc LLM tốt hơn các reranker đang có.
+  - Abstract chưa nhãn cũng được chấm cao: 42% có điểm ≥ 7, so với 48% của cặp S/R. Phù hợp với L23 (nhãn thiếu), và làm khó mọi tín hiệu đo mức liên quan.
+  - Thang bốn mức mất thông tin (hòa 54% so với 23%). Nếu chấm bản đủ thì dùng thang 0–9.
+- **Ý nghĩa cho bản đủ:** theo mô phỏng ngày 2026-12-22, 0.60 ứng với khoảng +0.008 T1, xấp xỉ mức nhỏ nhất phép so phát hiện được (0.008–0.011). Vì vậy kể cả khi tín hiệu là thật, `llm_rel` vẫn có thể không đạt CI 95%.
+- **Giới hạn:** thứ hạng lấy từ pool A, không phải `E4`; một người chấm là LLM; mỗi cặp được đọc trong lô 40 cặp chứ không phải một lời gọi riêng, nên bản đủ có thể cho điểm khác.
+- **Trạng thái:** cổng đã kiểm chứng trên dữ liệu thật. `llm_rel` bản đủ chưa cài đặt.
+- **Chưa biết:** mô hình dùng để chấm bản đủ, chi phí, và chất lượng của mô hình khác Opus 5.6 trên cùng 400 cặp.
+- **Bước tiếp theo (đề xuất):** chốt mô hình chấm. Nếu không phải Opus 5.6 thì cho mô hình đó chấm lại đúng 400 cặp này trước khi chấm khoảng 57.000 cặp.
+
+## 2026-12-24 — v5.5.0: notebook 08 thêm `mt2_full` theo mục đăng ký trước ở trên (đã cài đặt · mock-test)
+
+- **Nguồn:** việc cài đặt trên máy. Không phải submission, chưa chạy Kaggle, **chưa có T1/T2 thật**. Quy tắc nhận không đổi.
+- **Thay đổi so với v5.4.0:** khóa `RUN_MT2_FULL` trong CONFIG, mặc định `False`. Khi bật, chạy thêm `ltr_mt2_full`, `logreg_mt2_full` và `mt2_full`: đúng các feature của `mt2` cộng 32 cột mới; vẫn 10 seed LightGBM và logreg, pool và cascade không đổi. Log in dòng **QUY TẮC MT2_FULL**; manifest có `validation.mt2_full_rule`.
+- **Chi tiết mục đăng ký chưa nói rõ, chốt trước khi có kết quả:**
+  - "Top 100" và "top 30" là hợp của cascade zero-shot và cascade học được ở độ sâu đó, như các scorer cũ. Ngoài tập này cột để trống.
+  - "NLI" gồm cả bản zero-shot và bản tinh chỉnh, như bản "đủ" đã đo trên pool A. Cửa sổ bằng chứng cũng chọn theo bản dịch mới.
+  - BGE và NLI tinh chỉnh dùng lại trọng số cũ, không học lại; điểm vẫn theo fold.
+  - Claim DE lặp lại điểm cũ: BGE và NLI trên bản NLLB, Qwen trên claim gốc.
+  - Khác pool A: ở đó cặp ngoài top 100 giữ điểm BGE cũ, và chưa có Qwen trên bản dịch. Vì vậy +0.0066 AR của pool A chỉ là tham khảo.
+- **Kiểm tra (dữ liệu giả, model tí hon, một GPU của máy):**
+  - Tắt khóa: 15 thí nghiệm trùng hoàn toàn v5.4.0 chạy lại cùng môi trường (T1 từng claim, T2, Δ, CSV). Bật khóa: 15 thí nghiệm đó vẫn trùng.
+  - `tests/mock/test_mt2_full.py`: 15 cột điểm khớp cách tính trực tiếp từ checkpoint trên 40 cặp, đúng bản dịch và đúng fold; DE lặp lại điểm cũ; quy tắc đúng ở 5 tình huống. Bản mã cố ý dùng nhầm bản dịch cho BGE tinh chỉnh thì phép thử báo lỗi.
+  - Chạy lại từ cache: không chấm lại shard nào, 18 thí nghiệm trùng. Đổi tệp bản dịch: mọi scorer mới chấm lại, không lấy nhầm điểm cũ.
+  - `test_twopass.py` và `build_notebooks.py --check` đạt.
+- **Thời gian (ước lượng, chưa đo): khoảng 6 giờ.** Lượt `mt2` mất 1.9 giờ; phần chấm mới khoảng 3.8 giờ, tính theo tốc độ các lượt V4: Qwen khoảng 42,000 cặp (1.75 giờ), NLI 115,000 lượt chấm (1 giờ), BGE 390,000 lượt chấm (1.1 giờ). Con số 2–4 giờ ghi ở V16 trước đây là quá thấp.
+- **Chưa kiểm tra:** hai GPU, bật cùng lúc với `COMBO_BASE`, dừng giữa chừng vì hết ngân sách ở đúng bước chấm mới.
+- **Chưa biết:** T1 thật; 10 trọng số tinh chỉnh còn trong output 08 của lượt `mt2` hay không. Thiếu thì log in CẢNH BÁO và fold thiếu phải học lại.
+- **Bước tiếp theo:** chạy theo `docs/experiments/v5_notebooks.md`, mục 2, lượt `mt2_full`.

@@ -31,7 +31,7 @@ def overrides(models):
         "00": {"EXPECTED_CORPUS": 3000, "EXPECTED_TRAIN": 60, "EXPECTED_TEST": 12, "LOCAL_MODELS": models},
         "01": branch | {"BLOCK": 1000, "SPLADE_TERMS": 40}, "02": branch | NO_LORA, "03": branch | {"MAX_DF": 0.2},
         "04": branch | {"BLOCK": 1000}, "05": branch | agent, "06": {"DEPTH": 60, "POOL_K": 40, "EXTEND": 10}, "07": branch | agent | {"ANSWERS": ["yes", "no"], "ADD": 8},
-        "08": {"EXPECTED_CORPUS": 3000, "EXPECTED_TEST_PER_LANGUAGE": 12, "BRANCH_K": 60, "POOL_K": 40, "QWEN_POOL": 15, "NLI_POOL": 10, "FT_POOL": 20,
+        "08": {"EXPECTED_CORPUS": 3000, "EXPECTED_TEST_PER_LANGUAGE": 12, "BRANCH_K": 60, "POOL_K": 40, "QWEN_POOL": 15, "NLI_POOL": 10, "FT_POOL": 20, "MT2_BGE_POOL": 20, "MT2_NLI_POOL": 10, "MT2_QWEN_POOL": 10,
                "FT_NEG_RANKS": [5, 40], "SHARD_CLAIMS": 8, "BLOCK_SIZE": 1000, "PRIOR_KNN": 5, "LOCAL_MODELS": ranker, "LLM_T2_ANSWERS": ["yes", "no", "or"],
                "REUSE_POOLS": [[55, 3]], "QFT_POOL": 10, "QFT_NEG_RANKS": [5, 30], "QFT_LAYERS": 1, "QFT_GATE_MIN": None, "ALLOW_COLD_START": True},
     }

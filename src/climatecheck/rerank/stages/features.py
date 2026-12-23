@@ -75,10 +75,11 @@ def add_scored(column, group, normalize=True, allowed=None):
 
 for column, group in (("bge0_orig", "bge0"), ("bge0_en", "bge0"), ("minilm_en", "minilm"), ("qwen4_orig", "qwen"),
                       ("qwen4_en", "qwen"), ("bgeft_orig", "bgeft"), ("bgeft_en", "bgeft"),
-                      ("qwenft_orig", "qwenft"), ("minilm_mt2", "mt2")):
+                      ("qwenft_orig", "qwenft"), ("minilm_mt2", "mt2"),
+                      ("bge0_mt2", "mt2_full"), ("bgeft_mt2", "mt2_full"), ("qwen4_mt2", "mt2_full")):
     if column in SCORES:
         add_scored(column, group)
-for scorer, group in (("nli0", "nli"), ("nliFT", "nliFT")):
+for scorer, group in (("nli0", "nli"), ("nliFT", "nliFT"), ("nli0_mt2", "mt2_full"), ("nliFT_mt2", "mt2_full")):
     if f"{scorer}_full_N" in SCORES:
         allowed = eligible_pairs(scorer)
         for c in NLI_COLUMNS:

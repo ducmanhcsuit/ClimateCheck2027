@@ -54,7 +54,7 @@ print(f"Pool {POOL_EXPERIMENT}: {POOL_FILE} · nhánh {POOL_META['branches']}")
 SCORER_NAMES = ("bge0", "minilm", "qwen4", "nli0", "bgeft", "nliFT", "qwenft")
 GROUP_SCORER = {"bge0": "bge0", "minilm": "minilm", "qwen": "qwen4", "nli": "nli0", "nliFT": "nliFT", "bgeft": "bgeft",
                 "qwenft": "qwenft"}
-BASE_GROUPS = {"retrieval", "meta", "prior", "branches", "mt2", "prior_mt2"}
+BASE_GROUPS = {"retrieval", "meta", "prior", "branches", "mt2", "prior_mt2", "mt2_full"}
 
 
 def scorer_of(column):
@@ -70,6 +70,12 @@ if COMBO_BASE:
     RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in COMBO_RUN[COMBO_BASE] if n not in RUN_EXPERIMENTS]
     if EXPORT_EXPERIMENTS != "all":
         EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, COMBO_BASE, f"{COMBO_BASE}_combo"]))
+if RUN_MT2_FULL:
+    if "mt2" not in RUN_EXPERIMENTS:
+        raise ValueError("RUN_MT2_FULL cần ltr_mt2, logreg_mt2 và mt2 trong RUN_EXPERIMENTS để làm mốc.")
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in MT2_FULL_RUN if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mt2", "mt2_full"]))
 unknown = [n for n in RUN_EXPERIMENTS + [REFERENCE] if n not in EXPERIMENTS]
 if unknown:
     raise ValueError(f"Thí nghiệm không có trong EXPERIMENTS: {unknown}")
@@ -142,7 +148,10 @@ if BRANCH_DROPS or any("branches" in EXPERIMENTS[n].get("features", []) for n in
                          "Bỏ các thí nghiệm 'no_*' tương ứng khỏi RUN_EXPERIMENTS và EXPORT_EXPERIMENTS.")
 
 # ---------- Bản dịch AR thứ hai: đọc và kiểm tra ngay ở đầu phiên (stage views kiểm tiếp nó có khớp claim gốc không) ----------
-MT2_NEEDED = any({"mt2", "prior_mt2"} & set(EXPERIMENTS[n].get("features", [])) for n in RUN_EXPERIMENTS)
+MT2_FULL_NEEDED = any("mt2_full" in EXPERIMENTS[n].get("features", []) for n in RUN_EXPERIMENTS)
+if MT2_FULL_NEEDED:
+    NEEDED_SCORERS |= {"bgeft", "nliFT", "qwen4"}  # dòng DE của nhóm mt2_full lặp lại điểm cũ của các scorer này
+MT2_NEEDED = MT2_FULL_NEEDED or any({"mt2", "prior_mt2"} & set(EXPERIMENTS[n].get("features", [])) for n in RUN_EXPERIMENTS)
 if MT2_NEEDED:
     MT2 = json.loads(Path(MT2_FILE or DATA_DIR / "claims_ar_mt2.json").read_text(encoding="utf-8"))
     print(f"Bản dịch AR thứ hai: {len(MT2['texts'])} claim · {MT2['translator']}")
@@ -185,6 +194,8 @@ if "llm_t2" in NEEDED_SCORERS:
 MODELS = {role: CATALOG[role] for role in CATALOG if role in roles}
 if not (BRANCH_K >= POOL_K >= max(QWEN_POOL, NLI_POOL, FT_POOL) >= TOP_K == 10):
     raise ValueError("Cần BRANCH_K >= POOL_K >= QWEN/NLI/FT_POOL >= TOP_K = 10.")
+if MT2_FULL_NEEDED and not (TOP_K <= MT2_BGE_POOL <= FT_POOL and TOP_K <= MT2_NLI_POOL <= NLI_POOL and TOP_K <= MT2_QWEN_POOL <= QWEN_POOL):
+    raise ValueError("MT2_BGE_POOL / MT2_NLI_POOL / MT2_QWEN_POOL phải từ TOP_K đến FT_POOL / NLI_POOL / QWEN_POOL (claim DE lấy lại điểm cũ ở đó).")
 if not (FT_NEG_RANKS[0] < FT_NEG_RANKS[1] <= POOL_K and N_FOLDS >= 3 and FT_GROUP >= 2):
     raise ValueError("Kiểm tra FT_NEG_RANKS / N_FOLDS / FT_GROUP.")
 if any(not POOL_K < ext <= BRANCH_K or nn < 0 for ext, nn in REUSE_POOLS):

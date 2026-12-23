@@ -1,7 +1,7 @@
 """Cấu hình notebook 08. Mọi hằng số viết HOA ở đây đều có thể ghi đè từ ô CONFIG của notebook."""
 from pathlib import Path
 
-VERSION = "5.4.0"
+VERSION = "5.5.0"
 POOL_EXPERIMENT = "E4"  # tên pool của notebook 06 (V44, E0-E4) hoặc 07 (E5, E5_control)
 SEED = 27
 
@@ -46,6 +46,12 @@ PRIOR_KNN = 20        # số claim train láng giềng (TF-IDF trên view chính
 MT2_FILE = ""         # "": tệp đi kèm mã nguồn (rerank/data/claims_ar_mt2.json); hoặc đường dẫn tới tệp cùng cấu trúc
 MT2_MAX_DE_DROP = 0.003  # quy tắc nhận đặt trước: Δ T1 AR có CI 90% trên 0, và T1 DE không giảm quá mức này
 
+# ---- v5.5: "mt2_full" = "mt2" + điểm BGE, BGE tinh chỉnh, NLI và Qwen3-Reranker tính trên bản dịch AR thứ hai (nhóm feature "mt2_full") ----
+# Đăng ký trước trong PROGRESS.md (2026-12-24). True: stage checks thêm ltr_mt2_full, logreg_mt2_full, mt2_full vào RUN_EXPERIMENTS và xuất ZIP.
+RUN_MT2_FULL = False
+MT2_BGE_POOL, MT2_NLI_POOL, MT2_QWEN_POOL = 100, 30, 30  # top-N của eligible(): cascade zero-shot hợp cascade học được, như các scorer cũ
+MT2_FULL_MAX_DE_DROP = 0.003  # quy tắc nhận: so với mt2, Δ T1 AR có CI 95% trên 0 và T1 DE không giảm quá mức này
+
 # ---- v5.4: lượt gộp "combo" = qwenft + rerank hai lượt, đăng ký trước trong PROGRESS.md (2026-12-23) ----
 # "": không chạy, mọi thứ như v5.3.1. Nếu không, điền nền do dòng CẤU HÌNH THEO QUY TẮC của lượt trước quyết định:
 # "mt2" · "mt2_late" · "br_s10" (khi dòng đó ghi v4_ens_br_llm). Stage checks tự thêm các thí nghiệm cần thiết vào RUN_EXPERIMENTS.
@@ -83,7 +89,7 @@ QFT_GATE_MIN = 0.0
 # ============ B. TẦNG CPU: các thí nghiệm fusion trên score store ============
 # ranker: "rrf" (không học) · "lgbm" (LightGBM LambdaRank) · "logreg" (logistic regression pointwise)
 #         · "ens" (trung bình hạng phần trăm trong claim của các thí nghiệm trong members; members chạy trước)
-# features: nhóm "retrieval", "branches" (v5.1: hạng/điểm của mọi nhánh trong pool ngoài BM25 và e5), "branches-<họ>" (v5.2: như "branches" nhưng bỏ một họ nhánh), "mt2" và "prior_mt2" (v5.3: tính từ bản dịch thứ hai của claim AR), "ret:<view>", "meta", "prior", "bge0", "minilm", "qwen", "nli", "nliFT", "bgeft", "qwenft" hoặc tên cột
+# features: nhóm "retrieval", "branches" (v5.1: hạng/điểm của mọi nhánh trong pool ngoài BM25 và e5), "branches-<họ>" (v5.2: như "branches" nhưng bỏ một họ nhánh), "mt2" và "prior_mt2" (v5.3: tính từ bản dịch thứ hai của claim AR), "mt2_full" (v5.5: reranker và NLI trên bản dịch đó), "ret:<view>", "meta", "prior", "bge0", "minilm", "qwen", "nli", "nliFT", "bgeft", "qwenft" hoặc tên cột
 # pass1: tên thí nghiệm "ens" đứng trước làm lượt một; thêm 16 cột độ giống với abstract đứng đầu lượt một (stage twopass)
 # label: "A" (S/R=2, NEI=1, chưa annotation=0) · "SR" (S/R=1, còn lại 0) · "B" (mọi cặp có annotation=1)
 # seeds: số seed LightGBM (trung bình hạng trong claim); mặc định 1 = giống v3
@@ -151,6 +157,13 @@ EXPERIMENTS |= {
     "ltr_mt2sub":    dict(ranker="lgbm", features=MT2_SUB, drop=MT2_REPLACED, label="A", seeds=10, t2="nliFT", base="ltr_br_s10"),
     "logreg_mt2sub": dict(ranker="logreg", features=MT2_SUB, drop=MT2_REPLACED, label="A", t2="nliFT", base="logreg_v4_br"),
     "mt2_late":      dict(ranker="ens", members=["ltr_br_s10", "logreg_v4_br", "ltr_mt2sub", "logreg_mt2sub"], t2="stack_llm", base="br_s10"),
+}
+# v5.5: chỉ thêm nhóm "mt2_full" so với "mt2"; cùng 10 seed. Chạy khi RUN_MT2_FULL = True.
+MT2_FULL_RUN = ["ltr_mt2_full", "logreg_mt2_full", "mt2_full"]
+EXPERIMENTS |= {
+    "ltr_mt2_full":    dict(ranker="lgbm", features=BR + ["mt2", "prior_mt2", "mt2_full"], label="A", seeds=10, t2="nliFT", base="ltr_mt2"),
+    "logreg_mt2_full": dict(ranker="logreg", features=BR + ["mt2", "prior_mt2", "mt2_full"], label="A", t2="nliFT", base="logreg_mt2"),
+    "mt2_full":        dict(ranker="ens", members=["ltr_mt2_full", "logreg_mt2_full"], t2="stack_llm", base="mt2"),
 }
 # v5.4: với mỗi nền B, "<B>_combo_q" = B thêm feature qwenft (cũng là lượt một); "<B>_combo" học lại các thành viên đó với feature
 # lượt hai. Chỉ chạy cho nền ghi ở COMBO_BASE. COMBO_RUN: thứ tự chạy các thí nghiệm của từng nền.

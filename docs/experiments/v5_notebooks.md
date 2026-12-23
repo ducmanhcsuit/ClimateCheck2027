@@ -81,6 +81,17 @@ Notebook 08 v5.4.0 với `COMBO_BASE=""` cho kết quả như v5.3.1, nên dùng
 3. Thời gian ước lượng, chưa đo: tối đa khoảng 7,5 giờ khi dùng lại được LoRA. Log có dòng `qwenft fold … nhóm` nghĩa là LoRA đang học lại, tổng có thể tới 11 giờ, sát giới hạn 12 giờ của Kaggle.
 4. Đọc dòng **QUY TẮC LƯỢT GỘP**. ĐẠT thì nộp `exp_E4_<nền>_combo.zip` sau cùng; KHÔNG ĐẠT thì giữ cấu hình của lượt `mt2`. Quy tắc đầy đủ ở `PROGRESS.md`, mục đăng ký trước `combo` ngày 2026-12-23.
 
+**Lượt v5.5.0: `mt2_full` trên `E4`** (chạy riêng, không bật cùng `COMBO_BASE`: hai phần cộng lại vượt ngân sách 11 giờ)
+
+1. Tải bản mới của `notebooks/08_rerank_verify_submit.ipynb` lên Kaggle, GPU T4 x2, bật Internet.
+2. Gắn Input như lượt `mt2`: output 00–06 và output 08 của lượt `mt2` (hoặc của lượt chạy sau nó). Không cần Dataset vector.
+3. Trong `CONFIG` đặt `RUN_MT2_FULL=True`, giữ `COMBO_BASE=""`. Các khóa khác giữ nguyên.
+4. Thời gian ước lượng khoảng 6 giờ, chưa đo. Hết ngân sách thì gắn output vừa lưu rồi chạy lại, phần đã chấm được dùng lại.
+5. Kiểm tra log trước khi đọc kết quả:
+   - `mt2` phải ra T1 OOF khoảng 0.4179 / 0.4334 như lượt trước. Lệch rõ là gắn sai Input.
+   - Không có dòng "CẢNH BÁO: cache thiếu trọng số tinh chỉnh". Nếu có thì vẫn chạy được, nhưng các fold thiếu phải học lại nên lâu hơn.
+6. Đọc dòng **QUY TẮC MT2_FULL**. ĐẠT khi Δ T1 AR so với `mt2` có CI 95% trên 0 và T1 DE không giảm quá 0.003. ĐẠT thì đưa `mt2_full` vào lượt gộp cuối; KHÔNG ĐẠT thì giữ `mt2`. Dòng "T1 AR khi scorer đứng riêng" chỉ để chẩn đoán.
+
 ## 3. Đọc kết quả
 
 **Notebook 06, bảng nhánh:** `gold_outside_base` là số cặp đúng nằm ngoài pool gốc 280 mà nhánh tìm được; `gold_only_here` là số cặp chỉ nhánh đó có. Nhánh có `gold_only_here` gần 0 thì khó giúp được gì.

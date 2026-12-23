@@ -196,13 +196,19 @@ if "mt2" in RESULTS:
     print(f"Quy tắc mt2: {'ĐẠT' if VALIDATION['mt2_rule']['accepted'] else 'KHÔNG ĐẠT'} "
           f"(cần cận dưới CI 90% của Δ T1 AR > 0 và Δ T1 DE ≥ −{MT2_MAX_DE_DROP}, so với {delta['base']})", flush=True)
 
+
+def ci95_t1(per_a, per_b, lang):
+    """CI 95% của Δ T1 ghép cặp theo claim, 10,000 lần lấy mẫu."""
+    pairs = [k for k in sorted(per_a) if k[0] == lang and k in per_b]
+    diff = np.asarray([per_a[k]["mean"] - per_b[k]["mean"] for k in pairs])
+    draws = np.random.default_rng(SEED).integers(0, len(diff), size=(10000, len(diff)))
+    return [float(v) for v in np.percentile(diff[draws].mean(1), [2.5, 97.5])]
+
+
 # v5.3.1: phép so phụ đăng ký trước (PROGRESS.md, 2026-12-23). Chỉ có hiệu lực khi mt2 KHÔNG ĐẠT, và cần CI 95% vì là phép so thứ hai.
 if {"mt2", "mt2_late"} <= set(RESULTS):
     late, base = RESULTS["mt2_late"], RESULTS[EXPERIMENTS["mt2_late"]["base"]]
-    pairs = [k for k in sorted(late["per_claim_A"]) if k[0] == "ar" and k in base["per_claim_A"]]
-    diff = np.asarray([late["per_claim_A"][k]["mean"] - base["per_claim_A"][k]["mean"] for k in pairs])
-    draws = np.random.default_rng(SEED).integers(0, len(diff), size=(10000, len(diff)))
-    ci95 = [float(v) for v in np.percentile(diff[draws].mean(1), [2.5, 97.5])]
+    ci95 = ci95_t1(late["per_claim_A"], base["per_claim_A"], "ar")
     passed = bool(ci95[0] > 0 and late["vs_base"]["de"]["delta"] >= -MT2_MAX_DE_DROP)
     primary = VALIDATION["mt2_rule"]["accepted"]
     chosen = "mt2" if primary else "mt2_late" if passed else "v4_ens_br_llm"
@@ -213,6 +219,20 @@ if {"mt2", "mt2_late"} <= set(RESULTS):
           + ("không xét vì mt2 đã đạt" if primary else "được xét vì mt2 không đạt"), flush=True)
     print("Tham khảo, không dùng để chọn: mt2_late so với mt2: " + show_t1(VALIDATION["mt2_late_rule"]["vs_mt2"]), flush=True)
     print(f"CẤU HÌNH THEO QUY TẮC: {chosen}", flush=True)
+
+
+# v5.5: quy tắc nhận của mt2_full, đăng ký trước (PROGRESS.md, 2026-12-24). Mốc luôn là mt2.
+def mt2_full_rule():
+    full, base = RESULTS["mt2_full"], RESULTS["mt2"]
+    ci95, de = ci95_t1(full["per_claim_A"], base["per_claim_A"], "ar"), full["vs_base"]["de"]["delta"]
+    return {"base": "mt2", "ar_delta": full["vs_base"]["ar"]["delta"], "ar_ci95": ci95, "de_delta": de, "max_de_drop": MT2_FULL_MAX_DE_DROP,
+            "accepted": bool(ci95[0] > 0 and de >= -MT2_FULL_MAX_DE_DROP)}
+
+
+if "mt2_full" in RESULTS:
+    rule = VALIDATION["mt2_full_rule"] = mt2_full_rule()
+    print(f"QUY TẮC MT2_FULL: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (so với mt2: Δ T1 AR {rule['ar_delta']:+.4f}, CI 95% "
+          f"[{rule['ar_ci95'][0]:+.4f}, {rule['ar_ci95'][1]:+.4f}], cần cận dưới > 0; Δ T1 DE {rule['de_delta']:+.4f}, cần ≥ −{MT2_FULL_MAX_DE_DROP})", flush=True)
 
 # v5.4: quy tắc nhận của lượt gộp, đăng ký trước (PROGRESS.md, 2026-12-23).
 def combo_rule():

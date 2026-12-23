@@ -3,7 +3,7 @@
 Các stage là phần xếp hạng và gán nhãn của V4.4.1, chạy lần lượt trong cùng một không gian tên (như V4) để giữ nguyên chữ ký
 cache. Khác V4.4.1 ở ba điểm: pool đọc từ POOL_EXPERIMENT, điểm của phần mở rộng được lưu theo từng cặp, và các thí
 nghiệm "_br" cho ranker thấy hạng và điểm của các nhánh truy hồi mới (stage branches); "no_*" là "_br" bỏ một họ nhánh; "mt2" là
-"_br" thêm feature tính từ bản dịch thứ hai của claim Ả Rập (stage mt2)."""
+"_br" thêm feature tính từ bản dịch thứ hai của claim Ả Rập, "mt2_full" thêm cả reranker và NLI trên bản dịch đó (stage mt2)."""
 import json
 import os
 import sys
