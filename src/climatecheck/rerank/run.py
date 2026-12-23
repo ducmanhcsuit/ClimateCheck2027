@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-STAGES = ("config", "checks", "imports", "data", "views", "retrieval", "pool", "branches", "scorers", "finetune", "mt2", "features", "experiments", "task2", "export")
+STAGES = ("config", "checks", "imports", "data", "views", "retrieval", "pool", "branches", "scorers", "finetune", "mt2", "features", "twopass", "experiments", "task2", "export")
 DATA_FILES = ("claims_ar_mt2.json",)  # tệp dữ liệu đi kèm mã, nằm trong rerank/data
 
 

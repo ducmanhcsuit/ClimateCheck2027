@@ -62,6 +62,25 @@ Chạy lần lượt trên **một** tài khoản Kaggle. Các notebook 01, 03, 
 
    Bảng xếp hạng chỉ giữ bài nộp cuối, nên các bài nộp thử khác phải nộp trước. Nếu `mt2` đạt thì nhận `mt2`, dù `mt2_late` cao hơn. Không đổi ngưỡng, không ghép AR và DE từ hai hệ, không chọn theo điểm Codabench.
 
+**Lượt gộp v5.4.0: `qwenft` + rerank hai lượt trên `E4`** (chỉ chạy **sau khi** có kết quả lượt `mt2`)
+
+Notebook 08 v5.4.0 với `COMBO_BASE=""` cho kết quả như v5.3.1, nên dùng được cho lượt `mt2` ở trên.
+
+1. Đọc dòng **CẤU HÌNH THEO QUY TẮC** của lượt `mt2`, rồi điền `COMBO_BASE`:
+
+   | Dòng đó ghi | `COMBO_BASE` |
+   |---|---|
+   | `mt2` | `"mt2"` |
+   | `mt2_late` | `"mt2_late"` |
+   | `v4_ens_br_llm` | `"br_s10"` |
+
+   Các khóa khác giữ nguyên. Điền sai nền thì log in CẢNH BÁO và lượt đó không được dùng để chọn cấu hình.
+2. Gắn Input như lượt `mt2`, dùng output 08 của lượt `mt2`, và thêm:
+   - **Dataset vector** đã dùng cho notebook 02 (có `vectors/jina`). Output notebook 02 không chứa vector nếu nó lấy từ Dataset này.
+   - **Output 08 của lượt `V44` v5.0.0** (`cc27-v5.0.0-V44-20261220T073632306908Z`), để lấy lại 5 state LoRA.
+3. Thời gian ước lượng, chưa đo: tối đa khoảng 7,5 giờ khi dùng lại được LoRA. Log có dòng `qwenft fold … nhóm` nghĩa là LoRA đang học lại, tổng có thể tới 11 giờ, sát giới hạn 12 giờ của Kaggle.
+4. Đọc dòng **QUY TẮC LƯỢT GỘP**. ĐẠT thì nộp `exp_E4_<nền>_combo.zip` sau cùng; KHÔNG ĐẠT thì giữ cấu hình của lượt `mt2`. Quy tắc đầy đủ ở `PROGRESS.md`, mục đăng ký trước `combo` ngày 2026-12-23.
+
 ## 3. Đọc kết quả
 
 **Notebook 06, bảng nhánh:** `gold_outside_base` là số cặp đúng nằm ngoài pool gốc 280 mà nhánh tìm được; `gold_only_here` là số cặp chỉ nhánh đó có. Nhánh có `gold_only_here` gần 0 thì khó giúp được gì.
@@ -123,6 +142,7 @@ Cập nhật 2026-12-22. **Notebook 08 đã chạy trên Kaggle với pool `V44`
 | SPLADE, Qwen3-Embedding, 04, 05, 07 | Checkpoint thật, tập con 12.217 abstract và 132 claim, GPU 8 GB | Toàn corpus. LLM trong phép thử là Qwen3-0.6B, **không phải** bản 4B dùng trên Kaggle |
 | 08, thí nghiệm `mt2` (v5.3.0) | Dữ liệu giả, CPU: 7 thí nghiệm cũ cho T1 từng claim và T2 trùng mã v5.2.0; 109 cột feature cũ trùng từng bit; cột mới ở dòng DE lặp đúng giá trị cũ; chạy tiếp từ cache; dừng khi tệp dịch bị sửa hoặc không khớp claim | Kaggle, dữ liệu thật |
 | 08, thí nghiệm `mt2_late` (v5.3.1) | Dữ liệu giả, CPU: 12 thí nghiệm của v5.3.0 cho T1 từng claim, T2, Δ và CSV `br_s10`, `mt2` trùng; `*_mt2sub` bỏ đúng 19 cột và thêm đúng 19 cột; quy tắc chọn đúng ở 5 tình huống dựng sẵn | Kaggle, dữ liệu thật |
+| 08, lượt gộp `combo` (v5.4.0) | Dữ liệu giả, CPU: `COMBO_BASE=""` trùng v5.3.1 ở cả 15 thí nghiệm và CSV; chạy thông cả ba nền; đổi nhãn fold 0 không làm đổi thứ gì dùng để đánh giá fold 0; feature khớp cách tính trực tiếp; quy tắc đúng ở 7 tình huống | Kaggle, dữ liệu thật |
 | 08 | Dữ liệu giả. Với cùng cache và pool V4.4: bảng feature trùng từng bit, CSV của `ltr_*` và `rrf` trùng; `logreg_v4` và các ensemble lệch 6–13 trên 240 dòng do sai số số học của logistic regression | Pool khác `V44` |
 
 **Recall của pool trên toàn corpus** (train, kích thước 400):

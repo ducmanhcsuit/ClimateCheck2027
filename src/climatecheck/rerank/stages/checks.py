@@ -62,6 +62,14 @@ def scorer_of(column):
     return head if head in SCORER_NAMES else None
 
 
+if COMBO_BASE:
+    if COMBO_BASE not in COMBO_RUN:
+        raise ValueError(f"COMBO_BASE={COMBO_BASE!r} không hợp lệ; dùng một trong {sorted(COMBO_RUN)} hoặc để trống.")
+    if not {COMBO_BASE, "mt2", "mt2_late"} <= set(RUN_EXPERIMENTS):  # cần để kiểm tra nền có đúng là cấu hình do quy tắc mt2 chọn
+        raise ValueError("COMBO_BASE cần br_s10, mt2 và mt2_late trong RUN_EXPERIMENTS.")
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in COMBO_RUN[COMBO_BASE] if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, COMBO_BASE, f"{COMBO_BASE}_combo"]))
 unknown = [n for n in RUN_EXPERIMENTS + [REFERENCE] if n not in EXPERIMENTS]
 if unknown:
     raise ValueError(f"Thí nghiệm không có trong EXPERIMENTS: {unknown}")
@@ -88,6 +96,8 @@ for position, name in enumerate(RUN_EXPERIMENTS):
         raise ValueError(f"{name}: label/t2/seeds không hợp lệ")
     if spec.get("base") and spec["base"] not in RUN_EXPERIMENTS[:position]:
         raise ValueError(f"{name}: base={spec['base']} phải đứng trước {name} trong RUN_EXPERIMENTS")
+    if spec.get("pass1") and (spec["pass1"] not in RUN_EXPERIMENTS[:position] or EXPERIMENTS[spec["pass1"]]["ranker"] != "ens"):
+        raise ValueError(f"{name}: pass1={spec['pass1']} phải là thí nghiệm ens đứng trước {name} trong RUN_EXPERIMENTS")
     for item in spec.get("features", []):
         if item in GROUP_SCORER:
             NEEDED_SCORERS.add(GROUP_SCORER[item])
@@ -136,6 +146,20 @@ MT2_NEEDED = any({"mt2", "prior_mt2"} & set(EXPERIMENTS[n].get("features", [])) 
 if MT2_NEEDED:
     MT2 = json.loads(Path(MT2_FILE or DATA_DIR / "claims_ar_mt2.json").read_text(encoding="utf-8"))
     print(f"Bản dịch AR thứ hai: {len(MT2['texts'])} claim · {MT2['translator']}")
+
+# ---------- Rerank hai lượt: cần vector corpus, tìm ngay ở đầu phiên ----------
+PASS2_DIR = None
+if any(EXPERIMENTS[n].get("pass1") for n in RUN_EXPERIMENTS):
+    for path in sorted(INPUT_ROOT.rglob(f"{PASS2_ENCODER}/vectors.json")):
+        meta = json.loads(path.read_text(encoding="utf-8"))
+        if (meta["encoder"] == PASS2_ENCODER and meta["corpus_key"] == SHARED["corpus_key"] and meta["n"] == EXPECTED_CORPUS
+                and all((path.parent / f"{s}.npy").is_file() for s in range(0, meta["n"], meta["block"]))):
+            PASS2_DIR, PASS2_META = path.parent, meta
+            break
+    if PASS2_DIR is None:
+        raise FileNotFoundError(f"Rerank hai lượt cần đủ vector corpus {PASS2_ENCODER} khớp output notebook 00. Gắn Dataset vector đã dùng cho notebook 02 "
+                                "(output notebook 02 không chứa vector nếu nó lấy từ Dataset đó).")
+    print(f"Vector cho rerank hai lượt: {PASS2_DIR}")
 
 if QWEN_EN_POOL and "qwen4" not in NEEDED_SCORERS:
     raise ValueError("QWEN_EN_POOL > 0 cần một thí nghiệm dùng nhóm feature 'qwen'.")

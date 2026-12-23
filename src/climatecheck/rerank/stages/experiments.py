@@ -83,6 +83,10 @@ def run_learned(name, spec):
     priors = [g for g in PRIOR_INDEX if g in spec["features"]]
     base = FEATURES[cols].to_numpy(dtype="float32")
     names = cols + [c + g.removeprefix("prior") for g in priors for c in PriorIndex.COLUMNS]
+    second = pass2_features(spec["pass1"]) if spec.get("pass1") else None  # feature lượt hai, phụ thuộc fold như prior
+    if second is not None:
+        names = names + PASS2_COLUMNS
+    keep = np.full((N_FOLDS, len(FEATURES)), np.nan) if name in PASS1_MEMBERS else None
     y = LABEL_OF[spec.get("label", "A")]
     seeds = [SEED + s for s in range(int(spec.get("seeds", 1)))]
     oof = np.zeros(len(FEATURES), dtype="float64")
@@ -90,9 +94,13 @@ def run_learned(name, spec):
     importance, rounds = np.zeros(len(names)), []
     for f in range(N_FOLDS):
         X = np.hstack([base, *(prior_matrix(f, g) for g in priors)]) if priors else base
+        if second is not None:
+            X = np.hstack([X, second[f]])
         held = FOLDS_ARR == f
         inner = FOLDS_ARR == (f + 1) % N_FOLDS  # fold dùng early stopping, không trùng fold đang dự đoán
         fit = (~IS_TEST) & ~held & ~inner
+        if keep is not None:
+            keep[f, held | IS_TEST] = 0
         if spec["ranker"] == "lgbm":
             for seed in seeds:
                 model = fit_lgbm(X, y, fit, inner, seed)
@@ -103,6 +111,8 @@ def run_learned(name, spec):
                     pred = claim_pct(pred)
                 oof[held] += pred[held] / len(seeds)
                 test[IS_TEST] += pred[IS_TEST] / (N_FOLDS * len(seeds))
+                if keep is not None:
+                    keep[f, held | IS_TEST] += pred[held | IS_TEST] / len(seeds)
         else:
             fit = (~IS_TEST) & ~held  # logistic regression không cần early stopping
             Z = logreg_matrix(X, fit)
@@ -111,7 +121,11 @@ def run_learned(name, spec):
             model.fit(Z[fit], target[fit])
             oof[held] = model.decision_function(Z[held])
             test[IS_TEST] += model.decision_function(Z[IS_TEST]) / N_FOLDS
+            if keep is not None:
+                keep[f, held | IS_TEST] = model.decision_function(Z[held | IS_TEST])
             importance += np.abs(model.coef_[0][:len(names)])
+    if keep is not None:
+        FOLD_SCORES[name] = keep
     scores = np.where(IS_TEST, test, oof)
     info = {"n_features": len(names), "features": names, "seeds": seeds,
             "importance_top20": dict(sorted(zip(names, (importance / N_FOLDS).round(3).tolist()), key=lambda t: -t[1])[:20])}
@@ -199,3 +213,27 @@ if {"mt2", "mt2_late"} <= set(RESULTS):
           + ("không xét vì mt2 đã đạt" if primary else "được xét vì mt2 không đạt"), flush=True)
     print("Tham khảo, không dùng để chọn: mt2_late so với mt2: " + show_t1(VALIDATION["mt2_late_rule"]["vs_mt2"]), flush=True)
     print(f"CẤU HÌNH THEO QUY TẮC: {chosen}", flush=True)
+
+# v5.4: quy tắc nhận của lượt gộp, đăng ký trước (PROGRESS.md, 2026-12-23).
+def combo_rule():
+    name = f"{COMBO_BASE}_combo"
+    expected = {"v4_ens_br_llm": "br_s10"}.get(VALIDATION["mt2_late_rule"]["chosen"], VALIDATION["mt2_late_rule"]["chosen"])
+    rule = {"base": COMBO_BASE, "expected_base": expected, "valid": COMBO_BASE == expected, "ran": name in RESULTS,
+            "max_lang_drop": COMBO_MAX_LANG_DROP, "accepted": False}
+    if rule["ran"]:
+        delta = RESULTS[name]["vs_base"]
+        rule["accepted"] = bool(rule["valid"] and delta["avg"]["ci90"][0] > 0 and all(delta[l]["delta"] >= -COMBO_MAX_LANG_DROP for l in LANGUAGES))
+        rule["vs_combo_q"] = compare_t1(RESULTS[name]["per_claim_A"], RESULTS[f"{name}_q"]["per_claim_A"], np.random.default_rng(SEED))
+    return rule
+
+
+if COMBO_BASE:
+    rule = VALIDATION["combo_rule"] = combo_rule()
+    if not rule["valid"]:
+        print(f"CẢNH BÁO: quy tắc mt2 chọn nền {rule['expected_base']}, nhưng COMBO_BASE={COMBO_BASE}. Lượt này không hợp lệ để chọn cấu hình.", flush=True)
+    if rule["ran"]:
+        print(f"Tham khảo, không dùng để chọn: {COMBO_BASE}_combo so với {COMBO_BASE}_combo_q: " + show_t1(rule["vs_combo_q"]), flush=True)
+    else:
+        print("combo không chạy vì qwenft không qua cổng dừng sớm.", flush=True)
+    print(f"QUY TẮC LƯỢT GỘP: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (cần Δ T1 TB so với {COMBO_BASE} có CI 90% trên 0 và không ngôn ngữ nào giảm quá "
+          f"{COMBO_MAX_LANG_DROP}) → {COMBO_BASE + '_combo' if rule['accepted'] else VALIDATION['mt2_late_rule']['chosen']}", flush=True)

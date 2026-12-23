@@ -50,7 +50,7 @@ class PriorIndex:
 
     columns(outer): feature cho mọi dòng khi model "ngoài fold outer". Dòng của claim fold g chỉ thấy nhãn của
     các fold ngoài {g, outer}; dòng test và dòng fold outer thấy mọi fold khác outer. outer=None: chỉ loại fold
-    của chính dòng (dùng cho pool). Đếm theo claim_id (AR và DE cùng claim_id có cùng nhãn), chuẩn hóa theo số
+    của chính dòng (dùng cho pool). outer là tuple: loại mọi fold trong đó (lượt một lồng fold). Đếm theo claim_id (AR và DE cùng claim_id có cùng nhãn), chuẩn hóa theo số
     claim nguồn. Không dùng nhãn test (không có), không dùng điểm Codabench."""
     COLUMNS = ("nn_j_max", "nn_sr_max", "nn_sr_sum", "prior_j", "prior_nei", "prior_sr")  # thứ tự như phép đo offline
 
@@ -88,7 +88,8 @@ class PriorIndex:
 
     def excluded(self, key, outer):
         own = FOLD[key[1]] if SPLIT[key] == "train" else None
-        return tuple(sorted({f for f in (own, outer) if f is not None}))
+        outer = outer if isinstance(outer, tuple) else (outer,)
+        return tuple(sorted({f for f in (own, *outer) if f is not None}))
 
     def neighbors(self, key, excl):
         """{vị trí claim nguồn: độ tương đồng} của knn claim train gần nhất không thuộc fold bị loại."""

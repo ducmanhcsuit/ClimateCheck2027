@@ -1551,3 +1551,111 @@ Quy ước: mỗi lần có kết quả submission hoặc người dùng báo k�
   - `build_notebooks.py --check` đạt.
 - **Chưa biết:** T1 thật trên `E4`, điểm test, thời gian trên Kaggle. Ước lượng thêm khoảng 15 phút so với v5.3.0, tức 1.75–2.25 giờ (tính từ `ltr_v4_br` 293 giây với 5 seed và `logreg_v4_br` 154 giây ở lượt v5.2.0).
 - **Bước tiếp theo:** người dùng tải bản `notebooks/08_rerank_verify_submit.ipynb` mới lên Kaggle và chạy theo `docs/experiments/v5_notebooks.md`, mục 2.
+
+## 2026-12-23 — Đăng ký trước lượt gộp `combo` (`qwenft` + rerank hai lượt) trên `E4`
+
+- **Nguồn:** quyết định của người dùng ngày 2026-12-23. Mục này ghi lúc 03:03 (giờ máy), **trước khi sửa mã, và khi trên máy chưa có kết quả `E4` nào của `mt2`, `mt2_late` hay `combo`**.
+- **Căn cứ:** `qwenft` trên `V44`: Δ T1 TB +0.0044 [−0.0003, +0.0088]. Rerank hai lượt trên pool A: +0.0021 [−0.0011, +0.0053] với 5 seed theo kế hoạch; +0.0043 [+0.0007, +0.0079] khi gộp 10 seed, phép gộp thêm sau khi thấy kết quả. Riêng lẻ, cả hai nhỏ hơn mức đo được (khoảng 0.008–0.011), nên chỉ thử **một** phép gộp.
+- **Nền so sánh (`COMBO_BASE`)** do quy tắc của lượt `mt2` quyết định, không được chọn tay:
+
+| Dòng CẤU HÌNH THEO QUY TẮC của lượt trước | `COMBO_BASE` |
+|---|---|
+| `mt2` | `mt2` |
+| `mt2_late` | `mt2_late` |
+| `v4_ens_br_llm` | `br_s10` (cùng cấu hình, 10 seed) |
+
+- **Phương pháp:**
+  1. Lượt một: mọi thành viên của nền, thêm nhóm feature `qwenft` (điểm Qwen3-Reranker-4B LoRA trên top 30), trung bình hạng phần trăm.
+  2. Lượt hai: học lại các thành viên đó, thêm 8 feature và z-score trong claim của chúng (16 cột): cosine jina lớn nhất và trung bình tới 3, 5, 10 abstract đứng đầu lượt một (bỏ chính nó); trung bình tới 10 láng giềng gần nhất trong pool; trung bình tới cả pool.
+  3. `combo`: trung bình hạng phần trăm của các thành viên lượt hai. Nhãn Task 2: `stack_llm`.
+- **Chống rò nhãn:** khi đánh giá fold f, điểm lượt một của dòng thuộc fold g ≠ f lấy từ mô hình không học trên f và g; prior cũng loại cả hai fold. Các mô hình này dùng LightGBM 70 vòng, seed 27 và 28, cộng logreg, như phép đo trên pool A. Dòng fold f và dòng test dùng mô hình lượt một ngoài fold f.
+- **Giữ nguyên:** pool `E4`, 5 fold theo `claim_id`, nhãn A, 10 seed (27–36), trọng số bằng nhau. Điểm bằng nhau thì xếp theo `abstract_id`, giống nhau ở nền và `combo`.
+- **Quy tắc nhận (đặt trước), so `combo` với nền:** Δ T1 TB có CI 90% nằm trên 0 **và** không ngôn ngữ nào giảm quá 0.003. ĐẠT thì nộp `combo`. KHÔNG ĐẠT thì giữ cấu hình do lượt `mt2` chọn.
+- **Nếu cổng dừng sớm của `qwenft` không đạt:** coi là KHÔNG ĐẠT, không thử riêng rerank hai lượt.
+- **Chỉ để tham khảo, không dùng để chọn:** `combo_q` (chỉ thêm `qwenft`), Δ giữa `combo` và `combo_q`, Task 2, điểm Codabench.
+- **Không được làm sau khi thấy kết quả:** đổi nền, ngưỡng, số seed, số vòng, tập feature hay cách phá hòa; nhận `combo_q` thay `combo`; ghép AR và DE từ hai hệ.
+- **Hạn chế:** nếu đạt thì chưa biết phần nào tạo ra mức tăng. Cùng 658 claim đã dùng cho nhiều phép so nên CI lạc quan.
+- **Trạng thái:** đề xuất, chưa cài đặt tại thời điểm ghi.
+
+## 2026-12-23 — v5.4.0: notebook 08 thêm lượt gộp `combo` theo mục đăng ký trước ở trên (đã cài đặt · mock-test)
+
+- **Nguồn:** việc cài đặt trên máy. Không phải submission, chưa chạy Kaggle, **chưa có T1/T2 thật**. Quy tắc ở mục ngay trên không đổi.
+- **Thay đổi so với v5.3.1:**
+  - Khóa `COMBO_BASE` trong CONFIG, mặc định để trống: khi đó các thí nghiệm chạy như v5.3.1, nên dùng được cho lượt `mt2` đang chờ.
+  - Stage mới `twopass`: điểm lượt một lồng fold và 16 cột độ giống. Vector jina đọc từ Dataset của notebook 02.
+  - `PriorIndex` nhận nhiều fold ngoài cùng lúc, để prior của lượt một loại cả hai fold.
+  - Log in dòng **QUY TẮC LƯỢT GỘP**; manifest có `validation.combo_rule` và `validation.twopass`. Nếu `COMBO_BASE` khác nền mà quy tắc `mt2` chọn thì `combo` không được nhận.
+- **Kiểm tra (dữ liệu giả, CPU):**
+  - `COMBO_BASE=""` so với mã v5.3.1 chạy lại trong cùng môi trường: 15 thí nghiệm trùng T1 từng claim, T2, Δ và CSV. So với kết quả mock v5.3.1 lưu từ trước thì cả hai đều lệch, vì môi trường khác (numpy 2.4.4 thay cho 2.5.5).
+  - Cả ba nền chạy thông và xuất ZIP. Với nền `mt2`, 15 thí nghiệm cũ vẫn trùng. Hai lượt nền `mt2_late` và `br_s10` lệch ở 12 chỗ so với lượt mốc, và trùng nhau hoàn toàn; hai lượt này chạy với 4 luồng còn lượt mốc thì không, nên nguyên nhân có khả năng là số luồng.
+  - Đổi nhãn của fold 0: điểm lượt một, feature lượt hai và dự đoán dùng để đánh giá fold 0 không đổi; của fold 1 thì đổi (`tests/mock/test_twopass.py`).
+  - Feature khớp cách tính trực tiếp (lệch tối đa 1.4e-06). Quy tắc nhận đúng ở 7 tình huống dựng sẵn. `build_notebooks.py --check` đạt.
+- **Chưa biết:** T1 thật; thời gian trên Kaggle (ước lượng tối đa 7.5 giờ khi dùng lại LoRA, tới 11 giờ nếu học lại); 5 state LoRA còn trong output lượt `V44` hay không.
+- **Bước tiếp theo:** chạy lượt `mt2` trước với `COMBO_BASE=""`, rồi chạy lượt gộp theo `docs/experiments/v5_notebooks.md`, mục 2.
+
+## 2026-12-23 — Đăng ký trước hai phép so trên pool A: ensemble nhiều họ ranker (`ens5`) và reranker khác họ (`nemo`)
+
+- **Nguồn:** yêu cầu của người dùng ngày 2026-12-23 (thử kiến trúc và mô hình mới, ensemble nhiều mô hình). Mục này ghi lúc 03:27 (giờ máy), **trước khi có kết quả nào** của hai phép so.
+- **Phương pháp chung:** offline trên máy (RTX 5050 Laptop 8 GB), không chạy Kaggle, không nộp. Pool A, 280 ứng viên, 5 fold theo `claim_id`, nhãn A, 658 claim có S/R mỗi ngôn ngữ, bản dịch NLLB-1.3B. Mốc: LightGBM 10 seed (27–36) + logreg, trung bình hạng phần trăm (0.3766 AR / 0.4100 DE). Bootstrap theo claim, 10,000 lần.
+
+| Phép so | Nội dung |
+|---|---|
+| `ens5` | Mốc + ba ranker mới học trên cùng feature: XGBoost `rank:ndcg` (3 seed), CatBoost `QuerySoftMax` (3 seed), mạng listwise self-attention trên 280 ứng viên (5 seed). Trung bình hạng phần trăm của 5 thành viên, **trọng số bằng nhau** |
+| `nemo` | Mốc + điểm zero-shot của `nvidia/llama-nemotron-rerank-1b-v2` trên claim gốc (AR/DE), top 30 theo Qwen3-Reranker-4B mỗi claim: 4 feature (điểm thô, z, hạng, khoảng cách tới điểm cao nhất), học lại LightGBM 10 seed và logreg |
+
+- **Quy tắc nhận (đặt trước):** Δ T1 TB có **CI 95%** nằm trên 0 (chặt hơn 90% vì có hai phép so) và không ngôn ngữ nào giảm quá 0.003. Đạt trên pool A chỉ có nghĩa là đáng cài vào notebook 08 để đo trên `E4`, không đổi cấu hình nộp.
+- **Chỉ để tham khảo:** từng ranker đứng riêng, tổ hợp con, gộp cả hai ý tưởng, mức tăng khi Nemotron đứng riêng.
+- **Không được làm sau khi thấy kết quả:** đổi trọng số, bỏ thành viên yếu rồi gọi là `ens5`, đổi top 30, đổi siêu tham số.
+
+## 2026-12-23 — Kết quả `ens5` và `nemo` trên pool A: cả hai KHÔNG ĐẠT, T1 không đổi
+
+- **Nguồn kết quả:** phân tích offline trên máy theo mục đăng ký trước ngay trên. Không phải submission, không chạy Kaggle. Mã: `scripts/rerank_trial/`; điểm và log: `outputs/rerank_trial/` (không vào git).
+- **Phương pháp:** đúng như đăng ký. Các ranker mới dừng sớm trên fold trong, như LightGBM của mốc. Nemotron chạy bf16, cắt 512 token, revision `828765652b05…`, chấm 46,800 cặp (1,560 claim × 30) mất khoảng 27 phút.
+
+| Cấu hình | T1 AR | T1 DE | Δ AR | Δ DE | Δ TB [CI 95%] | Quy tắc |
+|---|---:|---:|---:|---:|---|---|
+| Mốc: LightGBM 10 seed + logreg | 0.3769 | 0.4099 | | | | |
+| **`ens5`** | 0.3790 | 0.4074 | +0.0021 | −0.0026 | −0.0002 [−0.0040, +0.0036] | **KHÔNG ĐẠT** |
+| **`nemo`** | 0.3773 | 0.4094 | +0.0003 | −0.0005 | −0.0001 [−0.0039, +0.0037] | **KHÔNG ĐẠT** |
+| Tham khảo: mốc + XGBoost | 0.3737 | 0.4095 | −0.0032 | −0.0004 | −0.0018 [−0.0050, +0.0012] | |
+| Tham khảo: mốc + CatBoost | 0.3778 | 0.4074 | +0.0009 | −0.0025 | −0.0008 [−0.0047, +0.0031] | |
+| Tham khảo: mốc + mạng self-attention | 0.3789 | 0.4072 | +0.0020 | −0.0027 | −0.0004 [−0.0038, +0.0031] | |
+| Tham khảo: `nemo` + ba ranker mới | 0.3777 | 0.4076 | +0.0008 | −0.0024 | −0.0008 [−0.0049, +0.0032] | |
+
+- **Đứng riêng (T1 AR / DE):** LightGBM 0.3711 / 0.4043; logreg 0.3753 / 0.4040; XGBoost 0.3736 / 0.4026; CatBoost 0.3716 / 0.3973; mạng self-attention 0.3705 / 0.4037. Xếp lại top 30 zero-shot: Nemotron 0.2237 / 0.2667; Qwen3-Reranker-4B 0.2496 / 0.2642.
+- **Quan sát:**
+  - Top 10 của ba ranker mới trùng 8.4–8.9/10 abstract với mốc.
+  - Xác suất Nemotron chấm cặp S/R cao hơn abstract chưa nhãn cùng hạng (hạng 11–30): 0.51 AR, 0.53 DE (sai số chuẩn 0.03; 0.5 là không có thông tin). Mô phỏng ngày 2026-12-22 ước lượng cần khoảng 0.60 để thêm +0.008. Phép đo này làm sau khi thấy kết quả.
+- **Kiểm tra:** script học lại trùng điểm mốc đã lưu ở fold 0; bản tự dựng của Nemotron cho 20.75 / −23.08 / −0.18 so với 20.63 / −23.13 / −0.26 trên thẻ mô hình. Mốc lệch 0.0003 so với số trong mục đăng ký (0.3766 / 0.4100) vì hạng phần trăm được làm tròn về số nguyên trước khi cộng nên điểm hòa được xử lý khác.
+- **Giới hạn:** mới đo trên pool A. Siêu tham số đặt một lần, không tune. Mạng self-attention đạt điểm tốt nhất trên fold trong ngay ở epoch 2–13, nên có thể chưa phải cấu hình tốt nhất. Nemotron chỉ thử zero-shot trên claim gốc, chưa fine-tune và chưa thử claim dịch.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật ở pool A. Không cài vào notebook 08, không nộp.
+- **Quyết định:** giữ `v4_ens_br_llm` trên `E4`. Không thêm họ ranker hay reranker zero-shot khác trên cùng loại tín hiệu.
+- **Bước tiếp theo:** không đổi — chạy lượt `mt2` (V12), rồi lượt `combo` (V13).
+
+## 2026-12-23 — v5.3.1 trên `E4`, dữ liệu thật: `mt2` ĐẠT quy tắc đặt trước, chọn làm cấu hình nộp
+
+- **Nguồn kết quả:** người dùng chạy notebook 08 trên Kaggle, RUN_ID `cc27-v5.3.1-E4-20261222T201011205082Z`. Là OOF trên train, **chưa có điểm test** của `mt2`. Quy tắc ở hai mục đăng ký trước ngày 2026-12-23 (V12), không đổi.
+- **Thay đổi so với v5.2.0:** thêm 19 feature tính từ bản dịch AR thứ hai (Claude Opus 5.6) và dùng 10 seed LightGBM. Pool `E4`, 5 fold theo `claim_id`, nhãn A, BGE, NLI, Qwen, feature 12 nhánh giữ nguyên.
+
+| Cấu hình | T1 AR | T1 DE | T2 e2e AR | T2 e2e DE |
+|---|---:|---:|---:|---:|
+| `v4_ens_br_llm` (cấu hình chính cũ, 5 seed) | 0.4076 | 0.4362 | 0.5321 | 0.5374 |
+| `br_s10` (mốc, 10 seed) | 0.4079 | 0.4329 | 0.5293 | 0.5357 |
+| **`mt2`** | **0.4179** | **0.4334** | 0.5300 | 0.5416 |
+| `mt2_late` | 0.4155 | 0.4335 | 0.5306 | 0.5397 |
+
+| So sánh T1 | Δ AR | Δ DE | Δ TB |
+|---|---|---|---|
+| `mt2` − `br_s10`, CI 90% (**phép so chính**) | +0.0099 [+0.0018, +0.0176] | +0.0005 [−0.0041, +0.0053] | +0.0052 [+0.0007, +0.0098] |
+| `mt2_late` − `br_s10`, CI 95% cho AR (phép so phụ) | +0.0075 [+0.0010, +0.0140] | +0.0006 | +0.0041 |
+| `mt2` − `v4_ens_br_llm`, CI 90% (tham khảo) | +0.0103 [+0.0023, +0.0183] | −0.0028 [−0.0071, +0.0016] | +0.0037 [−0.0009, +0.0084] |
+
+- **Áp quy tắc:** Δ T1 AR có CI 90% trên 0 và T1 DE không giảm quá 0.003, nên `mt2` **ĐẠT**. `mt2_late` cũng thỏa ngưỡng riêng nhưng không xét, vì `mt2` đã đạt.
+- **Kiểm tra:** `v4_ens_br_llm` trùng tuyệt đối T1 từng claim của lượt v5.2.0; Δ tính lại từ manifest bằng bootstrap riêng cho cùng kết luận; ZIP có 1,760 dòng mỗi ngôn ngữ.
+- **Đọc kết quả:** mức tăng AR trên `E4` (+0.0099) nhỏ hơn trên pool A (feature rẻ, seed 27–31: +0.0129) nhưng cùng chiều. So với đúng cấu hình đang giữ, mức tăng trung bình chưa chắc (CI chứa 0): 10 seed làm DE giảm 0.0033 [−0.0059, −0.0007] so với 5 seed, có thể do ngẫu nhiên của seed.
+- **Task 2:** `mt2` so với `br_s10`: AR +0.0007, DE +0.0059, CI 95% đều chứa 0.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật (OOF `E4`), chưa nộp.
+- **Quyết định:** cấu hình nộp mới là `mt2`, tệp `exp_E4_mt2.zip` (SHA-256 `77b3f9bfa1e1…`).
+- **Luật (đọc trang task ngày 2026-12-23):** mô hình đóng được phép dùng ("closed-source models are also allowed"); cấm dùng claim tiếng Anh gốc hoặc ánh xạ ngược về claim gốc. Bản dịch chỉ đọc câu Ả Rập, nhưng vẫn phải công khai như mục "Phải công khai" số 7 của `evidence.md`.
+- **Chưa biết:** điểm test.
+- **Bước tiếp theo:** nộp `exp_E4_mt2.zip` sau cùng, rồi chạy lượt `combo` (v5.4.0) với `COMBO_BASE="mt2"` (V13).

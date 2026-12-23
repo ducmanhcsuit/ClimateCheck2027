@@ -1,7 +1,7 @@
 """Cấu hình notebook 08. Mọi hằng số viết HOA ở đây đều có thể ghi đè từ ô CONFIG của notebook."""
 from pathlib import Path
 
-VERSION = "5.3.1"
+VERSION = "5.4.0"
 POOL_EXPERIMENT = "E4"  # tên pool của notebook 06 (V44, E0-E4) hoặc 07 (E5, E5_control)
 SEED = 27
 
@@ -46,6 +46,15 @@ PRIOR_KNN = 20        # số claim train láng giềng (TF-IDF trên view chính
 MT2_FILE = ""         # "": tệp đi kèm mã nguồn (rerank/data/claims_ar_mt2.json); hoặc đường dẫn tới tệp cùng cấu trúc
 MT2_MAX_DE_DROP = 0.003  # quy tắc nhận đặt trước: Δ T1 AR có CI 90% trên 0, và T1 DE không giảm quá mức này
 
+# ---- v5.4: lượt gộp "combo" = qwenft + rerank hai lượt, đăng ký trước trong PROGRESS.md (2026-12-23) ----
+# "": không chạy, mọi thứ như v5.3.1. Nếu không, điền nền do dòng CẤU HÌNH THEO QUY TẮC của lượt trước quyết định:
+# "mt2" · "mt2_late" · "br_s10" (khi dòng đó ghi v4_ens_br_llm). Stage checks tự thêm các thí nghiệm cần thiết vào RUN_EXPERIMENTS.
+COMBO_BASE = ""
+COMBO_MAX_LANG_DROP = 0.003     # quy tắc nhận: Δ T1 TB có CI 90% trên 0, và không ngôn ngữ nào giảm quá mức này
+PASS1_ROUNDS, PASS1_SEEDS = 70, 2  # LightGBM lượt một lồng fold: số vòng cố định và số seed (27, 28), như phép đo trên pool A
+PASS2_TOPS, PASS2_NEIGHBORS = (3, 5, 10), 10
+PASS2_ENCODER = "jina"          # vector corpus của notebook 02: vectors/<encoder>/vectors.json và các khối .npy
+
 # ---- v4.1: LLM gán nhãn Task 2 (G3) ----
 # Một LLM instruct đọc claim (gốc + bản dịch view chính) và abstract, trả lời A/B/C (Supports / Refutes / NEI).
 # Lấy logit của 3 token đáp án ở vị trí sinh đầu tiên (một lượt forward, không generate) -> xác suất llm_S/R/N.
@@ -75,6 +84,7 @@ QFT_GATE_MIN = 0.0
 # ranker: "rrf" (không học) · "lgbm" (LightGBM LambdaRank) · "logreg" (logistic regression pointwise)
 #         · "ens" (trung bình hạng phần trăm trong claim của các thí nghiệm trong members; members chạy trước)
 # features: nhóm "retrieval", "branches" (v5.1: hạng/điểm của mọi nhánh trong pool ngoài BM25 và e5), "branches-<họ>" (v5.2: như "branches" nhưng bỏ một họ nhánh), "mt2" và "prior_mt2" (v5.3: tính từ bản dịch thứ hai của claim AR), "ret:<view>", "meta", "prior", "bge0", "minilm", "qwen", "nli", "nliFT", "bgeft", "qwenft" hoặc tên cột
+# pass1: tên thí nghiệm "ens" đứng trước làm lượt một; thêm 16 cột độ giống với abstract đứng đầu lượt một (stage twopass)
 # label: "A" (S/R=2, NEI=1, chưa annotation=0) · "SR" (S/R=1, còn lại 0) · "B" (mọi cặp có annotation=1)
 # seeds: số seed LightGBM (trung bình hạng trong claim); mặc định 1 = giống v3
 # base: thí nghiệm đứng trước để so T1 ghép cặp (in thêm dòng so sánh, ngoài REFERENCE)
@@ -142,6 +152,19 @@ EXPERIMENTS |= {
     "logreg_mt2sub": dict(ranker="logreg", features=MT2_SUB, drop=MT2_REPLACED, label="A", t2="nliFT", base="logreg_v4_br"),
     "mt2_late":      dict(ranker="ens", members=["ltr_br_s10", "logreg_v4_br", "ltr_mt2sub", "logreg_mt2sub"], t2="stack_llm", base="br_s10"),
 }
+# v5.4: với mỗi nền B, "<B>_combo_q" = B thêm feature qwenft (cũng là lượt một); "<B>_combo" học lại các thành viên đó với feature
+# lượt hai. Chỉ chạy cho nền ghi ở COMBO_BASE. COMBO_RUN: thứ tự chạy các thí nghiệm của từng nền.
+COMBO_RUN = {}
+for b in ("br_s10", "mt2", "mt2_late"):
+    members = EXPERIMENTS[b]["members"]
+    for m in members:
+        with_q = EXPERIMENTS[m] | {"features": EXPERIMENTS[m]["features"] + ["qwenft"], "base": m}
+        EXPERIMENTS |= {f"{m}_q": with_q, f"{b}_2p_{m}": with_q | {"pass1": f"{b}_combo_q", "base": f"{m}_q"}}
+    EXPERIMENTS |= {
+        f"{b}_combo_q": dict(ranker="ens", members=[f"{m}_q" for m in members], t2="stack_llm", base=b),
+        f"{b}_combo":   dict(ranker="ens", members=[f"{b}_2p_{m}" for m in members], t2="stack_llm", base=b),
+    }
+    COMBO_RUN[b] = [f"{m}_q" for m in members] + [f"{b}_combo_q"] + [f"{b}_2p_{m}" for m in members] + [f"{b}_combo"]
 # v5.2: bỏ feature của đúng một họ nhánh, giữ nguyên pool và mọi thứ khác. Δ in ra = bản bỏ − v4_ens_br_llm, nên Δ âm nghĩa
 # là họ nhánh đó có ích. Họ của từng nhánh đọc từ metadata của branches/*.parquet: sparse = RM3, SPLADE · dense = jina, Qwen3
 # · graph = PageRank · colbert = ColBERTv2 · generative = HyDE, multi-query, decomposition. BM25 và e5 luôn được giữ.

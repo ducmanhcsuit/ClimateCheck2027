@@ -123,6 +123,7 @@ NOTEBOOKS = {
               "`mt2` giữ nguyên pool và mọi feature của `br_s10`, chỉ thêm feature tính từ bản dịch thứ hai của claim Ả Rập (đi kèm notebook, không cần gắn thêm Input). "
               "`mt2_late` học ranker riêng cho mỗi bản dịch rồi trung bình thứ hạng; đây là phép so phụ, chỉ xét khi `mt2` không đạt. "
               "Notebook in sẵn dòng **CẤU HÌNH THEO QUY TẮC** theo các ngưỡng đặt trước. "
+              "`COMBO_BASE` bật lượt gộp (`qwenft` + rerank hai lượt); lượt này cần gắn thêm Dataset vector của notebook 02, và có dòng **QUY TẮC LƯỢT GỘP** riêng. "
               "Các thí nghiệm `no_*` của v5.2.0 vẫn chạy được khi thêm tên vào `RUN_EXPERIMENTS`. "
               "**Chọn cấu hình theo T1 OOF trên train, không theo điểm Codabench.**",
         config=[("POOL_EXPERIMENT", "E4", "V44 · E0 · E1 · E2 · E3 · E4 (notebook 06) · E5 · E5_control (notebook 07)"),
@@ -131,6 +132,7 @@ NOTEBOOKS = {
                  "br_s10: v4_ens_br_llm với 10 seed · mt2: br_s10 thêm feature bản dịch thứ hai · mt2_late: gộp muộn hai bản dịch"),
                 ("EXPORT_EXPERIMENTS", ["br_s10", "mt2", "mt2_late"],
                  "thí nghiệm được xuất ZIP: exp_<pool>_<tên>.zip; \"all\" = xuất hết"),
+                ("COMBO_BASE", "", "để trống ở lượt mt2 · lượt gộp: \"mt2\", \"mt2_late\" hoặc \"br_s10\", theo dòng CẤU HÌNH THEO QUY TẮC của lượt trước"),
                 ("ALLOW_COLD_START", False, "True: chấp nhận chạy không có cache (rất lâu)"), ("TIME_BUDGET_HOURS", 11.0, "")], show="submissions"),
 }
 SHOW = {"branches": "from climatecheck.common.launch import branch_table\nbranch_table(work)",
