@@ -54,12 +54,12 @@ def identity_translation(folder, data, model):
     (folder / f"translations-{digest}.json").write_text(json.dumps([[*k, c] for k, c in claims], ensure_ascii=False), encoding="utf-8")
 
 
-def second_translation(path, data):
-    """Bản dịch AR thứ hai của mock: claim đảo thứ tự từ và bỏ từ cuối, đúng cấu trúc rerank/data/claims_ar_mt2.json."""
+def second_translation(path, data, lang):
+    """Bản dịch thứ hai của mock: claim đảo thứ tự từ và bỏ từ cuối, đúng cấu trúc rerank/data/claims_<lang>_mt2.json."""
     import pandas as pd
     key = lambda value: hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()
     source = sorted({(q, c) for split in ("train", "test") for q, c in
-                     pd.read_parquet(data / "claims" / "ar" / split / f"{split}.parquet")[["claim_id", "claim"]].itertuples(index=False)})
+                     pd.read_parquet(data / "claims" / lang / split / f"{split}.parquet")[["claim_id", "claim"]].itertuples(index=False)})
     texts = [[q, " ".join(c.split()[-2::-1])] for q, c in source]
     path.write_text(json.dumps({"translator": "mock", "source_key": key([list(x) for x in source]), "texts_key": key(texts), "texts": texts}), encoding="utf-8")
 
@@ -113,9 +113,10 @@ def main():
                 link_tree(Path(item.split("=", 1)[1]), inputs / f"extra-{len(list(inputs.iterdir()))}")
         if number == "00":
             identity_translation(inputs / "old-cache", root / "data", models["nllb13"])
-        if number == "08" and "MT2_FILE" not in config["08"]:
-            second_translation(run_dir / "claims_ar_mt2.json", root / "data")
-            config["08"]["MT2_FILE"] = str(run_dir / "claims_ar_mt2.json")
+        for key, lang in (("MT2_FILE", "ar"), ("MT2_DE_FILE", "de")):
+            if number == "08" and key not in config["08"]:
+                second_translation(run_dir / f"claims_{lang}_mt2.json", root / "data", lang)
+                config["08"][key] = str(run_dir / f"claims_{lang}_mt2.json")
         print(f"\n######## {path.name} ########")
         for name in [m for m in sys.modules if m.startswith("climatecheck")]:
             del sys.modules[name]

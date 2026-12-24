@@ -1747,3 +1747,82 @@ Quy ước: mỗi lần có kết quả submission hoặc người dùng báo k�
 - **Chưa kiểm tra:** hai GPU, bật cùng lúc với `COMBO_BASE`, dừng giữa chừng vì hết ngân sách ở đúng bước chấm mới.
 - **Chưa biết:** T1 thật; 10 trọng số tinh chỉnh còn trong output 08 của lượt `mt2` hay không. Thiếu thì log in CẢNH BÁO và fold thiếu phải học lại.
 - **Bước tiếp theo:** chạy theo `docs/experiments/v5_notebooks.md`, mục 2, lượt `mt2_full`.
+
+## 2026-12-24 — Chốt chi tiết `mt2_de` trên pool A trước khi dịch
+
+- **Nguồn:** chạy trên máy qua đêm theo yêu cầu của người dùng. Mục này ghi **trước khi đọc câu Đức nào để dịch và trước mọi phép đo**. Cổng và quy tắc ở mục đăng ký năm thí nghiệm không đổi; ở đây chỉ chốt phần mục đó chưa nói rõ.
+- **Dịch:** Claude Opus 5.6, phiên Claude Code mới, một lượt, chỉ thấy câu Đức và số thứ tự dòng; 780 claim train và 176 claim test, cùng quy ước với bản AR. Khóa sha256 trước khi đo.
+- **Mốc:** `mt2` trên pool A, tức cấu hình "thêm rẻ" ngày 2026-12-23, seed 27–36 cộng logreg.
+- **Phép so chính:** giữ nguyên 19 cột của `mt2`; ở dòng DE, giá trị đang lặp lại từ bản NLLB được thay bằng giá trị tính từ bản dịch DE thứ hai. Số cột không đổi, dòng AR không đổi.
+- **Cổng (đã đăng ký):** Δ T1 DE có CI 90% trên 0. Không đạt thì dừng `mt2_de`.
+- **Chỉ để tham khảo, không dùng để nhận:** (b) bản dịch DE thành 19 cột riêng; (c) thêm điểm BGE và NLI trên bản dịch DE mới; recall DE của từng nhánh.
+- **Trạng thái:** đề xuất, chưa đo tại thời điểm ghi. Kế hoạch: `outputs/ceiling/retrans_de/plan.md` (không vào git).
+
+## 2026-12-24 — `mt2_de` trên pool A: ĐẠT cổng, Δ T1 DE +0.0106
+
+- **Nguồn:** chạy trên máy qua đêm, dữ liệu thật. Không phải submission. Cổng và phép so chính đã chốt ở mục ngay trên trước khi dịch.
+- **Dữ liệu và cách đo:** pool A (280 ứng viên mỗi claim), 5 fold theo `claim_id`, 658 claim có S/R mỗi ngôn ngữ, nhãn A. 10 seed LightGBM (27–36) cộng logreg, bootstrap ghép cặp theo claim, 10.000 lần.
+- **Bản dịch DE thứ hai:** Claude Opus 5.6, 780 claim train và 176 claim test. sha256: train `3e5eb0bb…3d57e`, test `e86cecea…af72c`. Không có lệch số hay hashtag so với câu gốc.
+- **Thay đổi so với `mt2`:** ở dòng DE, các cột đang lặp lại bản NLLB được thay bằng giá trị tính từ bản dịch mới (MiniLM, BM25, e5, vị trí trong pool, prior). Dòng AR và số cột giữ nguyên.
+
+| Cấu hình | T1 AR | T1 DE | T1 TB |
+|---|---|---|---|
+| `mt2` (mốc) | 0.3893 | 0.4118 | 0.4005 |
+| **`mt2_de` (phép so chính)** | 0.3886 | 0.4224 | 0.4055 |
+| `sep`: bản dịch DE thành 19 cột riêng (tham khảo) | 0.3915 | 0.4207 | 0.4061 |
+
+| Δ so với `mt2` | AR | DE | TB |
+|---|---|---|---|
+| **`mt2_de`, CI 90% (cổng)** | −0.0007 [−0.0047, +0.0034] | **+0.0106 [+0.0027, +0.0185]** | +0.0049 [+0.0007, +0.0093] |
+| `mt2_de`, CI 95% | −0.0007 [−0.0055, +0.0042] | +0.0106 [+0.0013, +0.0203] | +0.0049 [−0.0001, +0.0101] |
+| `sep`, CI 95% | +0.0022 [−0.0022, +0.0068] | +0.0090 [−0.0002, +0.0185] | +0.0056 [+0.0007, +0.0107] |
+
+- **Theo từng bộ 5 seed (CI 90%):** seed 27–31: DE +0.0143 [+0.0063, +0.0227]; seed 32–36: DE +0.0065 [−0.0018, +0.0150]. Hai bộ cùng chiều, nhưng bộ thứ hai đứng riêng thì CI chứa 0.
+- **Recall DE từng nhánh, bản mới trừ NLLB (CI 90%):**
+
+| Nhánh | @100 | @600 |
+|---|---|---|
+| BM25 | +0.0156 [−0.0008, +0.0324] | +0.0207 [+0.0064, +0.0354] |
+| BM25 từ hiếm | +0.0234 [+0.0094, +0.0374] | +0.0146 [−0.0010, +0.0307] |
+| e5 | −0.0069 [−0.0175, +0.0038] | +0.0022 [−0.0092, +0.0136] |
+| jina | +0.0066 [−0.0037, +0.0169] | −0.0032 [−0.0102, +0.0039] |
+
+- **Kiểm tra:** script tính lại mốc `mt2` (fold 0, seed 27–31) trùng tuyệt đối với điểm đã lưu. Tính lại feature từ bản NLLB: 49/59 cột trùng tuyệt đối, phần còn lại lệch không đáng kể (e5 khác ở 73 ô); prior trùng ở cả 5 fold.
+- **Nhận xét:** bản dịch LLM giúp DE giống như đã giúp AR (L26), mức tăng ở DE nhỏ hơn. Phần tăng recall nằm ở nhánh từ khóa, không ở nhánh dense.
+- **Giới hạn:** pool A không phải cấu hình nộp; trên `E4` đã có thêm feature của 12 nhánh nên mức tăng có thể nhỏ hơn. Không loại trừ được khả năng mô hình dịch từng thấy claim tiếng Anh gốc khi huấn luyện.
+- **Trạng thái:** đã kiểm chứng trên pool A. **Chưa chạy `E4`, chưa nộp.** Không có quyết định đổi cấu hình nộp.
+- **Bước tiếp theo:** chạy `mt2_de` trên `E4` theo quy tắc đã đăng ký: Δ T1 DE có CI 95% trên 0, T1 AR không giảm quá 0.003.
+
+## 2026-12-24 — v5.6.0: notebook 08 thêm `mt2_de` cho lượt `E4` (đã cài đặt · mock-test)
+
+- **Nguồn:** việc cài đặt trên máy, làm sau khi pool A đạt cổng ở mục trên. Không phải submission, chưa chạy Kaggle, **chưa có T1/T2 thật trên `E4`**. Quy tắc nhận không đổi.
+- **Thay đổi so với v5.5.0:** khóa `RUN_MT2_DE` trong CONFIG, mặc định `False`. Khi bật, chạy thêm `ltr_mt2_de`, `logreg_mt2_de` và `mt2_de`, vẫn 10 seed LightGBM và logreg; pool và cascade không đổi. Log in dòng **QUY TẮC MT2_DE**; manifest có `validation.mt2_de_rule`.
+- **Đúng phép so chính của pool A:** 13 cột và 6 cột prior của `mt2` được thay bằng bản tương ứng; dòng AR chép nguyên giá trị `mt2`, dòng DE tính từ bản dịch DE thứ hai.
+- **Tệp bản dịch:** `src/climatecheck/rerank/data/claims_de_mt2.json`, 956 claim. Tệp được chuẩn hóa NFKC như mọi claim của pipeline, làm đổi 10 dòng so với bản đã đo trên pool A (không sửa nội dung dịch).
+- **Kiểm tra (dữ liệu giả, model tí hon, một GPU của máy):**
+  - Mã v5.5.0 đã commit và v5.6.0, chạy trong cùng điều kiện: các thí nghiệm chung trùng hoàn toàn, cả khi tắt lẫn khi bật khóa.
+  - So với lượt mock v5.5.0 cũ (03:24) thì có 17 chỗ khác. Mã v5.5.0 chạy lại hôm nay cũng khác lượt cũ đúng 17 chỗ, và feature trùng từng bit, nên nguyên nhân là môi trường của lượt cũ. Chưa xác định chính xác; nghi do số luồng CPU của logreg.
+  - `tests/mock/test_mt2_de.py`: đạt cả 5 phần (cột, điểm MiniLM tính lại từ checkpoint, cấu hình ranker, prior theo ngôn ngữ và fold, quy tắc ở 6 tình huống). `test_mt2_full.py`, `test_twopass.py` (phải khai báo thêm biến mới trong phần dựng sẵn) và `build_notebooks.py --check` đạt.
+- **Thời gian (ước lượng, chưa đo):** khoảng 2 giờ.
+- **Chưa kiểm tra:** hai GPU; bật cùng lúc với `COMBO_BASE`.
+- **Bước tiếp theo:** chạy theo `docs/experiments/v5_notebooks.md`, lượt v5.6.0.
+
+## 2026-12-24 — Đối chiếu tham khảo của `mt2_de`: thêm BGE và NLI trên bản dịch DE không tăng thêm
+
+- **Nguồn:** chạy trên máy qua đêm, dữ liệu thật, pool A. Không phải submission. Đây là phép (c) đã ghi trước là **chỉ để tham khảo**, không dùng để nhận hay đổi `mt2_de`.
+- **Phương pháp:** như mục `mt2_de` trên pool A (5 fold, 10 seed 27–36 cộng logreg, bootstrap theo claim). `cfull` là `mt2_de` cộng điểm BGE, BGE tinh chỉnh, NLI và NLI tinh chỉnh tính trên bản dịch thứ hai của cả AR lẫn DE. Mốc "đủ AR" có các điểm đó ở AR, còn dòng DE lặp lại bản NLLB.
+
+| Cấu hình | T1 AR | T1 DE | T1 TB |
+|---|---|---|---|
+| `mt2` | 0.3893 | 0.4118 | 0.4005 |
+| `mt2_de` | 0.3886 | 0.4224 | 0.4055 |
+| Mốc đủ AR | 0.3959 | 0.4115 | 0.4037 |
+| `cfull` | 0.3937 | 0.4219 | 0.4078 |
+
+| Δ, CI 95% | AR | DE | TB |
+|---|---|---|---|
+| `cfull` − mốc đủ AR | −0.0022 [−0.0073, +0.0026] | +0.0104 [+0.0007, +0.0208] | +0.0041 [−0.0014, +0.0099] |
+| `cfull` − `mt2` | +0.0044 [−0.0023, +0.0113] | +0.0101 [+0.0004, +0.0202] | +0.0073 [+0.0013, +0.0134] |
+
+- **Nhận xét:** T1 DE của `cfull` (0.4219) ngang `mt2_de` (0.4224), nên ở DE feature rẻ đã đủ. Mức tăng DE lặp lại trên một mốc khác (+0.0104), nhưng cùng claim và cùng bản dịch nên không phải bằng chứng độc lập.
+- **Bước tiếp theo:** không đổi. Chạy `mt2_de` trên `E4`; không cần làm bản DE của `mt2_full`.

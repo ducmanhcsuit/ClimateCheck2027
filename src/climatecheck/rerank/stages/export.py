@@ -93,6 +93,7 @@ manifest = {
                  "llm_t2": {"system": LLM_T2_SYSTEM, "prompt": LLM_T2_PROMPT, "answers": LLM_T2_ANSWERS,
                             "length": LLM_T2_LENGTH, "batch": LLM_T2_BATCH} if LLM_T2_EXPERIMENTS else None,
                  "mt2": {k: MT2[k] for k in ("translator", "source_key", "texts_key")} if MT2_NEEDED else None,
+                 "mt2_de": {k: MT2_DE[k] for k in ("translator", "source_key", "texts_key")} if MT2_DE_NEEDED else None,
                  "cache_import": list(map(str, CACHE_IMPORT))},
     "calibration_t2": {v: {k: c[k] for k in ("window_weight", "neutral_bias")} for v, c in CALIBRATION.items()},
     "score_store": dict(SCORER_INFO),

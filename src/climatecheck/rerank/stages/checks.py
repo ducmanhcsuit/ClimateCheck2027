@@ -54,7 +54,7 @@ print(f"Pool {POOL_EXPERIMENT}: {POOL_FILE} · nhánh {POOL_META['branches']}")
 SCORER_NAMES = ("bge0", "minilm", "qwen4", "nli0", "bgeft", "nliFT", "qwenft")
 GROUP_SCORER = {"bge0": "bge0", "minilm": "minilm", "qwen": "qwen4", "nli": "nli0", "nliFT": "nliFT", "bgeft": "bgeft",
                 "qwenft": "qwenft"}
-BASE_GROUPS = {"retrieval", "meta", "prior", "branches", "mt2", "prior_mt2", "mt2_full"}
+BASE_GROUPS = {"retrieval", "meta", "prior", "branches", "mt2", "prior_mt2", "mt2_full", "mt2de", "prior_mt2de"}
 
 
 def scorer_of(column):
@@ -76,6 +76,12 @@ if RUN_MT2_FULL:
     RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in MT2_FULL_RUN if n not in RUN_EXPERIMENTS]
     if EXPORT_EXPERIMENTS != "all":
         EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mt2", "mt2_full"]))
+if RUN_MT2_DE:
+    if "mt2" not in RUN_EXPERIMENTS:
+        raise ValueError("RUN_MT2_DE cần ltr_mt2, logreg_mt2 và mt2 trong RUN_EXPERIMENTS để làm mốc.")
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in MT2_DE_RUN if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mt2", "mt2_de"]))
 unknown = [n for n in RUN_EXPERIMENTS + [REFERENCE] if n not in EXPERIMENTS]
 if unknown:
     raise ValueError(f"Thí nghiệm không có trong EXPERIMENTS: {unknown}")
@@ -151,10 +157,14 @@ if BRANCH_DROPS or any("branches" in EXPERIMENTS[n].get("features", []) for n in
 MT2_FULL_NEEDED = any("mt2_full" in EXPERIMENTS[n].get("features", []) for n in RUN_EXPERIMENTS)
 if MT2_FULL_NEEDED:
     NEEDED_SCORERS |= {"bgeft", "nliFT", "qwen4"}  # dòng DE của nhóm mt2_full lặp lại điểm cũ của các scorer này
-MT2_NEEDED = MT2_FULL_NEEDED or any({"mt2", "prior_mt2"} & set(EXPERIMENTS[n].get("features", [])) for n in RUN_EXPERIMENTS)
+MT2_DE_NEEDED = any({"mt2de", "prior_mt2de"} & set(EXPERIMENTS[n].get("features", [])) for n in RUN_EXPERIMENTS)
+MT2_NEEDED = MT2_FULL_NEEDED or MT2_DE_NEEDED or any({"mt2", "prior_mt2"} & set(EXPERIMENTS[n].get("features", [])) for n in RUN_EXPERIMENTS)
 if MT2_NEEDED:
     MT2 = json.loads(Path(MT2_FILE or DATA_DIR / "claims_ar_mt2.json").read_text(encoding="utf-8"))
     print(f"Bản dịch AR thứ hai: {len(MT2['texts'])} claim · {MT2['translator']}")
+if MT2_DE_NEEDED:
+    MT2_DE = json.loads(Path(MT2_DE_FILE or DATA_DIR / "claims_de_mt2.json").read_text(encoding="utf-8"))
+    print(f"Bản dịch DE thứ hai: {len(MT2_DE['texts'])} claim · {MT2_DE['translator']}")
 
 # ---------- Rerank hai lượt: cần vector corpus, tìm ngay ở đầu phiên ----------
 PASS2_DIR = None

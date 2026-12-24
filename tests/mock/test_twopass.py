@@ -59,7 +59,7 @@ def build(flip):
         SEED=27, N_FOLDS=5, LABELS=LABELS, LANGUAGES=("ar", "de"), LGBM_ROUNDS=60, LGBM_EARLY_STOP=10, PASS1_ROUNDS=15, PASS1_SEEDS=2, PASS2_TOPS=(3, 5, 10),
         PASS2_NEIGHBORS=10, LGBM_PARAMS=dict(objective="lambdarank", metric="ndcg", ndcg_eval_at=[10], num_leaves=7, min_data_in_leaf=20, verbose=-1),
         train_keys=train, CLAIM_ORDER=order, FOLD=fold, SPLIT=split, judgments={k: judged[k[1]] for k in train}, FEATURES=frame, row_keys=rows,
-        FEATURE_GROUPS={"x": [f"x{c}" for c in range(6)]}, doc_ids=list(range(1000, 1000 + DOCS)), MT2_NEEDED=False, VALIDATION={}, t1_report=lambda keys, ranks: ({}, {keys[0]: {"mean": 0.}}),
+        FEATURE_GROUPS={"x": [f"x{c}" for c in range(6)]}, doc_ids=list(range(1000, 1000 + DOCS)), MT2_NEEDED=False, MT2_DE_NEEDED=False, VALIDATION={}, t1_report=lambda keys, ranks: ({}, {keys[0]: {"mean": 0.}}),
         RUN_EXPERIMENTS=["a", "b", "first", "a2", "b2"], EXPERIMENTS={
             "a": dict(ranker="lgbm", features=["x", "prior"], seeds=2), "b": dict(ranker="logreg", features=["x", "prior"]),
             "first": dict(ranker="ens", members=["a", "b"]),

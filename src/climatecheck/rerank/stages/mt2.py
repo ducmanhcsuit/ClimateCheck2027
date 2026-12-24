@@ -5,29 +5,29 @@
 MT2_FEATURES = {}  # tên cột -> mảng theo thứ tự [(claim, abstract) cho claim trong CLAIM_ORDER, abstract trong POOL]
 
 
-def mt2_views(key):
+def mt2_views(key, branches):
     """Trọng số RRF như branch_views, với bản dịch thứ hai thay cho bản dịch chính."""
-    full, rare = MT2_BRANCHES["bm25"][key][0], MT2_BRANCHES["bm25rare"][key][0]
+    full, rare = branches["bm25"][key][0], branches["bm25rare"][key][0]
     lexical = [(POOL_WEIGHTS["bm25"], full), (POOL_WEIGHTS["bm25rare"], rare)] if rare else [(POOL_WEIGHTS["bm25"] + POOL_WEIGHTS["bm25rare"], full)]
-    return [(POOL_WEIGHTS["dense_orig"], BRANCHES["dense_orig"][key][0]), *lexical, (POOL_WEIGHTS["dense"], MT2_BRANCHES["dense"][key][0])]
+    return [(POOL_WEIGHTS["dense_orig"], BRANCHES["dense_orig"][key][0]), *lexical, (POOL_WEIGHTS["dense"], branches["dense"][key][0])]
 
 
-def mt2_columns():
+def mt2_columns(branches, prefix):
     found = defaultdict(list)
     for k in CLAIM_ORDER:
         score = defaultdict(float)
-        for weight, ranking in mt2_views(k):
+        for weight, ranking in mt2_views(k, branches):
             for rank, i in enumerate(ranking, start=1):
                 score[i] += weight / (RRF_K + rank)
         position = {i: r for r, i in enumerate(sorted(POOL[k], key=lambda i: (-score[i], doc_ids[i])), start=1)}
-        found["mt2_pool_rrf"] += [score[i] for i in POOL[k]]
-        found["mt2_pool_rank"] += [np.log1p(position[i]) for i in POOL[k]]
-        top50 = [set(b[k][0][:50]) for b in (*MT2_BRANCHES.values(), BRANCHES["dense_orig"])]
-        found["mt2_n_top50"] += [sum(i in top for top in top50) for i in POOL[k]]
-        for name, branch in MT2_BRANCHES.items():
+        found[f"{prefix}_pool_rrf"] += [score[i] for i in POOL[k]]
+        found[f"{prefix}_pool_rank"] += [np.log1p(position[i]) for i in POOL[k]]
+        top50 = [set(b[k][0][:50]) for b in (*branches.values(), BRANCHES["dense_orig"])]
+        found[f"{prefix}_n_top50"] += [sum(i in top for top in top50) for i in POOL[k]]
+        for name, branch in branches.items():
             rank_of, score_of = {i: r for r, i in enumerate(branch[k][0], start=1)}, dict(zip(*branch[k]))
-            found[f"mt2_rank_{name}"] += [np.log1p(rank_of.get(i, np.nan)) for i in POOL[k]]
-            found[f"mt2_score_{name}"] += [score_of.get(i, np.nan) for i in POOL[k]]
+            found[f"{prefix}_rank_{name}"] += [np.log1p(rank_of.get(i, np.nan)) for i in POOL[k]]
+            found[f"{prefix}_score_{name}"] += [score_of.get(i, np.nan) for i in POOL[k]]
     return {c: np.asarray(v, dtype="float32") for c, v in found.items()}
 
 
@@ -35,13 +35,41 @@ if MT2_NEEDED:
     SCORES.update(run_layers("minilm_mt2", "rank_en", [model_ids["rank_en"], RANK_LENGTH, text_sig("mt2"), "ce-v1"],
                              [{k: pools[k] for k in MT2_KEYS} for pools in POOL_LAYERS], ce_scorer("mt2"), ["minilm_mt2"], MINI_BATCH))
     SCORES["minilm_mt2"].update({(k, i): SCORES["minilm_en"][k, i] for k in CLAIM_ORDER if k[0] != "ar" for i in POOL[k]})
-    MT2_FEATURES = mt2_columns()
+    MT2_FEATURES = mt2_columns(MT2_BRANCHES, "mt2")
     PRIOR_MT2 = PriorIndex(PRIOR_KNN, VIEW_TEXT["mt2"])
     arabic = by_lang(train_keys, "ar")
     VALIDATION["mt2_branch_recall_ar"] = {
         name: {label: {cut: round(recall_at(arabic, {k: found[k][0] for k in arabic}, cut), 4) for cut in (50, 100, 600)}
                for label, found in ((VIEWS[0], BRANCHES[f"{name}_{VIEWS[0]}"]), ("mt2", MT2_BRANCHES[name]))} for name in MT2_BRANCHES}
     print("Recall AR (train) của nhánh theo bản dịch:", json.dumps(VALIDATION["mt2_branch_recall_ar"]))
+
+
+# ---------- v5.6: nhóm "mt2de" = nhóm "mt2" với claim DE lấy từ bản dịch DE thứ hai ----------
+# Dòng AR chép đúng giá trị của "mt2" (kể cả prior), nên Δ so với "mt2" chỉ do bản dịch DE. Cùng phép so chính đã đo trên pool A.
+class PriorMt2De:
+    """Prior của "mt2" ở claim AR; ở claim DE, láng giềng được tìm bằng bản dịch DE thứ hai."""
+
+    def __init__(self):
+        self.arabic, self.german = PRIOR_MT2, PriorIndex(PRIOR_KNN, VIEW_TEXT["mt2de"])
+
+    def columns(self, rows, outer):
+        german = np.asarray([k[0] == "de" for k, _ in rows])
+        old, new = self.arabic.columns(rows, outer), self.german.columns(rows, outer)
+        return {c: np.where(german, new[c], old[c]) for c in PriorIndex.COLUMNS}
+
+
+MT2_DE_FEATURES = {}
+if MT2_DE_NEEDED:
+    SCORES.update(run_layers("minilm_mt2de", "rank_en", [model_ids["rank_en"], RANK_LENGTH, text_sig("mt2de"), "ce-v1"],
+                             [{k: pools[k] for k in MT2_DE_KEYS} for pools in POOL_LAYERS], ce_scorer("mt2de"), ["minilm_mt2de"], MINI_BATCH))
+    SCORES["minilm_mt2de"].update({(k, i): SCORES["minilm_mt2"][k, i] for k in MT2_KEYS for i in POOL[k]})
+    MT2_DE_FEATURES = mt2_columns(MT2_DE_BRANCHES, "mt2de")
+    PRIOR_MT2_DE = PriorMt2De()
+    german = by_lang(train_keys, "de")
+    VALIDATION["mt2_de_branch_recall_de"] = {
+        name: {label: {cut: round(recall_at(german, {k: found[k][0] for k in german}, cut), 4) for cut in (50, 100, 600)}
+               for label, found in ((VIEWS[0], BRANCHES[f"{name}_{VIEWS[0]}"]), ("mt2de", MT2_DE_BRANCHES[name]))} for name in MT2_DE_BRANCHES}
+    print("Recall DE (train) của nhánh theo bản dịch:", json.dumps(VALIDATION["mt2_de_branch_recall_de"]))
 
 
 # ---------- v5.5: nhóm "mt2_full" = reranker và NLI trên bản dịch AR thứ hai ----------

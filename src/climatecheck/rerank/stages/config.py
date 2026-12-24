@@ -1,7 +1,7 @@
 """Cấu hình notebook 08. Mọi hằng số viết HOA ở đây đều có thể ghi đè từ ô CONFIG của notebook."""
 from pathlib import Path
 
-VERSION = "5.5.0"
+VERSION = "5.6.0"
 POOL_EXPERIMENT = "E4"  # tên pool của notebook 06 (V44, E0-E4) hoặc 07 (E5, E5_control)
 SEED = 27
 
@@ -51,6 +51,12 @@ MT2_MAX_DE_DROP = 0.003  # quy tắc nhận đặt trước: Δ T1 AR có CI 90%
 RUN_MT2_FULL = False
 MT2_BGE_POOL, MT2_NLI_POOL, MT2_QWEN_POOL = 100, 30, 30  # top-N của eligible(): cascade zero-shot hợp cascade học được, như các scorer cũ
 MT2_FULL_MAX_DE_DROP = 0.003  # quy tắc nhận: so với mt2, Δ T1 AR có CI 95% trên 0 và T1 DE không giảm quá mức này
+
+# ---- v5.6: "mt2_de" = "mt2", nhưng ở claim DE các cột của "mt2" lấy từ bản dịch DE thứ hai thay vì lặp lại bản NLLB. Số cột và dòng AR không đổi ----
+# Đăng ký trước trong PROGRESS.md (2026-12-24). True: stage checks thêm ltr_mt2_de, logreg_mt2_de, mt2_de vào RUN_EXPERIMENTS và xuất ZIP.
+RUN_MT2_DE = False
+MT2_DE_FILE = ""      # "": tệp đi kèm mã nguồn (rerank/data/claims_de_mt2.json); hoặc đường dẫn tới tệp cùng cấu trúc
+MT2_DE_MAX_AR_DROP = 0.003  # quy tắc nhận: so với mt2, Δ T1 DE có CI 95% trên 0 và T1 AR không giảm quá mức này
 
 # ---- v5.4: lượt gộp "combo" = qwenft + rerank hai lượt, đăng ký trước trong PROGRESS.md (2026-12-23) ----
 # "": không chạy, mọi thứ như v5.3.1. Nếu không, điền nền do dòng CẤU HÌNH THEO QUY TẮC của lượt trước quyết định:
@@ -164,6 +170,13 @@ EXPERIMENTS |= {
     "ltr_mt2_full":    dict(ranker="lgbm", features=BR + ["mt2", "prior_mt2", "mt2_full"], label="A", seeds=10, t2="nliFT", base="ltr_mt2"),
     "logreg_mt2_full": dict(ranker="logreg", features=BR + ["mt2", "prior_mt2", "mt2_full"], label="A", t2="nliFT", base="logreg_mt2"),
     "mt2_full":        dict(ranker="ens", members=["ltr_mt2_full", "logreg_mt2_full"], t2="stack_llm", base="mt2"),
+}
+# v5.6: thay nhóm "mt2" và "prior_mt2" của "mt2" bằng "mt2de" và "prior_mt2de"; cùng 10 seed. Chạy khi RUN_MT2_DE = True.
+MT2_DE_RUN = ["ltr_mt2_de", "logreg_mt2_de", "mt2_de"]
+EXPERIMENTS |= {
+    "ltr_mt2_de":    dict(ranker="lgbm", features=BR + ["mt2de", "prior_mt2de"], label="A", seeds=10, t2="nliFT", base="ltr_mt2"),
+    "logreg_mt2_de": dict(ranker="logreg", features=BR + ["mt2de", "prior_mt2de"], label="A", t2="nliFT", base="logreg_mt2"),
+    "mt2_de":        dict(ranker="ens", members=["ltr_mt2_de", "logreg_mt2_de"], t2="stack_llm", base="mt2"),
 }
 # v5.4: với mỗi nền B, "<B>_combo_q" = B thêm feature qwenft (cũng là lượt một); "<B>_combo" học lại các thành viên đó với feature
 # lượt hai. Chỉ chạy cho nền ghi ở COMBO_BASE. COMBO_RUN: thứ tự chạy các thí nghiệm của từng nền.

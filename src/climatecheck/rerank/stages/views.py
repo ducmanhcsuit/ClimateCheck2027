@@ -155,13 +155,20 @@ english = VIEW_TEXT[VIEWS[0]]
 if fingerprint(sorted([*k, claims[k], english[k]] for k in claims)) != SHARED["texts_key"]:
     raise ValueError("Claim hoặc bản dịch khác với output của notebook 00, nên pool và điểm cache không khớp nhau. "
                      "Gắn đúng bản notebook 00 đã dùng cho các nhánh truy hồi.")
-if MT2_NEEDED:  # bản dịch thứ hai chỉ có ở claim AR; claim DE giữ bản dịch chính
-    texts = {("ar", qid): text for qid, text in MT2["texts"]}
-    arabic = [k for k in claims if k[0] == "ar"]
-    if (fingerprint(sorted([q, t] for q, t in MT2["texts"])) != MT2["texts_key"] or len(MT2["texts"]) != len(texts) or set(texts) != set(arabic)
+def second_translation(data, lang):
+    """Bản dịch thứ hai của mọi claim một ngôn ngữ, sau khi kiểm tra tệp nguyên vẹn và được dịch từ đúng câu gốc."""
+    name, texts = lang.upper(), {(lang, qid): text for qid, text in data["texts"]}
+    own = [k for k in claims if k[0] == lang]
+    if (fingerprint(sorted([q, t] for q, t in data["texts"])) != data["texts_key"] or len(data["texts"]) != len(texts) or set(texts) != set(own)
             or not all(t and clean(t) == t for t in texts.values())):
-        raise ValueError("Tệp bản dịch AR thứ hai bị đổi, thiếu hoặc thừa claim.")
-    if fingerprint(sorted([k[1], claims[k]] for k in arabic)) != MT2["source_key"]:
-        raise ValueError("Bản dịch AR thứ hai được làm từ câu gốc khác với claim của notebook 00.")
-    VIEW_TEXT["mt2"] = english | texts
+        raise ValueError(f"Tệp bản dịch {name} thứ hai bị đổi, thiếu hoặc thừa claim.")
+    if fingerprint(sorted([k[1], claims[k]] for k in own)) != data["source_key"]:
+        raise ValueError(f"Bản dịch {name} thứ hai được làm từ câu gốc khác với claim của notebook 00.")
+    return texts
+
+
+if MT2_NEEDED:  # "mt2": chỉ claim AR đổi, claim DE giữ bản dịch chính; "mt2de" ngược lại
+    VIEW_TEXT["mt2"] = english | second_translation(MT2, "ar")
+if MT2_DE_NEEDED:
+    VIEW_TEXT["mt2de"] = english | second_translation(MT2_DE, "de")
 print("View:", VIEWS, "· số claim:", len(claims), "· số lần dự phòng do LLM trả rỗng:", view_fallbacks)

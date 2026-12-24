@@ -9,7 +9,7 @@ FOLDS_ARR = FEATURES["fold"].to_numpy()
 IS_TEST = FEATURES["is_test"].to_numpy()
 
 
-PRIOR_INDEX = {"prior": PRIOR} | ({"prior_mt2": PRIOR_MT2} if MT2_NEEDED else {})  # nhóm feature -> chỉ mục prior
+PRIOR_INDEX = {"prior": PRIOR} | ({"prior_mt2": PRIOR_MT2} if MT2_NEEDED else {}) | ({"prior_mt2de": PRIOR_MT2_DE} if MT2_DE_NEEDED else {})  # nhóm feature -> chỉ mục prior
 
 
 def columns_for(spec):
@@ -233,6 +233,20 @@ if "mt2_full" in RESULTS:
     rule = VALIDATION["mt2_full_rule"] = mt2_full_rule()
     print(f"QUY TẮC MT2_FULL: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (so với mt2: Δ T1 AR {rule['ar_delta']:+.4f}, CI 95% "
           f"[{rule['ar_ci95'][0]:+.4f}, {rule['ar_ci95'][1]:+.4f}], cần cận dưới > 0; Δ T1 DE {rule['de_delta']:+.4f}, cần ≥ −{MT2_FULL_MAX_DE_DROP})", flush=True)
+
+
+# v5.6: quy tắc nhận của mt2_de, đăng ký trước (PROGRESS.md, 2026-12-24). Mốc luôn là mt2.
+def mt2_de_rule():
+    new, base = RESULTS["mt2_de"], RESULTS["mt2"]
+    ci95, ar = ci95_t1(new["per_claim_A"], base["per_claim_A"], "de"), new["vs_base"]["ar"]["delta"]
+    return {"base": "mt2", "de_delta": new["vs_base"]["de"]["delta"], "de_ci95": ci95, "ar_delta": ar, "max_ar_drop": MT2_DE_MAX_AR_DROP,
+            "accepted": bool(ci95[0] > 0 and ar >= -MT2_DE_MAX_AR_DROP)}
+
+
+if "mt2_de" in RESULTS:
+    rule = VALIDATION["mt2_de_rule"] = mt2_de_rule()
+    print(f"QUY TẮC MT2_DE: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (so với mt2: Δ T1 DE {rule['de_delta']:+.4f}, CI 95% "
+          f"[{rule['de_ci95'][0]:+.4f}, {rule['de_ci95'][1]:+.4f}], cần cận dưới > 0; Δ T1 AR {rule['ar_delta']:+.4f}, cần ≥ −{MT2_DE_MAX_AR_DROP})", flush=True)
 
 # v5.4: quy tắc nhận của lượt gộp, đăng ký trước (PROGRESS.md, 2026-12-23).
 def combo_rule():
