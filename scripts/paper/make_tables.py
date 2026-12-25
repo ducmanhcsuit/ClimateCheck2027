@@ -33,6 +33,7 @@ RUNS = {  # nhãn -> (file manifest, mô tả)
     "v5.1-E5_control": ("manifest-cc27-v5.1.0-E5_control-20261221T104245306867Z.json", "E4 + cùng số ứng viên thêm như E5, lấy theo fusion, không dùng LLM; `_br` có feature của 12 nhánh"),
     "v5.2-E4": ("manifest-cc27-v5.2.0-E4-20261221T174436133087Z.json", "như v5.1-E4, thêm `no_*`: bỏ feature của một họ nhánh"),
     "v5.3-E4": ("manifest-cc27-v5.3.1-E4-20261222T201011205082Z.json", "như v5.1-E4, 10 seed (`br_s10`), thêm feature từ bản dịch AR thứ hai (`mt2`, `mt2_late`)"),
+    "v5.5-E4": ("manifest-cc27-v5.5.0-E4-20261223T210144577539Z.json", "như v5.3-E4, thêm điểm BGE, NLI và Qwen3-Reranker-4B trên bản dịch AR thứ hai (`mt2_full`)"),
 }
 # (nhãn so sánh, run mới, thí nghiệm mới, run mốc, thí nghiệm mốc)
 PAIRS = [
@@ -125,6 +126,9 @@ PAIRS = [
     ("Thêm feature bản dịch AR thứ hai, `logreg`", "v5.3-E4", "logreg_mt2", "v5.3-E4", "logreg_v4_br"),
     ("10 seed so với 5 seed", "v5.3-E4", "br_s10", "v5.3-E4", "v4_ens_br_llm"),
     ("Cấu hình mới so với cấu hình chính trước đó", "v5.3-E4", "mt2", "v5.3-E4", "v4_ens_br_llm"),
+    ("Thêm scorer trên bản dịch AR thứ hai, `mt2_full` (phép so chính)", "v5.5-E4", "mt2_full", "v5.5-E4", "mt2"),
+    ("Thêm scorer trên bản dịch AR thứ hai, `ltr`", "v5.5-E4", "ltr_mt2_full", "v5.5-E4", "ltr_mt2"),
+    ("Thêm scorer trên bản dịch AR thứ hai, `logreg`", "v5.5-E4", "logreg_mt2_full", "v5.5-E4", "logreg_mt2"),
 ]
 SAMPLES, SEED = 10_000, 27
 SUB = ["t1", "r2", "r5", "r10", "bpref", "t2", "macro_f1", "weighted_f1"]

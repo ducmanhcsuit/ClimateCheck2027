@@ -14,6 +14,7 @@ Thư mục này gom tư liệu viết paper song song với nghiên cứu. `PROG
 | [data/codabench.csv](data/codabench.csv) | Điểm test của từng submission | Thêm dòng khi có điểm mới |
 | [data/blind_ratings.csv](data/blind_ratings.csv) | 420 lượt chấm mù bằng LLM cho cặp có nhãn và chưa nhãn (L23) | Đọc bằng `scripts/paper/blind_ratings.py` |
 | [data/llm_gate_ratings.csv](data/llm_gate_ratings.csv) | 400 cặp hạng 11–30 do Claude Opus 5.6 chấm mù, thang 0–9 (L28) | Tạo và chấm bằng `scripts/llm_gate/` |
+| [data/llm_gate_ratings_qwen35_9b.csv](data/llm_gate_ratings_qwen35_9b.csv) | Cùng 400 cặp do Qwen3.5-9B 4-bit chấm: kỳ vọng 0–9 và chữ số xác suất cao nhất (L28) | `scripts/llm_gate/local_llm.py` |
 | [data/translation_reading.csv](data/translation_reading.csv) | 40 claim đọc để phân loại lỗi dịch (L25) | Đọc bằng `scripts/paper/translation_gap.py` |
 | [data/ar_translations_claude.json](data/ar_translations_claude.json) | 780 claim AR train do Claude Opus 5.6 dịch sang tiếng Anh (L26) | Không sửa: đã khóa sha256 trước khi đo. Bản notebook 08 dùng, gồm cả 176 claim test, ở `src/climatecheck/rerank/data/claims_ar_mt2.json` |
 | [references.bib](references.bib) | 38 trích dẫn, metadata tải từ nguồn gốc | Thêm khi dùng mô hình/phương pháp mới |
