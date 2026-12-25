@@ -1,7 +1,7 @@
 def model_class(role):
     if role.startswith("mt_"):
         return AutoModelForSeq2SeqLM
-    if role in ("llm", "qwen", "qwen_ft", "llm_t2"):
+    if role in ("llm", "qwen", "qwen_ft", "llm_t2", "llm_t2s"):
         return AutoModelForCausalLM
     return AutoModel if role == "dense" else AutoModelForSequenceClassification
 
@@ -17,16 +17,21 @@ def load_model(role, device, training=False):
     options = {"local_files_only": True} if local else {"revision": revision}
     tokenizer = AutoTokenizer.from_pretrained(local or name, **options)
     dtype = torch.float32 if training or device == "cpu" or role == "nli" else torch.float16
+    quantized = role == "llm_t2s" and bool(T2S_QUANT)
+    if quantized:  # lượng tử hóa ngay khi nạp và đặt thẳng lên GPU: bản fp16 đầy đủ không vừa một T4
+        from transformers import BitsAndBytesConfig
+        options |= {"device_map": {"": device}, "quantization_config": BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type=T2S_QUANT, bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=dtype)}
     with MODEL_LOAD_LOCK:
         model = model_class(role).from_pretrained(local or name, dtype=dtype, **options)
     stuck = [n for n, p in model.named_parameters() if p.is_meta]
     if stuck:
         raise RuntimeError(f"{role}: trọng số chưa được nạp (còn ở thiết bị meta): {stuck[:3]}")
-    if role in ("llm", "qwen", "qwen_ft", "llm_t2"):
+    if role in ("llm", "qwen", "qwen_ft", "llm_t2", "llm_t2s"):
         tokenizer.padding_side = "left"
         if tokenizer.pad_token_id is None:
             tokenizer.pad_token = tokenizer.eos_token
-    return tokenizer, model.to(device).eval()
+    return tokenizer, (model if quantized else model.to(device)).eval()
 
 
 def parallel_inference(role, jobs, process, tuned=None):
@@ -171,4 +176,15 @@ if MT2_NEEDED:  # "mt2": chỉ claim AR đổi, claim DE giữ bản dịch chí
     VIEW_TEXT["mt2"] = english | second_translation(MT2, "ar")
 if MT2_DE_NEEDED:
     VIEW_TEXT["mt2de"] = english | second_translation(MT2_DE, "de")
+if "mlft" in NEEDED_SCORERS:  # cả hai ngôn ngữ dùng bản dịch thứ hai
+    VIEW_TEXT["mt2both"] = second_translation(MT2, "ar") | second_translation(MT2_DE, "de")
+if T2_Q9:  # dừng ngay ở đầu phiên nếu tệp không khớp claim hoặc thiếu cặp train; cặp test chỉ biết sau khi xếp hạng (stage task2)
+    for lang in LANGUAGES:
+        if fingerprint(sorted([k[1], claims[k]] for k in claims if k[0] == lang)) != T2_Q9["source_key"][lang]:
+            raise ValueError(f"Điểm Task 2 chấm sẵn ({lang.upper()}) được tính từ câu gốc khác với claim của notebook 00.")
+    T2_Q9_SCORES = {((lang, q), id_to_row[int(d)]): p for lang, by_claim in T2_Q9["scores"].items() for q, docs in by_claim.items()
+                    for d, p in docs.items() if int(d) in id_to_row}
+    absent = sum((k, i) not in T2_Q9_SCORES for k in train_keys for i in judgments[k])
+    if absent or not all(len(p) == 3 and abs(sum(p) - 1) < 1e-3 and min(p) >= 0 for p in T2_Q9_SCORES.values()):
+        raise ValueError(f"Điểm Task 2 chấm sẵn bị hỏng hoặc thiếu {absent} cặp train có annotation.")
 print("View:", VIEWS, "· số claim:", len(claims), "· số lần dự phòng do LLM trả rỗng:", view_fallbacks)

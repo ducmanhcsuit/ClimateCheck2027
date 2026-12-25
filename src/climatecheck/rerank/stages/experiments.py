@@ -248,6 +248,36 @@ if "mt2_de" in RESULTS:
     print(f"QUY TẮC MT2_DE: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (so với mt2: Δ T1 DE {rule['de_delta']:+.4f}, CI 95% "
           f"[{rule['de_ci95'][0]:+.4f}, {rule['de_ci95'][1]:+.4f}], cần cận dưới > 0; Δ T1 AR {rule['ar_delta']:+.4f}, cần ≥ −{MT2_DE_MAX_AR_DROP})", flush=True)
 
+
+# v5.8: quy tắc nhận của mlft, đăng ký trước (PROGRESS.md, 2026-12-25). Mốc chính mt2_de; phải hơn cả mt2 vì đó là cấu hình đang nộp.
+def ci95_t1_avg(per_a, per_b):
+    """CI 95% của Δ T1 trung bình hai ngôn ngữ. Lấy mẫu theo claim_id, nên claim AR và DE song song luôn đi cùng nhau."""
+    ids = sorted({k[1] for k in per_a if k in per_b})
+    diff = {l: np.asarray([per_a[l, q]["mean"] - per_b[l, q]["mean"] if (l, q) in per_a and (l, q) in per_b else np.nan for q in ids]) for l in ("ar", "de")}
+    draws = np.random.default_rng(SEED).integers(0, len(ids), size=(10000, len(ids)))
+    means = np.mean([np.nanmean(d[draws], axis=1) for d in diff.values()], axis=0)
+    return [float(v) for v in np.percentile(means, [2.5, 97.5])]
+
+
+def mlft_rule():
+    rule = {"max_lang_drop": MLFT_MAX_LANG_DROP, "against": {}}
+    for base in ("mt2_de", "mt2"):
+        new, old = RESULTS["mlft"]["per_claim_A"], RESULTS[base]["per_claim_A"]
+        delta = {l: float(np.mean([new[k]["mean"] - old[k]["mean"] for k in sorted(new) if k[0] == l and k in old])) for l in ("ar", "de")}
+        ci95 = ci95_t1_avg(new, old)
+        rule["against"][base] = {"delta": delta | {"avg": (delta["ar"] + delta["de"]) / 2}, "avg_ci95": ci95,
+                                 "passed": bool(ci95[0] > 0 and min(delta.values()) >= -MLFT_MAX_LANG_DROP)}
+    return rule | {"accepted": all(r["passed"] for r in rule["against"].values())}
+
+
+if "mlft" in RESULTS:
+    rule = VALIDATION["mlft_rule"] = mlft_rule()
+    for base, r in rule["against"].items():
+        print(f"mlft so với {base}: Δ T1 AR {r['delta']['ar']:+.4f}, DE {r['delta']['de']:+.4f}, TB {r['delta']['avg']:+.4f}, CI 95% của TB "
+              f"[{r['avg_ci95'][0]:+.4f}, {r['avg_ci95'][1]:+.4f}] → {'qua' if r['passed'] else 'không qua'}", flush=True)
+    print(f"QUY TẮC MLFT: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (cần qua cả hai phép so: cận dưới CI 95% của Δ T1 TB > 0 và không ngôn ngữ nào "
+          f"giảm quá {MLFT_MAX_LANG_DROP})", flush=True)
+
 # v5.4: quy tắc nhận của lượt gộp, đăng ký trước (PROGRESS.md, 2026-12-23).
 def combo_rule():
     name = f"{COMBO_BASE}_combo"

@@ -57,6 +57,29 @@ for cache_source in map(Path, CACHE_IMPORT):
 print(RUN_ID, [torch.cuda.get_device_name(d) if d != "cpu" else d for d in DEVICES])
 
 
+# v5.7: thử lượng tử hóa 4-bit và đĩa trống ngay ở đầu phiên, vì model này chỉ được nạp ở stage task2, sau hơn một giờ chạy.
+if "llm_t2s" in MODELS and T2S_QUANT:
+    if DEVICES == ["cpu"]:
+        raise RuntimeError("T2S_QUANT cần GPU.")
+    import bitsandbytes as bnb
+    for device in DEVICES:
+        probe = bnb.nn.Linear4bit(64, 64, bias=False, compute_dtype=torch.float16, quant_type=T2S_QUANT).to(device)
+        if not torch.isfinite(probe(torch.ones(1, 64, dtype=torch.float16, device=device))).all():
+            raise RuntimeError(f"bitsandbytes cho kết quả không hữu hạn trên {device}")
+    if "llm_t2s" not in LOCAL_MODELS:
+        from huggingface_hub import constants, try_to_load_from_cache
+        folder = Path(constants.HF_HUB_CACHE)
+        folder.mkdir(parents=True, exist_ok=True)
+        free = shutil.disk_usage(folder).free / 1e9
+        cached = isinstance(try_to_load_from_cache(MODELS["llm_t2s"][0], "model.safetensors.index.json", revision=MODELS["llm_t2s"][1]), str)
+        if free < T2S_MIN_DISK_GB and not cached:
+            raise RuntimeError(f"Chỉ còn {free:.0f} GB trống ở {folder}, cần {T2S_MIN_DISK_GB} GB để tải {MODELS['llm_t2s'][0]}. "
+                               "Gắn model đó từ Kaggle Models và điền LOCAL_MODELS={'llm_t2s': '<đường dẫn>'}.")
+        print(f"Đĩa trống cho {MODELS['llm_t2s'][0]}: {free:.0f} GB")
+    print("bitsandbytes", metadata.version("bitsandbytes"), "OK trên", DEVICES)
+    del probe
+
+
 def fingerprint(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()
 

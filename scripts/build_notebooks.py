@@ -112,6 +112,7 @@ NOTEBOOKS = {
     "08_rerank_verify_submit": dict(
         title="08 · Rerank, Verify, Submit", module="climatecheck.rerank.run", gpu=True,
         requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        optional={"RUN_T2_STRONG": ["bitsandbytes>=0.51", "accelerate>=1.1"]},  # chỉ cài khi khóa này bật
         purpose="Chấm và xếp hạng **một** pool bằng phần rerank của V4.4.1, gán nhãn Supports / Refutes / NEI và xuất ZIP nộp bài.",
         inputs=["Output notebook 00 (đã gồm corpus, claim và nhãn, không cần gắn lại dữ liệu cuộc thi)", "Output notebook 06 (pool V44, E0–E4) hoặc 07 (pool E5, E5_control)",
                 "Output notebook 01, 02, 03, 04, 05 (thêm 07 với pool E5): hạng và điểm của từng nhánh, cho các thí nghiệm `_br` và `no_*`. Phải đúng phiên bản mà notebook 06 đã đọc",
@@ -126,6 +127,9 @@ NOTEBOOKS = {
               "`COMBO_BASE` bật lượt gộp (`qwenft` + rerank hai lượt); lượt này cần gắn thêm Dataset vector của notebook 02, và có dòng **QUY TẮC LƯỢT GỘP** riêng. "
               "`RUN_MT2_FULL` bật thí nghiệm `mt2_full`, có dòng **QUY TẮC MT2_FULL** riêng; không cần gắn thêm Input. "
               "`RUN_MT2_DE` bật thí nghiệm `mt2_de` (bản dịch thứ hai của claim Đức, đi kèm notebook), có dòng **QUY TẮC MT2_DE** riêng. "
+              "`RUN_T2_STRONG` bật thí nghiệm `t2_strong` (thứ hạng của `mt2`, nhãn Task 2 dùng Qwen3-14B 4-bit), có dòng **QUY TẮC T2_STRONG** riêng. "
+              "`RUN_T2_Q9` bật thí nghiệm `t2_q9` (thứ hạng của `mt2`, nhãn Task 2 dùng điểm chấm sẵn của Qwen3.5-9B đi kèm notebook, không tốn thêm GPU), có dòng **QUY TẮC T2_Q9** riêng. "
+              "`RUN_MLFT` bật thí nghiệm `mlft` (`mt2_de` thêm MiniLM tinh chỉnh trên bản dịch thứ hai; tự chạy kèm `mt2_de`), có dòng **QUY TẮC MLFT** riêng. "
               "Các thí nghiệm `no_*` của v5.2.0 vẫn chạy được khi thêm tên vào `RUN_EXPERIMENTS`. "
               "**Chọn cấu hình theo T1 OOF trên train, không theo điểm Codabench.**",
         config=[("POOL_EXPERIMENT", "E4", "V44 · E0 · E1 · E2 · E3 · E4 (notebook 06) · E5 · E5_control (notebook 07)"),
@@ -137,6 +141,9 @@ NOTEBOOKS = {
                 ("COMBO_BASE", "", "để trống ở lượt mt2 · lượt gộp: \"mt2\", \"mt2_late\" hoặc \"br_s10\", theo dòng CẤU HÌNH THEO QUY TẮC của lượt trước"),
                 ("RUN_MT2_FULL", False, "True: chạy thêm mt2_full (BGE, NLI, Qwen3-Reranker trên bản dịch AR thứ hai), so với mt2"),
                 ("RUN_MT2_DE", False, "True: chạy thêm mt2_de (bản dịch DE thứ hai cho claim Đức), so với mt2"),
+                ("RUN_T2_STRONG", False, "True: chạy thêm t2_strong (LLM gán nhãn Task 2 lớn hơn, cùng thứ hạng với mt2), so với mt2"),
+                ("RUN_T2_Q9", False, "True: chạy thêm t2_q9 (nhãn Task 2 từ điểm chấm sẵn của Qwen3.5-9B, cùng thứ hạng với mt2), so với mt2"),
+                ("RUN_MLFT", False, "True: chạy thêm mt2_de và mlft (MiniLM tinh chỉnh trên bản dịch thứ hai của AR và DE), so với mt2_de và mt2"),
                 ("ALLOW_COLD_START", False, "True: chấp nhận chạy không có cache (rất lâu)"), ("TIME_BUDGET_HOURS", 11.0, "")], show="submissions"),
 }
 SHOW = {"branches": "from climatecheck.common.launch import branch_table\nbranch_table(work)",
@@ -225,12 +232,13 @@ def build(name, nb):
              cell("code", "import os\n" + f"for folder in {json.dumps(folders, indent=4)}:\n    os.makedirs(folder, exist_ok=True)", **hidden)]
     for path, target in zip(files, remote):
         cells.append(cell("code", f"%%writefile {target}\n" + path.read_text(encoding="utf-8"), **hidden))
+    extra = "".join(f" + ({json.dumps(v)} if CONFIG.get('{k}') else [])" for k, v in nb.get("optional", {}).items())
     cells += [cell("markdown", "## 3. Chạy"),
               cell("code", f"""import sys
 sys.path.insert(0, "{REMOTE}")
 from climatecheck.common.launch import prepare, run
 
-prepare({json.dumps(nb['requires'])}, gpu={nb['gpu']})
+prepare({json.dumps(nb['requires'])}{extra}, gpu={nb['gpu']})
 work = run("{nb['module']}", CONFIG)"""),
               cell("markdown", "## 4. Kết quả"), cell("code", SHOW.get(nb["show"], nb["show"]))]
     for i, c in enumerate(cells):

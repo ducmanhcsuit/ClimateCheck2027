@@ -77,7 +77,7 @@ def add_scored(column, group, normalize=True, allowed=None):
 
 for column, group in (("bge0_orig", "bge0"), ("bge0_en", "bge0"), ("minilm_en", "minilm"), ("qwen4_orig", "qwen"),
                       ("qwen4_en", "qwen"), ("bgeft_orig", "bgeft"), ("bgeft_en", "bgeft"),
-                      ("qwenft_orig", "qwenft"), ("minilm_mt2", "mt2"), ("minilm_mt2de", "mt2de"),
+                      ("qwenft_orig", "qwenft"), ("minilm_mt2", "mt2"), ("minilm_mt2de", "mt2de"), ("mlft_en", "mlft"),
                       ("bge0_mt2", "mt2_full"), ("bgeft_mt2", "mt2_full"), ("qwen4_mt2", "mt2_full")):
     if column in SCORES:
         add_scored(column, group)
