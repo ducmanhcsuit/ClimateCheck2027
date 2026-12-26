@@ -120,6 +120,7 @@ Làm ngay (2026-12-23): V11, V7, V12, V4, rồi V13, V14.
 | V18 | `mt2_de`: bản dịch DE thứ hai | **Xong 2026-12-25: ĐẠT quy tắc trên `E4`** (L26): Δ T1 DE +0.0146, CI 95% [+0.0051, +0.0245]; AR −0.0015. Đã nộp (1184145): test T1 AR 0.4720; chưa có T1 DE | Đã chạy, 2,2 giờ |
 | V19 | `t2_strong`: bộ gán nhãn Task 2 mạnh hơn Qwen3-4B | **Xong 2026-12-26: KHÔNG ĐẠT** (L31): Qwen3-14B NF4, Δ T2 e2e TB +0.0037, CI 95% [−0.0037, +0.0110]. Không tách được cỡ mô hình với bản huấn luyện và lượng tử hóa | Đã chạy, 3,1 giờ |
 | V20 | `judged_bias`: chấm mù 680 cặp, so abstract chưa nhãn mà MiniLM và Qwen xếp trái ngược | Quyết định L32 có thành luận điểm chính của paper sau workshop hay không. Đăng ký trước trong `PROGRESS.md` ngày 2026-12-25 | Không cần GPU; cần LLM chấm và người kiểm khoảng 60 cặp |
+| V21 | `mlft_seed`: lặp lại `mlft` trên `E4` với seed tinh chỉnh 127 và 227 | Thứ hạng của `final` dựa vào một bản tinh chỉnh; trên pool A, seed 227 không qua quy tắc sàng lọc. Đăng ký trước trong `PROGRESS.md` ngày 2026-12-27 | Ước lượng 4–5 giờ T4 x2. Notebook 11 (v5.13.0) |
 
 Quy tắc nhận của V15–V19 đã đăng ký trước trong `PROGRESS.md` ngày 2026-12-24.
 

@@ -158,6 +158,11 @@ Notebook 08 v5.4.0 với `COMBO_BASE=""` cho kết quả như v5.3.1, nên dùng
 4. Notebook 10: khoảng 3–4 giờ. Báo lỗi ở bước tái lập nhánh cũ thì là sai Input hoặc sai phiên bản, không dùng kết quả.
 5. Cả hai: dòng `MỐC mt2` và `MỐC mlft` đều phải là `KHỚP`, rồi mới đọc **QUY TẮC MLFT_REL** hoặc **QUY TẮC MLFT_BR**.
 
+**Lượt v5.13.0: `mlft_seed` trên `E4`** (lặp lại `mlft` với seed tinh chỉnh 127 và 227)
+
+1. Dùng `notebooks/11_exp_mlft_seed.ipynb`, GPU T4 x2, bật Internet; Input như notebook 09 và 10. Khoảng 4–5 giờ.
+2. `MỐC mt2` và `MỐC mlft` phải là `KHỚP`, rồi đọc **QUY TẮC MLFT_SEED**. Báo đủ cả ba seed; không chọn seed, không nộp hai bản mới.
+
 Mọi thời gian ở mục này là ước lượng, chưa đo.
 
 ## 3. Đọc kết quả

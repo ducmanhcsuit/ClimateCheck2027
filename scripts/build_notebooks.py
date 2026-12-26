@@ -196,6 +196,18 @@ NOTEBOOKS = {
         before_config=[("ALLOW_ENCODE", False, "True: chấp nhận mã hóa lại corpus khi thiếu vector, thêm vài giờ"), ("DOC_BATCH", 32, "ColBERT; giảm nếu hết bộ nhớ GPU"),
                        ("TIME_BUDGET_HOURS", 6.0, "cho bước truy hồi")],
         preflight=True, show="conclusion"),
+    "11_exp_mlft_seed": dict(
+        title="11 · Thí nghiệm mlft_seed", module="climatecheck.rerank.run_mlft_seed", gpu=True,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        purpose="Lặp lại `mlft` với hai seed tinh chỉnh MiniLM khác (127 và 227), mọi thứ khác giữ nguyên, để biết mức tăng của `mlft` có phụ thuộc seed không. Mốc là `mt2_de`.",
+        inputs=RERANK_INPUTS,
+        outputs=[("submissions-<RUN_ID>.zip", "manifest, dự đoán OOF, log và ZIP của `mlft` để đối chiếu; hai bản seed mới không có ZIP"),
+                 ("cc27-cache/", "trọng số và điểm của hai seed mới")],
+        time="≈ 4–5 giờ (tinh chỉnh và chấm ≈ 53 phút mỗi seed, suy từ phiên A; còn lại theo phiên D)",
+        notes="Kết luận ở dòng **QUY TẮC MLFT_SEED**: trung bình T1 của hai seed mới so với `mt2_de` có CI 95% trên 0 và không ngôn ngữ nào giảm quá 0.003. "
+              "Lượt này chỉ kiểm tra độ ổn định: không chọn seed, không đổi cấu hình chính.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 9.0, "")],
+        preflight=True, show="conclusion"),
 }
 SHOW = {"branches": "from climatecheck.common.launch import branch_table\nbranch_table(work)",
         "verdict": "from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.session import verdict\nverdict(work)\nsubmission_table(work)",

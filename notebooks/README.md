@@ -15,6 +15,7 @@ Mười một notebook độc lập (chín của pipeline, hai thí nghiệm ri�
 | [`08_rerank_verify_submit`](08_rerank_verify_submit.ipynb) | Rerank, gán nhãn, xuất ZIP | 00, 01–05, 06 (thêm 07 với pool E5), output `08` lần trước hoặc V4.4 | GPU |
 | [`09_exp_llm_rel`](09_exp_llm_rel.ipynb) | Thí nghiệm `mlft_rel`: thêm vào `mlft` điểm mức bằng chứng do LLM chấm cho top 30 | 00–06, một output `08` của phiên D hoặc A | GPU |
 | [`10_exp_mt2_br`](10_exp_mt2_br.ipynb) | Thí nghiệm `mlft_br`: thêm vào `mlft` 5 nhánh chạy trên bản dịch AR thứ hai | 00–06, một output `08` của phiên D hoặc A | GPU |
+| [`11_exp_mlft_seed`](11_exp_mlft_seed.ipynb) | Thí nghiệm `mlft_seed`: lặp lại `mlft` với hai seed tinh chỉnh khác, chỉ kiểm tra độ ổn định | 00–06, một output `08` của phiên D hoặc A | GPU |
 
 Hướng dẫn chạy từng bước: [`docs/experiments/v5_notebooks.md`](../docs/experiments/v5_notebooks.md).
 

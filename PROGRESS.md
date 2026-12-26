@@ -3204,3 +3204,34 @@ Quy ước: mỗi lần có kết quả submission hoặc người dùng báo k�
 - **Ảnh hưởng tới notebook 09 và 10:** hai notebook dùng chung stage nên được sinh lại; kết quả mock không đổi. sha256 của notebook 10 nay bắt đầu `f241322e`. Bản 09 đang xếp hàng trên Kaggle vẫn là `0c71d4b7`.
 - **Phải kiểm tra khi có kết quả:** `final` và `mlft_full` trùng phiên D ở T1 từng claim và T2.
 - **Quy tắc:** mục đăng ký có hai điều kiện, theo mục đính chính cùng ngày. **Trạng thái:** đang xếp hàng, chưa có kết quả.
+
+## 2026-12-27 — Đẩy notebook 10 (`mlft_br`) lên Kaggle (đang xếp hàng)
+
+- **Nguồn:** đẩy bằng Kaggle CLI lúc 02:10 theo yêu cầu của người dùng, trên tài khoản `bchhong113` (tài khoản CLI đang đăng nhập), không phải `manhtruong921` như các lượt trước. Kernel riêng tư `climatecheck-2027-10-v5-12-0-mlft-br`, bản 1, T4 x2, sha256 notebook bắt đầu `f241322e`.
+- **Input:** 10 dataset như phiên D; cache lấy từ output của kernel phiên D (đã liệt kê tệp: đủ 5 fold trọng số `mlft`).
+- **Phép so và quy tắc:** như mục đăng ký trước ngày 2026-12-26 (nền `mlft`): ĐẠT khi Δ T1 AR so với `mlft` có CI 95% trên 0 và T1 DE không giảm quá 0.003. Không đổi mã hay cấu hình trước khi đẩy; `build_notebooks.py --check` đạt.
+- **Phải kiểm tra khi có kết quả:** `MỐC mt2` và `MỐC mlft` đều `KHỚP`.
+- **Trạng thái:** đang xếp hàng, chưa có kết quả.
+
+## 2026-12-27 — Đăng ký trước: `mlft_seed`, lặp lại `mlft` trên `E4` với hai seed tinh chỉnh khác (127, 227)
+
+- **Nguồn:** người dùng yêu cầu chạy thêm một thí nghiệm. Ghi **trước khi viết mã và trước mọi số `E4` của hai seed này**.
+- **Vì sao:** thứ hạng của `final` dựa vào đúng một bản tinh chỉnh (seed 27). Trên pool A, seed 227 so với `mt2_de` không qua quy tắc sàng lọc (CI 90% chứa 0), nên cần biết mức tăng trên `E4` có phụ thuộc seed không.
+- **Phương pháp:** `mlft_s127` và `mlft_s227` giống `mlft` ở mọi thứ (công thức học, bản dịch, negative, fold, pool, 4 cột, 10 seed LightGBM cộng logreg), chỉ đổi seed tinh chỉnh (thứ tự nhóm, negative được rút, dropout). `mlft` seed 27 lấy từ cache.
+- **Phép so chính:** trung bình T1 từng claim của **hai seed mới**, trừ `mt2_de`. **LẶP LẠI ĐƯỢC** khi Δ T1 TB có CI 95% trên 0 và không ngôn ngữ nào giảm quá 0.003. Seed 27 không vào phép so chính vì đã biết kết quả.
+- **Mô tả, CI 95%, báo đủ dù thế nào:** từng seed so với `mt2_de` và `mt2`; trung bình ba seed so với hai mốc đó; khoảng T1 thấp nhất đến cao nhất.
+- **Không chọn gì:** không lấy seed tốt nhất, không gộp seed (`mlft2` đã không đạt), không đổi `final`, không nộp Codabench hai bản mới. Dừng ở ba seed.
+- **Nếu không lặp lại được:** ghi rằng mức tăng của `mlft` phụ thuộc seed tinh chỉnh và hạ mức khẳng định trong paper; `final` vẫn theo quy tắc cũ.
+- **Quan hệ với mục v5.8.0:** câu "Không thử seed khác trên `E4`" ở đó áp cho trường hợp không đạt, để tránh chọn seed. `mlft` đã đạt, và lượt này không dùng để chọn.
+- **Giới hạn:** cùng claim và cùng pool nên không phải bằng chứng độc lập; CI theo claim không tính dao động theo seed; chỉ có hai seed mới.
+- **Trạng thái:** đề xuất, chưa cài.
+
+## 2026-12-27 — v5.13.0: cài notebook 11 (`mlft_seed`) và đẩy lên Kaggle (đang xếp hàng)
+
+- **Nguồn:** theo mục đăng ký trước `mlft_seed` cùng ngày. Kernel riêng tư `climatecheck-2027-11-v5-13-0-mlft-seed`, bản 1, tài khoản `bchhong113`, đẩy bằng Kaggle CLI lúc 02:39, T4 x2, sha256 notebook bắt đầu `3a8578e1`; Input và cache như notebook 10.
+- **Thay đổi:** thêm `run_mlft_seed.py` và các stage `seed_config`, `seed_scores`, `seed_features`, `seed_rule`. Hai seed mới học bằng chính mã của `train_mlft`, chỉ thay seed. Notebook 08, 09, 10 không đổi.
+- **Kiểm tra (dữ liệu giả, CPU):** `tests/mock/test_mlft_seed.py` đạt: 18 thí nghiệm chung trùng lượt mock phiên D, mỗi seed đủ 5 fold với trọng số khác nhau, đúng 4 cột mỗi seed, quy tắc khớp phép tính lại.
+- **Lưu ý khi chạy mock:** phải đặt `CUDA_VISIBLE_DEVICES=""`. Để máy dùng GPU thì pool lệch 12 thay vì 10 ứng viên và mọi thí nghiệm lệch lượt mốc; notebook 10 không đổi mã cũng lệch như vậy.
+- **Ước lượng, chưa đo:** 4–5 giờ sau khi hết xếp hàng.
+- **Phải kiểm tra khi có kết quả:** `MỐC mt2` và `MỐC mlft` đều `KHỚP`; log báo đủ 5 fold trọng số `mlft` seed 27 trong cache, không học lại.
+- **Trạng thái:** đang xếp hàng, chưa có kết quả.
