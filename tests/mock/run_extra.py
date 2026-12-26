@@ -1,7 +1,7 @@
 """Chạy notebook 09 (llm_rel) và 10 (mt2_br) trên dữ liệu mock, dùng output 00-07 và cache 08 của các lượt mock có sẵn.
 
-    py -3.14 tests/mock/run_extra.py <root mock> <tên lượt> <gate|rel|br|seed> [--base v510D] [--cache v510D]
-  gate: cổng không đạt thì phải dừng sạch · rel: ép qua cổng (REL_REQUIRE_GATE=False) để chạy hết · br: mt2_br · seed: mlft_seed"""
+    py -3.14 tests/mock/run_extra.py <root mock> <tên lượt> <gate|rel|br|seed|ml> [--base v510D] [--cache v510D]
+  gate: cổng không đạt thì phải dừng sạch · rel: ép qua cổng (REL_REQUIRE_GATE=False) để chạy hết · br: mt2_br · seed: mlft_seed · ml: ml_only"""
 import argparse
 import json
 import shutil
@@ -30,7 +30,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("root")
     parser.add_argument("name")
-    parser.add_argument("mode", choices=["gate", "rel", "br", "seed"])
+    parser.add_argument("mode", choices=["gate", "rel", "br", "seed", "ml"])
     parser.add_argument("--base", default="v510D")
     parser.add_argument("--cache", default="v510D")
     args = parser.parse_args()
@@ -50,7 +50,7 @@ def main():
         gate_pairs(run_dir / "gate.json", root / "data")
         config |= {"REL_GATE_FILE": str(run_dir / "gate.json"), "REL_POOL": 10, "REL_REQUIRE_GATE": args.mode == "gate"} | ({"REL_GATE_MIN": 1.01} if args.mode == "gate" else {})
     retrieval = common | NO_LORA | {"DEPTH": 60, "LOCAL_MODELS": models, "BLOCK": 1000, "SPLADE_TERMS": 40}
-    path, = (REPO / "notebooks").glob({"br": "10_*.ipynb", "seed": "11_*.ipynb"}.get(args.mode, "09_*.ipynb"))
+    path, = (REPO / "notebooks").glob({"br": "10_*.ipynb", "seed": "11_*.ipynb", "ml": "12_*.ipynb"}.get(args.mode, "09_*.ipynb"))
     space = {"__name__": "__main__", "display": print}
     with tempfile.TemporaryDirectory(prefix="cc27-src-") as source:
         for cell in json.loads(path.read_text(encoding="utf-8"))["cells"]:

@@ -163,6 +163,11 @@ Notebook 08 v5.4.0 với `COMBO_BASE=""` cho kết quả như v5.3.1, nên dùng
 1. Dùng `notebooks/11_exp_mlft_seed.ipynb`, GPU T4 x2, bật Internet; Input như notebook 09 và 10. Khoảng 4–5 giờ.
 2. `MỐC mt2` và `MỐC mlft` phải là `KHỚP`, rồi đọc **QUY TẮC MLFT_SEED**. Báo đủ cả ba seed; không chọn seed, không nộp hai bản mới.
 
+**Lượt v5.14.0: `ml_only` trên `E4`** (lặp lại ablation 4 cột MiniLM của bản dịch thứ hai)
+
+1. Dùng `notebooks/12_exp_ml_only.ipynb`, GPU T4 x2, bật Internet; Input như notebook 09, 10 và 11. Khoảng 2,5–3 giờ.
+2. Đọc dòng `QUY TẮC ML_ONLY`; `MỐC mt2` và `MỐC mlft` phải `KHỚP`. Không nộp Codabench, không đổi cấu hình chính.
+
 Mọi thời gian ở mục này là ước lượng, chưa đo.
 
 ## 3. Đọc kết quả

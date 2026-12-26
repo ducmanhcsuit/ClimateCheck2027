@@ -1,6 +1,6 @@
 # Notebook V5
 
-Mười một notebook độc lập (chín của pipeline, hai thí nghiệm riêng 09 và 10), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
+Mười ba notebook độc lập (chín của pipeline, bốn thí nghiệm riêng 09–12), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
 
 | Notebook | Việc | Input cần gắn | Máy |
 |---|---|---|---|
@@ -16,13 +16,14 @@ Mười một notebook độc lập (chín của pipeline, hai thí nghiệm ri�
 | [`09_exp_llm_rel`](09_exp_llm_rel.ipynb) | Thí nghiệm `mlft_rel`: thêm vào `mlft` điểm mức bằng chứng do LLM chấm cho top 30 | 00–06, một output `08` của phiên D hoặc A | GPU |
 | [`10_exp_mt2_br`](10_exp_mt2_br.ipynb) | Thí nghiệm `mlft_br`: thêm vào `mlft` 5 nhánh chạy trên bản dịch AR thứ hai | 00–06, một output `08` của phiên D hoặc A | GPU |
 | [`11_exp_mlft_seed`](11_exp_mlft_seed.ipynb) | Thí nghiệm `mlft_seed`: lặp lại `mlft` với hai seed tinh chỉnh khác, chỉ kiểm tra độ ổn định | 00–06, một output `08` của phiên D hoặc A | GPU |
+| [`12_exp_ml_only`](12_exp_ml_only.ipynb) | Thí nghiệm `ml_only`: lặp lại trên `E4` ablation 4 cột MiniLM của bản dịch thứ hai, chỉ để viết paper | 00–06, một output `08` của phiên D hoặc A | GPU |
 
 Hướng dẫn chạy từng bước: [`docs/experiments/v5_notebooks.md`](../docs/experiments/v5_notebooks.md).
 
 **Không sửa mã trong notebook.** Sửa ở `src/climatecheck/`, rồi sinh lại:
 
 ```bash
-python scripts/build_notebooks.py          # ghi lại cả 11 notebook
+python scripts/build_notebooks.py          # ghi lại cả 13 notebook
 python scripts/build_notebooks.py --check  # chỉ kiểm tra notebook có khớp mã nguồn
 ```
 

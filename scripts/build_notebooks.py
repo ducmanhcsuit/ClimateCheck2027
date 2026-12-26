@@ -208,6 +208,18 @@ NOTEBOOKS = {
               "Lượt này chỉ kiểm tra độ ổn định: không chọn seed, không đổi cấu hình chính.",
         config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 9.0, "")],
         preflight=True, show="conclusion"),
+    "12_exp_ml_only": dict(
+        title="12 · Thí nghiệm ml_only", module="climatecheck.rerank.run_ml_only", gpu=True,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        purpose="Lặp lại trên `E4` ablation của bản dịch thứ hai: `ml_only` chỉ thêm 4 cột MiniLM vào `br_s10`, `ml_rest` là `mt2_de` bỏ đúng 4 cột đó.",
+        inputs=RERANK_INPUTS,
+        outputs=[("submissions-<RUN_ID>.zip", "manifest, dự đoán OOF, log và ZIP của `mlft` để đối chiếu; hai cấu hình ablation không có ZIP"),
+                 ("cc27-cache/", "điểm đã chấm, để lượt sau dùng lại")],
+        time="≈ 2,5–3,5 giờ (không tinh chỉnh mô hình nào; chủ yếu là bước truy hồi và học ranker, suy từ phiên D)",
+        notes="Kết luận ở dòng **QUY TẮC ML_ONLY**, đọc theo hai phép so đã đăng ký, CI 97,5%: `ml_only` − `br_s10` và `mt2_de` − `ml_rest`. "
+              "Lượt này chỉ để viết paper: không đổi cấu hình chính.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 9.0, "")],
+        preflight=True, show="conclusion"),
 }
 SHOW = {"branches": "from climatecheck.common.launch import branch_table\nbranch_table(work)",
         "verdict": "from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.session import verdict\nverdict(work)\nsubmission_table(work)",

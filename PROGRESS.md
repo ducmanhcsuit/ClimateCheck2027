@@ -3235,3 +3235,31 @@ Quy ước: mỗi lần có kết quả submission hoặc người dùng báo k�
 - **Ước lượng, chưa đo:** 4–5 giờ sau khi hết xếp hàng.
 - **Phải kiểm tra khi có kết quả:** `MỐC mt2` và `MỐC mlft` đều `KHỚP`; log báo đủ 5 fold trọng số `mlft` seed 27 trong cache, không học lại.
 - **Trạng thái:** đang xếp hàng, chưa có kết quả.
+
+## 2026-12-27 — Đăng ký trước: `ml_only` và `ml_rest`, lặp lại ablation MiniLM (L29) trên `E4`
+
+- **Nguồn:** người dùng yêu cầu đẩy thêm một thí nghiệm. Ghi **trước khi viết mã và trước mọi số `E4` của hai cấu hình này**.
+- **Vì sao:** L29 nói 4 cột điểm MiniLM là phần tạo ra mức tăng của bản dịch thứ hai, nhưng mới đo trên pool A. `E4` có thêm feature nhánh và ứng viên mới, nên chưa biết kết luận còn đúng không.
+- **Hai cấu hình,** cùng pool, fold, nhãn A, 10 seed LightGBM cộng logreg:
+  - `ml_only`: `br_s10` (chỉ bản NLLB) thêm đúng 4 cột MiniLM của bản dịch thứ hai (AR và DE).
+  - `ml_rest`: `mt2_de` bỏ đúng 4 cột đó, tức còn BM25, e5, vị trí trong pool và prior của bản dịch thứ hai.
+- **Hai phép so chính, Δ T1 TB, CI 97,5% (chia 2), bootstrap 10.000 lần theo claim, seed 27:** **P1** `ml_only` − `br_s10`; **P2** `mt2_de` − `ml_rest`.
+- **Cách đọc chốt trước:**
+  - P1 và P2 đều trên 0: L29 **lặp lại được** trên `E4`.
+  - Chỉ P1 trên 0: được viết là 4 cột MiniLM đủ để tạo ra mức tăng, chưa thấy đóng góp riêng khi đã có các cột khác.
+  - Chỉ P2 trên 0: được viết là MiniLM có đóng góp riêng, chưa thấy nó đủ một mình.
+  - Cả hai chứa 0: **không lặp lại được**, L29 chỉ được viết cho pool A.
+- **Mô tả, CI 95%, báo đủ dù thế nào:** `mt2_de` − `br_s10`, `ml_rest` − `br_s10`, `mt2_de` − `ml_only`; Δ từng ngôn ngữ của mọi phép so.
+- **Không chọn gì:** không đổi `final`, không nộp Codabench hai cấu hình này, không thử thêm nhóm cột nào khác trong lượt này.
+- **Giới hạn:** cùng claim train với pool A nên không phải bằng chứng độc lập; `mt2_de` trên `E4` đã biết trước; CI chứa 0 không có nghĩa là không có tác dụng.
+- **Trạng thái:** đề xuất, chưa cài.
+
+## 2026-12-27 — v5.14.0: cài notebook 12 (`ml_only`, `ml_rest`) và đẩy lên Kaggle (đang xếp hàng)
+
+- **Nguồn:** theo mục đăng ký trước `ml_only` cùng ngày. Kernel riêng tư `climatecheck-2027-12-v5-14-0-ml-only`, bản 1, tài khoản `hutinnguyn113` (tài khoản CLI đang đăng nhập), đẩy bằng Kaggle CLI lúc 03:06, T4 x2, sha256 notebook bắt đầu `fc4f4d0b`; Input và cache như notebook 10 và 11. Mã tải ngược từ Kaggle trùng bản trong repo.
+- **Thay đổi:** thêm `run_ml_only.py` và hai stage `mlonly_config`, `mlonly_rule`. Không tinh chỉnh mô hình nào. Notebook 08–11 không đổi.
+- **Kiểm tra:** trên dữ liệu giả (CPU), `tests/mock/test_ml_only.py` đạt: 18 thí nghiệm chung trùng lượt mock phiên D, thêm và bỏ đúng 4 cột, Δ và CI khớp phép tính viết lại. Trên manifest thật của phiên D, hàm quy tắc cho `mlft` − `mt2_de` là +0.0093 [+0.0037, +0.0150], so với bản ghi cũ [+0.0037, +0.0151]; lệch 0.0001 ở cận trên, nghi do điểm từng claim trong manifest đã làm tròn, chưa xác minh, và cách đọc đúng ở 4 tình huống dựng sẵn.
+- **Ước lượng, chưa đo:** khoảng 2,5–3 giờ sau khi hết xếp hàng, suy từ thời gian từng bước của phiên D.
+- **Phải kiểm tra khi có kết quả:** `MỐC mt2` và `MỐC mlft` đều `KHỚP`; `br_s10` và `mt2_de` trùng các lượt trước ở T1.
+- **Ghi nhận thêm:** trên cùng tài khoản đang có kernel `climatecheck-2027-10` xếp hàng, là notebook 10 bản mã v5.10.0/v5.11.1, trùng thí nghiệm `mlft_br` đã đẩy ở `bchhong113`. Không động vào.
+- **Trạng thái:** đang xếp hàng, chưa có kết quả.
