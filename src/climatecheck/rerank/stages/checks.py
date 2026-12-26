@@ -65,8 +65,8 @@ def scorer_of(column):
 
 
 if COMBO_BASE:
-    if COMBO_BASE not in COMBO_RUN:
-        raise ValueError(f"COMBO_BASE={COMBO_BASE!r} không hợp lệ; dùng một trong {sorted(COMBO_RUN)} hoặc để trống.")
+    if COMBO_BASE not in COMBO_RUN or COMBO_BASE == "mlft":
+        raise ValueError(f"COMBO_BASE={COMBO_BASE!r} không hợp lệ; dùng một trong {sorted(set(COMBO_RUN) - {'mlft'})} hoặc để trống.")
     if not {COMBO_BASE, "mt2", "mt2_late"} <= set(RUN_EXPERIMENTS):  # cần để kiểm tra nền có đúng là cấu hình do quy tắc mt2 chọn
         raise ValueError("COMBO_BASE cần br_s10, mt2 và mt2_late trong RUN_EXPERIMENTS.")
     RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in COMBO_RUN[COMBO_BASE] if n not in RUN_EXPERIMENTS]
@@ -102,6 +102,29 @@ if RUN_T2_Q9:
     RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in ["t2_q9"] if n not in RUN_EXPERIMENTS]
     if EXPORT_EXPERIMENTS != "all":
         EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mt2", "t2_q9"]))
+if RUN_FINAL:
+    if RUN_FINAL not in FINAL_RUN:
+        raise ValueError(f"RUN_FINAL={RUN_FINAL!r} không hợp lệ; dùng một trong {sorted(FINAL_RUN)} hoặc để trống.")
+    if "mt2" not in RUN_EXPERIMENTS:
+        raise ValueError("RUN_FINAL cần ltr_mt2, logreg_mt2 và mt2 trong RUN_EXPERIMENTS để làm mốc.")
+    # Định nghĩa ở đây, không ở config: CONFIG của notebook được áp sau stage config.
+    EXPERIMENTS |= {name: EXPERIMENTS[source] | {"t2": "stack_llm3", "base": "mt2"} for name, source in (("final", RUN_FINAL), ("final_mlft", "mlft"))}
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in FINAL_RUN[RUN_FINAL] if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mt2", "mlft", *(n for n in ("final", "final_mlft") if n in RUN_EXPERIMENTS)]))
+if RUN_MLFT_FULL:
+    if "mlft" not in RUN_EXPERIMENTS:
+        raise ValueError("RUN_MLFT_FULL cần mlft làm mốc: bật RUN_MLFT hoặc RUN_FINAL.")
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in MLFT_FULL_RUN if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mlft", "mlft_full"]))
+if RUN_FINAL_FULL:
+    if not {"final", "mlft_full"} <= set(RUN_EXPERIMENTS):
+        raise ValueError("RUN_FINAL_FULL cần RUN_FINAL và RUN_MLFT_FULL.")
+    EXPERIMENTS["final_full"] = EXPERIMENTS["mlft_full"] | {"t2": "stack_llm3", "base": "final"}
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + ["final_full"]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = [*EXPORT_EXPERIMENTS, "final_full"]
 unknown = [n for n in RUN_EXPERIMENTS + [REFERENCE] if n not in EXPERIMENTS]
 if unknown:
     raise ValueError(f"Thí nghiệm không có trong EXPERIMENTS: {unknown}")

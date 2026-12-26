@@ -11,6 +11,7 @@ Thư mục này gom tư liệu viết paper song song với nghiên cứu. `PROG
 | [analysis_poolJ.md](analysis_poolJ.md) | Như trên, pool jina (v4.4), chưa có `v4_ens_llm` và ablation prior | Sinh tự động bởi cùng script |
 | [analysis_poolV44.md](analysis_poolV44.md) | Như trên, pool `V44` của V5 (cùng 6 nhánh với v4.4), có `v4_ens_llm` và qwenft | Sinh tự động bởi cùng script |
 | [analysis_poolE4.md](analysis_poolE4.md) | Như trên, pool `E4` của V5 (16 nhánh), không có qwenft | Sinh tự động bởi cùng script |
+| [analysis_poolE4_final.md](analysis_poolE4_final.md) | Như trên, cấu hình chính `final` trên pool `E4` (v5.10.0) | Sinh bởi cùng script, thêm tham số `final` |
 | [data/codabench.csv](data/codabench.csv) | Điểm test của từng submission | Thêm dòng khi có điểm mới |
 | [data/blind_ratings.csv](data/blind_ratings.csv) | 420 lượt chấm mù bằng LLM cho cặp có nhãn và chưa nhãn (L23) | Đọc bằng `scripts/paper/blind_ratings.py` |
 | [data/llm_gate_ratings.csv](data/llm_gate_ratings.csv) | 400 cặp hạng 11–30 do Claude Opus 5.6 chấm mù, thang 0–9 (L28) | Tạo và chấm bằng `scripts/llm_gate/` |
@@ -51,7 +52,7 @@ Góc chính đề xuất: **học cách gộp điểm của nhiều mô hình c�
 | 4. Hệ thống | Dịch, truy hồi, scorer, LTR, prior, gán nhãn | `PIPELINE.md`, `docs/experiments/v4_notebook.md` | Đủ; còn chờ kết quả pool 5 nhánh của V5 |
 | 5. Thiết lập | 5 fold theo claim, bootstrap, phiên bản mô hình | `tables.md` T4, T6 | Đủ |
 | 6. Kết quả và ablation | Test, OOF, CI, recall so với T1 | `tables.md` T2–T5, `analysis_poolB.md` và `analysis_poolA.md` mục P1–P4 | Đủ OOF trên pool A và B, có test của `v4_ens_llm` và bản bỏ prior. Pool jina: có OOF (`analysis_poolJ.md`), chưa có test và ablation prior |
-| 7. Phân tích lỗi | Theo nhãn, AR so với DE, nhãn thiếu, ví dụ | `analysis_poolA.md` P3, P5–P7; `evidence.md` L10–L12, L22–L25 | Có số pool A; ví dụ chưa được người đọc xác nhận (V3) |
+| 7. Phân tích lỗi | Theo nhãn, AR so với DE, nhãn thiếu, ví dụ | `analysis_poolE4_final.md` P5–P7 (hệ thống cuối), `analysis_poolA.md` P3; `evidence.md` L10–L12, L22–L25 | Có số cho `final` và pool A; ví dụ chưa được người đọc xác nhận (V3) |
 | 8. Hạn chế và đạo đức | Thiên lệch pool, quy trình chọn cấu hình, chi phí | `evidence.md`, mục "Phải công khai" | Đủ ý |
 
 ## Quy trình sau mỗi kết quả mới

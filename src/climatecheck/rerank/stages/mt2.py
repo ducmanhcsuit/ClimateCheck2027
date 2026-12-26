@@ -57,6 +57,10 @@ class PriorMt2De:
         old, new = self.arabic.columns(rows, outer), self.german.columns(rows, outer)
         return {c: np.where(german, new[c], old[c]) for c in PriorIndex.COLUMNS}
 
+    def forget(self, outer):
+        self.arabic.forget(outer)
+        self.german.forget(outer)
+
 
 MT2_DE_FEATURES = {}
 if MT2_DE_NEEDED:

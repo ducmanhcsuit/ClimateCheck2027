@@ -142,7 +142,7 @@ def main():
             if number == "08" and key not in config["08"]:
                 second_translation(run_dir / f"claims_{lang}_mt2.json", root / "data", lang)
                 config["08"][key] = str(run_dir / f"claims_{lang}_mt2.json")
-        if number == "08" and (config["08"].get("RUN_T2_Q9") or args.phase == "A") and "T2_Q9_FILE" not in config["08"]:
+        if number == "08" and (config["08"].get("RUN_T2_Q9") or config["08"].get("RUN_FINAL") or args.phase in ("A", "D", "E", "F")) and "T2_Q9_FILE" not in config["08"]:
             ready_scores(run_dir / "t2_q9.json", root / "data", config["08"].pop("T2_Q9_MOCK_DOCS", 10**9))
             config["08"]["T2_Q9_FILE"] = str(run_dir / "t2_q9.json")
         print(f"\n######## {path.name} ########")

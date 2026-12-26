@@ -222,10 +222,10 @@ if {"mt2", "mt2_late"} <= set(RESULTS):
 
 
 # v5.5: quy tắc nhận của mt2_full, đăng ký trước (PROGRESS.md, 2026-12-24). Mốc luôn là mt2.
-def mt2_full_rule():
-    full, base = RESULTS["mt2_full"], RESULTS["mt2"]
+def mt2_full_rule(name="mt2_full", against="mt2"):
+    full, base = RESULTS[name], RESULTS[against]
     ci95, de = ci95_t1(full["per_claim_A"], base["per_claim_A"], "ar"), full["vs_base"]["de"]["delta"]
-    return {"base": "mt2", "ar_delta": full["vs_base"]["ar"]["delta"], "ar_ci95": ci95, "de_delta": de, "max_de_drop": MT2_FULL_MAX_DE_DROP,
+    return {"base": against, "ar_delta": full["vs_base"]["ar"]["delta"], "ar_ci95": ci95, "de_delta": de, "max_de_drop": MT2_FULL_MAX_DE_DROP,
             "accepted": bool(ci95[0] > 0 and de >= -MT2_FULL_MAX_DE_DROP)}
 
 
@@ -277,6 +277,36 @@ if "mlft" in RESULTS:
               f"[{r['avg_ci95'][0]:+.4f}, {r['avg_ci95'][1]:+.4f}] → {'qua' if r['passed'] else 'không qua'}", flush=True)
     print(f"QUY TẮC MLFT: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (cần qua cả hai phép so: cận dưới CI 95% của Δ T1 TB > 0 và không ngôn ngữ nào "
           f"giảm quá {MLFT_MAX_LANG_DROP})", flush=True)
+
+
+# v5.10: mlft_full (so với mlft) và lượt gộp cuối, đăng ký trước (PROGRESS.md, 2026-12-26).
+if "mlft_full" in RESULTS:
+    rule = VALIDATION["mlft_full_rule"] = mt2_full_rule("mlft_full", "mlft")
+    print(f"QUY TẮC MLFT_FULL: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (so với mlft: Δ T1 AR {rule['ar_delta']:+.4f}, CI 95% "
+          f"[{rule['ar_ci95'][0]:+.4f}, {rule['ar_ci95'][1]:+.4f}], cần cận dưới > 0; Δ T1 DE {rule['de_delta']:+.4f}, cần ≥ −{MT2_FULL_MAX_DE_DROP})", flush=True)
+
+
+def final_rule():
+    """Mỗi ứng viên so với mt2; chọn "final" nếu nó qua và T1 TB không thấp hơn mlft, nếu không thì "final_mlft", nếu không nữa thì mt2."""
+    mean = lambda n: float(np.mean([RESULTS[n]["t1_oof_A"][l]["mean"] for l in LANGUAGES]))  # noqa: E731
+    rule = {"ranking": RUN_FINAL, "base": "mt2", "max_lang_drop": FINAL_MAX_LANG_DROP, "against_mt2": {}, "avg_t1": {"mlft": mean("mlft")}, "chosen": "mt2"}
+    for name in ("final_mlft", "final"):  # "final" xét sau nên được ưu tiên
+        if name not in RESULTS:
+            continue
+        delta = RESULTS[name]["vs_base"]
+        passed = bool(delta["avg"]["ci90"][0] > 0 and all(delta[l]["delta"] >= -FINAL_MAX_LANG_DROP for l in LANGUAGES))
+        rule["avg_t1"][name] = mean(name)
+        rule["against_mt2"][name] = {l: delta[l] for l in (*LANGUAGES, "avg")} | {"passed": passed}
+        if passed and mean(name) >= mean("mlft"):
+            rule["chosen"] = name
+    return rule | {"accepted": rule["chosen"] != "mt2"}
+
+
+if RUN_FINAL:
+    rule = VALIDATION["final_rule"] = final_rule()
+    print(f"QUY TẮC FINAL: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} → {rule['chosen']} (thứ hạng {RUN_FINAL}; T1 TB "
+          + ", ".join(f"{n} {v:.4f}" for n, v in rule["avg_t1"].items()) + f"; cần Δ T1 TB so với mt2 có CI 90% trên 0, không ngôn ngữ nào giảm quá {FINAL_MAX_LANG_DROP}, "
+          "và T1 TB không thấp hơn mlft)", flush=True)
 
 # v5.4: quy tắc nhận của lượt gộp, đăng ký trước (PROGRESS.md, 2026-12-23).
 def combo_rule():

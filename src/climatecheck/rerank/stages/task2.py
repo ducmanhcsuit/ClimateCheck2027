@@ -129,19 +129,20 @@ if T2S_EXPERIMENTS:
 if T2_Q9:
     # Thứ hạng test có thể khác lúc chấm sẵn. Thiếu cặp thì bỏ các thí nghiệm này và ghi danh sách cần chấm thêm, không làm hỏng cả lượt chạy.
     T2_Q9_EXPERIMENTS = [n for n in RUN_EXPERIMENTS if EXPERIMENTS[n].get("t2") == "stack_llm3"]
-    absent = sorted({(*k, int(doc_ids[i])) for n in T2_Q9_EXPERIMENTS for k, order in RESULTS[n]["test_rank"].items()
-                     for i in order[:TOP_K] if (k, i) not in T2_Q9_SCORES})
+    lacking = {n: {(*k, int(doc_ids[i])) for k, order in RESULTS[n]["test_rank"].items() for i in order[:TOP_K] if (k, i) not in T2_Q9_SCORES}
+               for n in T2_Q9_EXPERIMENTS}
+    absent = sorted(set().union(*lacking.values()))
     VALIDATION["t2_q9"] = {"missing_test_pairs": len(absent), "ran": not absent}
     if absent:
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         (OUTPUT_DIR / f"t2_q9_missing-{RUN_ID}.json").write_text(json.dumps(absent), encoding="utf-8")
-        RUN_EXPERIMENTS = [n for n in RUN_EXPERIMENTS if n not in T2_Q9_EXPERIMENTS]
-        for n in T2_Q9_EXPERIMENTS:
+        dropped = [n for n in T2_Q9_EXPERIMENTS if lacking[n]]  # v5.10: thí nghiệm đủ cặp vẫn chạy
+        RUN_EXPERIMENTS = [n for n in RUN_EXPERIMENTS if n not in dropped]
+        for n in dropped:
             del RESULTS[n]
-        print(f"CẢNH BÁO: điểm Task 2 chấm sẵn thiếu {len(absent)} cặp test, nên BỎ {T2_Q9_EXPERIMENTS}. Danh sách cặp cần chấm thêm: submissions/t2_q9_missing-{RUN_ID}.json", flush=True)
-    else:
-        for j, column in enumerate(("llm3_S", "llm3_R", "llm3_N")):
-            SCORES[column] = {pair: p[j] for pair, p in T2_Q9_SCORES.items()}
+        print(f"CẢNH BÁO: điểm Task 2 chấm sẵn thiếu {len(absent)} cặp test, nên BỎ {dropped}. Danh sách cặp cần chấm thêm: submissions/t2_q9_missing-{RUN_ID}.json", flush=True)
+    for j, column in enumerate(("llm3_S", "llm3_R", "llm3_N")):
+        SCORES[column] = {pair: p[j] for pair, p in T2_Q9_SCORES.items()}
 
 
 def nli_probs(verifier, pair, w):
@@ -305,10 +306,8 @@ for name in RUN_EXPERIMENTS:
 
 
 # v5.7: quy tắc nhận của t2_strong, đăng ký trước (PROGRESS.md, 2026-12-24 và 2026-12-25). Mốc luôn là mt2, cùng thứ hạng.
-def t2_strong_rule(name="t2_strong"):
-    new, base = RESULTS[name], RESULTS["mt2"]
-    if new["train_rank"] != base["train_rank"] or new["test_rank"] != base["test_rank"]:
-        raise ValueError(f"{name} phải giữ nguyên thứ hạng của mt2")
+def t2_avg_delta(new, base):
+    """Δ macro-F1 e2e trung bình AR và DE, CI 95% ghép cặp theo claim (claim AR và DE song song đi cùng nhau)."""
     ids = {lang: list(dict.fromkeys(k[1] for k in by_lang(train_keys, lang) if judgments[k])) for lang in LANGUAGES}
     if any(ids[lang] != ids[LANGUAGES[0]] for lang in LANGUAGES):
         raise ValueError("AR và DE không cùng danh sách claim có annotation")
@@ -330,8 +329,15 @@ def t2_strong_rule(name="t2_strong"):
     n = counts.shape[2]
     weights = np.random.default_rng(SEED).multinomial(n, np.full(n, 1 / n), size=10000).astype("float64")
     ci95 = np.percentile(average_delta(np.einsum("bc,lrck->lrbk", weights, counts)), [2.5, 97.5]).tolist()
-    return {"base": "mt2", "metric": "macro-F1 e2e, trung bình AR và DE", "avg_delta": float(average_delta(counts.sum(2))), "avg_ci95": ci95,
-            "accepted": bool(ci95[0] > 0)}
+    return float(average_delta(counts.sum(2))), ci95
+
+
+def t2_strong_rule(name="t2_strong"):
+    new, base = RESULTS[name], RESULTS["mt2"]
+    if new["train_rank"] != base["train_rank"] or new["test_rank"] != base["test_rank"]:
+        raise ValueError(f"{name} phải giữ nguyên thứ hạng của mt2")
+    delta, ci95 = t2_avg_delta(new, base)
+    return {"base": "mt2", "metric": "macro-F1 e2e, trung bình AR và DE", "avg_delta": delta, "avg_ci95": ci95, "accepted": bool(ci95[0] > 0)}
 
 
 if "t2_strong" in RESULTS or "t2_q9" in RESULTS:
@@ -345,3 +351,30 @@ if "t2_strong" in RESULTS or "t2_q9" in RESULTS:
         rule = VALIDATION[f"{name}_rule"] = t2_strong_rule(name)
         print(f"QUY TẮC {name.upper()}: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (so với mt2, cùng thứ hạng: Δ T2 e2e TB {rule['avg_delta']:+.4f}, CI 95% "
               f"[{rule['avg_ci95'][0]:+.4f}, {rule['avg_ci95'][1]:+.4f}], cần cận dưới > 0)", flush=True)
+
+# v5.10: T2 của lượt gộp cuối so với cùng thứ hạng dùng bộ gán nhãn cũ (stack_llm). Chỉ mô tả, không có quy tắc.
+for name, twin in (("final", RUN_FINAL), ("final_mlft", "mlft"), ("final_full", "mlft_full")):
+    if name in RESULTS:
+        if RESULTS[name]["test_rank"] != RESULTS[twin]["test_rank"]:
+            raise ValueError(f"{name} phải giữ nguyên thứ hạng của {twin}")
+        rng_final = np.random.default_rng(SEED)
+        RESULTS[name]["t2_vs_base"] = {lang: t2_bootstrap(name, twin, lang, rng_final) for lang in LANGUAGES}
+        print(f"Task 2 e2e {name} so với {twin} (mô tả): " + " · ".join(
+            f"{lang} {r['delta']:+.4f} CI95 [{r['ci95'][0]:+.4f}, {r['ci95'][1]:+.4f}]" for lang, r in RESULTS[name]["t2_vs_base"].items()), flush=True)
+
+
+# v5.12: quy tắc của final_full, đăng ký trước (PROGRESS.md, 2026-12-27).
+def final_full_rule():
+    new, base = RESULTS["final_full"], RESULTS["final"]
+    delta = {l: new["t2_oof_e2e"][l]["macro_f1"] - base["t2_oof_e2e"][l]["macro_f1"] for l in LANGUAGES}
+    avg, ci95 = t2_avg_delta(new, base)
+    ranking = VALIDATION["mlft_full_rule"]["accepted"]
+    return {"base": "final", "t1_rule_mlft_full": ranking, "t2_delta": delta, "t2_avg_delta": avg, "t2_avg_ci95": ci95, "max_t2_drop": FINAL_FULL_MAX_T2_DROP,
+            "accepted": bool(ranking and min(delta.values()) >= -FINAL_FULL_MAX_T2_DROP)}
+
+
+if "final_full" in RESULTS:
+    rule = VALIDATION["final_full_rule"] = final_full_rule()
+    print(f"QUY TẮC FINAL_FULL: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} → {'final_full' if rule['accepted'] else 'giữ final'} (quy tắc mlft_full "
+          f"{'đạt' if rule['t1_rule_mlft_full'] else 'không đạt'}; Δ T2 e2e so với final: AR {rule['t2_delta']['ar']:+.4f}, DE {rule['t2_delta']['de']:+.4f}, "
+          f"cần ≥ −{FINAL_FULL_MAX_T2_DROP}; TB {rule['t2_avg_delta']:+.4f}, CI 95% [{rule['t2_avg_ci95'][0]:+.4f}, {rule['t2_avg_ci95'][1]:+.4f}] chỉ mô tả)", flush=True)

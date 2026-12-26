@@ -10,6 +10,7 @@ MT2_OOF = {"T1 ar": .4179, "T1 de": .4334, "T2 ar": .5300, "T2 de": .5416}  # m�
 def preflight(config):
     """Notebook 08: xem đủ Input chưa trước khi cài thư viện, và liệt kê mọi thứ thiếu trong một lần báo."""
     root, pool = Path(config.get("INPUT_ROOT", "/kaggle/input")), config["POOL_EXPERIMENT"]
+    combo = config.get("COMBO_BASE") or config.get("RUN_FINAL") == "mlft_combo"
     problems = []
 
     def need(source, patterns, single=True):
@@ -31,12 +32,12 @@ def preflight(config):
         print(f"{'OK' if caches else 'THIẾU':<6}output notebook 08 của lượt trước")
         if not caches:
             problems.append("Chưa gắn output notebook 08 của lượt trước (không thấy thư mục cc27-cache)")
-        elif config.get("COMBO_BASE"):
+        elif combo:
             folds = {p.stem.rsplit("fold", 1)[1] for c in caches for p in c.rglob("qwenft-*-fold*.pt")}
             print(f"{'OK' if len(folds) == 5 else 'THIẾU':<6}trọng số LoRA của qwenft: {len(folds)}/5 fold")
             if len(folds) < 5:
                 problems.append("Cache thiếu trọng số LoRA, học lại có thể mất tới 11 giờ. Gắn thêm output 08 của lượt V44 v5.0.0")
-    if config.get("COMBO_BASE"):
+    if combo:
         need("vector jina (output notebook 02 hoặc Dataset vector)", ["jina/vectors.json", "jina/0.npy"], single=False)
     if problems:
         raise RuntimeError("Input chưa đủ, sửa rồi chạy lại:\n- " + "\n- ".join(problems))

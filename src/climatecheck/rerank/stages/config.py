@@ -1,7 +1,7 @@
 """Cấu hình notebook 08. Mọi hằng số viết HOA ở đây đều có thể ghi đè từ ô CONFIG của notebook."""
 from pathlib import Path
 
-VERSION = "5.9.0"
+VERSION = "5.12.0"
 POOL_EXPERIMENT = "E4"  # tên pool của notebook 06 (V44, E0-E4) hoặc 07 (E5, E5_control)
 SEED = 27
 
@@ -95,6 +95,19 @@ T2S_MIN_DISK_GB = 35  # đĩa trống cần có ở đầu phiên để tải tr
 # tốn thêm GPU. Tệp chỉ có xác suất của LLM zero-shot, không có nhãn. Quy tắc nhận như t2_strong: so với mt2, Δ T2 e2e TB có CI 95% trên 0.
 RUN_T2_Q9 = False
 T2_Q9_FILE = ""       # "": tệp đi kèm mã nguồn (rerank/data/t2_q9.json); hoặc đường dẫn tới tệp cùng cấu trúc
+
+# ---- v5.10: lượt gộp cuối "final" và phép thử "mlft_full" ----
+# Đăng ký trước trong PROGRESS.md (2026-12-26). RUN_FINAL: "" · "mlft" (khi combo không đạt) · "mlft_combo" (khi combo đạt).
+# "final" = thứ hạng của RUN_FINAL + nhãn stack_llm3 (t2_q9). Quy tắc nhận: so với mt2, Δ T1 TB có CI 90% trên 0 và không ngôn ngữ nào giảm quá
+# FINAL_MAX_LANG_DROP; với "mlft_combo" thì T1 TB còn không được thấp hơn mlft, nếu thấp hơn thì dùng "final_mlft" (thứ hạng của mlft, cùng bộ gán nhãn).
+RUN_FINAL = ""
+FINAL_MAX_LANG_DROP = 0.003
+# True: chạy thêm "mlft_full" = "mlft" + nhóm "mt2_full". Quy tắc nhận: so với mlft, Δ T1 AR có CI 95% trên 0 và T1 DE không giảm quá MT2_FULL_MAX_DE_DROP.
+RUN_MLFT_FULL = False
+# ---- v5.12: "final_full" = thứ hạng của "mlft_full" + nhãn stack_llm3 của "final". Đăng ký trước trong PROGRESS.md (2026-12-27) ----
+# Cần RUN_FINAL và RUN_MLFT_FULL. Thay "final" khi quy tắc mlft_full tái lập ĐẠT và T2 e2e so với "final" không giảm quá mức dưới đây ở ngôn ngữ nào.
+RUN_FINAL_FULL = False
+FINAL_FULL_MAX_T2_DROP = 0.003
 
 # ---- v4.2: fine-tune Qwen3-Reranker bằng LoRA, xếp lại top 30 (scorer "qwenft", OOF theo fold) ----
 # Model fold f học trên claim train ngoài fold f; chấm top QFT_POOL của cascade học được (STAGE1). Test = trung bình 5 fold.
@@ -211,10 +224,14 @@ EXPERIMENTS |= {
 EXPERIMENTS["t2_strong"] = EXPERIMENTS["mt2"] | {"t2": "stack_llm2", "base": "mt2"}
 # v5.9: như trên, xác suất chấm sẵn của Qwen3.5-9B. Chạy khi RUN_T2_Q9 = True.
 EXPERIMENTS["t2_q9"] = EXPERIMENTS["mt2"] | {"t2": "stack_llm3", "base": "mt2"}
+# v5.10: chỉ thêm nhóm "mt2_full" so với "mlft"; cùng 10 seed. Chạy khi RUN_MLFT_FULL = True.
+MLFT_FULL_RUN = ["ltr_mlft_full", "logreg_mlft_full", "mlft_full"]
+EXPERIMENTS |= {f"{m}_full": EXPERIMENTS[m] | {"features": EXPERIMENTS[m]["features"] + ["mt2_full"], "base": m} for m in ("ltr_mlft", "logreg_mlft")}
+EXPERIMENTS["mlft_full"] = dict(ranker="ens", members=["ltr_mlft_full", "logreg_mlft_full"], t2="stack_llm", base="mlft")
 # v5.4: với mỗi nền B, "<B>_combo_q" = B thêm feature qwenft (cũng là lượt một); "<B>_combo" học lại các thành viên đó với feature
 # lượt hai. Chỉ chạy cho nền ghi ở COMBO_BASE. COMBO_RUN: thứ tự chạy các thí nghiệm của từng nền.
 COMBO_RUN = {}
-for b in ("br_s10", "mt2", "mt2_late"):
+for b in ("br_s10", "mt2", "mt2_late", "mlft"):  # "mlft": chỉ cho RUN_FINAL (v5.10), không dùng làm COMBO_BASE
     members = EXPERIMENTS[b]["members"]
     for m in members:
         with_q = EXPERIMENTS[m] | {"features": EXPERIMENTS[m]["features"] + ["qwenft"], "base": m}
@@ -224,6 +241,7 @@ for b in ("br_s10", "mt2", "mt2_late"):
         f"{b}_combo":   dict(ranker="ens", members=[f"{b}_2p_{m}" for m in members], t2="stack_llm", base=b),
     }
     COMBO_RUN[b] = [f"{m}_q" for m in members] + [f"{b}_combo_q"] + [f"{b}_2p_{m}" for m in members] + [f"{b}_combo"]
+FINAL_RUN = {"mlft": MT2_DE_RUN + MLFT_RUN + ["final"], "mlft_combo": MT2_DE_RUN + MLFT_RUN + COMBO_RUN["mlft"] + ["final", "final_mlft"]}
 # v5.2: bỏ feature của đúng một họ nhánh, giữ nguyên pool và mọi thứ khác. Δ in ra = bản bỏ − v4_ens_br_llm, nên Δ âm nghĩa
 # là họ nhánh đó có ích. Họ của từng nhánh đọc từ metadata của branches/*.parquet: sparse = RM3, SPLADE · dense = jina, Qwen3
 # · graph = PageRank · colbert = ColBERTv2 · generative = HyDE, multi-query, decomposition. BM25 và e5 luôn được giữ.

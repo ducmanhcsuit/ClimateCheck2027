@@ -1,6 +1,6 @@
 """Phân tích OOF cho paper: ablation prior (V1), CI Task 2 (V2), phân tích lỗi (V3).
 
-python scripts/paper/analyze_errors.py <thư mục có oof_top10-*.parquet và oof_gold-*.parquet> <file .md ra> "<mô tả nguồn>"
+python scripts/paper/analyze_errors.py <thư mục có oof_top10-*.parquet và oof_gold-*.parquet> <file .md ra> "<mô tả nguồn>" [cấu hình phân tích lỗi, mặc định v4_ens]
 Dùng được cho outputs/paper/local (pool A) và cho gói tải về của notebook v4.3. Mọi CI là 95%, bootstrap theo claim_id:
 AR và DE của cùng claim luôn được lấy mẫu cùng nhau.
 """
@@ -92,7 +92,7 @@ def t2_diff(a, b):
 
 T1 = {n: task1(n) for n in experiments}
 CM = {n: confusion(n) for n in experiments}
-main = "v4_ens"
+main = sys.argv[4] if len(sys.argv) > 4 else "v4_ens"
 out = ["# Phân tích OOF: ablation prior, Task 2 và lỗi", "",
        f"> Sinh tự động bởi `scripts/paper/analyze_errors.py`. Nguồn: {note}. Không sửa tay.", "",
        f"Số trên train theo OOF 5 fold. CI 95%, bootstrap theo claim, {SAMPLES:,} mẫu, chưa hiệu chỉnh so sánh nhiều lần. `*` = CI không chứa 0.", ""]
@@ -107,11 +107,12 @@ T1_PAIRS = [("Cả nhóm prior, ensemble", "v4_ens", "v4_ens_np"), ("Cả nhóm 
             ("Thêm láng giềng khi đã có phổ biến", "v4_ens", "v4_ens_pop"),
             ("5 seed, không prior", "ltr_v4_np", "ltr_ft_nliFT"), ("Ensemble so với LightGBM, không prior", "v4_ens_np", "ltr_v4_np"),
             ("Ensemble so với LightGBM, có prior", "v4_ens", "ltr_v4"), ("Cả tầng v4", "v4_ens", "ltr_ft_nliFT"),
-            ("LLM rerank (qwenft)", "v4_ens_qft", "v4_ens")]
+            ("LLM rerank (qwenft)", "v4_ens_qft", "v4_ens"), ("Lượt gộp cuối so với `mt2`", "final", "mt2"), ("Lượt gộp cuối so với `br_s10`", "final", "br_s10"),
+            ("`mlft_full` so với `mlft`", "mlft_full", "mlft")]
 out += ["## P2. Task 1: so sánh ghép cặp", "", table(["So sánh", "Mới − mốc", "Δ AR", "Δ DE", "Δ TB"], [
     [label, f"`{a}` − `{b}`", *mean_diff(T1[a] - T1[b])[0]] for label, a, b in T1_PAIRS if a in T1 and b in T1]), ""]
 
-if {"v4_ens", "v4_ens_np"} <= set(T1):
+if main == "v4_ens" and "v4_ens_np" in T1:
     g = gold[(gold["experiment"] == main) & (gold["lang"] == "ar")]
     folds = g.groupby("abstract_id")["fold"].agg(set)
     evident = g[g["gold"] != LABELS[2]]
@@ -130,11 +131,12 @@ T2_PAIRS = [("`stack` so với `nliFT` (hiệu chỉnh trên train)", "v4_ens", 
             ("`stack` so với `nliFT` (hiệu chỉnh lồng fold)", "v4_ens", "v4_ens_nliFT_nested"),
             ("NLI fine-tune so với zero-shot (lồng fold)", "v4_ens_nliFT_nested", "v4_ens_nli0_nested"),
             ("Thêm LLM vào `stack`", "v4_ens_llm", "v4_ens"), ("Prior, cùng `stack`", "v4_ens", "v4_ens_np"),
-            ("qwenft, cùng `stack`", "v4_ens_qft", "v4_ens")]
+            ("qwenft, cùng `stack`", "v4_ens_qft", "v4_ens"), ("Nhãn từ Qwen3.5-9B, cùng thứ hạng `mlft`", "final", "mlft"),
+            ("Lượt gộp cuối so với `mt2`", "final", "mt2")]
 out += ["## P4. Task 2 e2e: so sánh ghép cặp", "", table(["So sánh", "Δ AR", "Δ DE", "Δ TB"], [
     [label, *t2_diff(a, b)] for label, a, b in T2_PAIRS if a in CM and b in CM]), ""]
 
-out += ["## P5. Cặp gold bị mất ở đâu (`v4_ens`)", ""]
+out += [f"## P5. Cặp gold bị mất ở đâu (`{main}`)", ""]
 g = gold[gold["experiment"] == main].copy()
 g["stage"] = pd.cut(g["rank"].fillna(10**6).astype("int64"), [0, 10, 30, 10**5, 10**7], labels=["Top 10", "Hạng 11–30", "Hạng > 30", "Ngoài pool"])
 rows = []
@@ -144,7 +146,7 @@ for lang in ("ar", "de"):
         rows.append([f"{lang.upper()} {short}", len(part), *[f"{v:.1%}" for v in part["stage"].value_counts(normalize=True, sort=False)]])
 out += [table(["Nhóm", "Số cặp", "Top 10", "Hạng 11–30", "Hạng > 30", "Ngoài pool"], rows), ""]
 
-out += ["## P6. Task 2: lỗi theo nhãn (`v4_ens`, chỉ các cặp gold đã vào top 10)", ""]
+out += [f"## P6. Task 2: lỗi theo nhãn (`{main}`, chỉ các cặp gold đã vào top 10)", ""]
 rows = []
 for lang in ("ar", "de"):
     for label, short in zip(LABELS, SHORT):
@@ -162,7 +164,7 @@ out += ["Trần của bộ gán nhãn: macro-F1 e2e nếu mọi cặp trong top 
 
 s = T1[main]
 valid = ~np.isnan(s[:, 0])
-out += ["## P7. AR so với DE trên cùng claim (`v4_ens`)", "",
+out += [f"## P7. AR so với DE trên cùng claim (`{main}`)", "",
         f"Δ T1 (AR − DE): {ci(np.mean(s[valid, 0] - s[valid, 1]), WEIGHTS[:, valid] @ (s[valid, 0] - s[valid, 1]) / WEIGHTS[:, valid].sum(1))}", ""]
 wide = g[g["gold"] != LABELS[2]].pivot(index=["claim_id", "abstract_id"], columns="lang", values="stage").astype(str)
 tab = pd.crosstab(wide["ar"], wide["de"])

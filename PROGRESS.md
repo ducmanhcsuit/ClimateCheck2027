@@ -2783,3 +2783,424 @@ Quy ước: mỗi lần có kết quả submission hoặc người dùng báo k�
 - **Quyết định:** không đổi. `mlft` đã được đưa vào lượt gộp cuối theo OOF trước khi có điểm này; điểm test không dùng để chọn.
 - **Bảng xếp hạng:** trong ảnh, dấu ✓ nằm ở `t2_q9` (1184151, 0.4764), nên nhiều khả năng bảng đang hiện bài đó chứ không phải `mlft`.
 - **Chưa biết:** T1 DE và T2 trên test của `mt2_de`, `mt2`; T2 trên test của `t2_q9`.
+
+## 2026-12-26 — Đăng ký trước: `mlft_full`, ghép `mlft` với scorer của `mt2_full`, trên `E4`
+
+- **Nguồn:** câu hỏi của người dùng sau khi có điểm test của `mlft` (0.4931) và `mt2_full` (0.4855). **Ý tưởng nảy ra sau khi thấy điểm test,** nên phải nêu điều này nếu dùng trong paper. Ghi trước khi có bất kỳ số OOF nào của phép ghép.
+- **`mlft_full`:** `mlft` thêm nhóm feature `mt2_full` (BGE, BGE tinh chỉnh, NLI, Qwen3-Reranker-4B trên bản dịch AR thứ hai); cùng pool, fold, nhãn, 10 seed cộng logreg.
+- **Quy tắc nhận:** so với `mlft`, Δ T1 AR có CI 95% trên 0 và T1 DE không giảm quá 0.003 (như quy tắc cũ của `mt2_full`). Một lần chạy, không đổi seed hay ngưỡng.
+- **Quan hệ với lượt gộp cuối:** không đổi quy tắc của `final`. Nếu `mlft_full` đạt, nó được báo là kết quả riêng, đánh dấu là phép so đặt ra sau khi thấy điểm test.
+- **Chi phí:** cache của kernel 08 còn điểm `bge0_mt2`, `bgeft_mt2`, `nli0_mt2`, `nliFT_mt2`, `qwen4_mt2` (đã liệt kê tệp, chưa chạy để xác nhận khóa cache khớp), nên ước lượng chủ yếu là bước học ranker.
+- **Trạng thái:** đề xuất, chưa cài.
+
+## 2026-12-26 — Đính chính: phiên B chưa chạy song song với phiên C
+
+- Lúc 13:09 kernel phiên B vẫn ở trạng thái `QUEUED` trong khi phiên C đang chạy. Nhiều khả năng Kaggle chỉ cho một phiên GPU loại này chạy mỗi lúc (chưa kiểm chứng), nên phiên B sẽ bắt đầu sau khi phiên C xong. Quy tắc và mã không đổi.
+
+## 2026-12-26 — v5.9.0 phiên C trên `E4`: `t2_strong` (Qwen3-14B NF4) KHÔNG ĐẠT (Δ T2 e2e TB +0.0037, CI 95% [−0.0037, +0.0110])
+
+- **Nguồn kết quả:** notebook 08 trên Kaggle (kernel riêng tư phiên C, đẩy 10:18, xong 14:04; pipeline 3,1 giờ), RUN_ID `cc27-v5.9.0-E4-20261226T035413066268Z`, gói kết quả sha256 `b25e5a4b…`. Chưa nộp Codabench.
+- **Cấu hình:** thứ hạng của `mt2`; trong stack, xác suất của Qwen3-14B (NF4, bản NLLB trong prompt, zero-shot) thay Qwen3-4B. Mọi thứ khác giữ nguyên.
+
+| T2 e2e OOF | AR | DE | TB |
+|---|---|---|---|
+| `mt2` (Qwen3-4B) | 0.5300 | 0.5416 | 0.5358 |
+| `t2_strong` (Qwen3-14B) | 0.5356 | 0.5433 | 0.5394 |
+| `t2_q9` (Qwen3.5-9B, bản dịch Claude; phiên A) | 0.5473 | 0.5505 | 0.5489 |
+
+| Δ, CI 95% | AR | DE | TB |
+|---|---|---|---|
+| **`t2_strong` − `mt2` (quy tắc)** | +0.0056 [−0.0036, +0.0150] | +0.0017 [−0.0081, +0.0117] | **+0.0037 [−0.0037, +0.0110]** |
+| `t2_q9` − `t2_strong` (mô tả) | +0.0118 [+0.0019, +0.0217] | +0.0072 [−0.0024, +0.0168] | +0.0095 [+0.0016, +0.0174] |
+
+- **Áp quy tắc:** CI chứa 0: **KHÔNG ĐẠT**. Không thử mô hình hay prompt khác, như đã đăng ký.
+- **Zero-shot trên cặp có nhãn (AR / DE):** 4B 0.6088 / 0.6307; 14B 0.6108 / 0.6152. Bản 14B không rõ ràng tốt hơn ngay cả khi đứng riêng.
+- **Kiểm tra:** mốc `mt2` khớp; 15 thí nghiệm chung trùng phiên A ở T1 và T2; tính lại CI từ `oof_gold` cho cùng kết luận.
+- **Quyết định:** bộ gán nhãn của lượt gộp cuối là `t2_q9`.
+- **Giới hạn:** 14B khác 4B ở cả cỡ, bản huấn luyện và lượng tử hóa, nên không viết "mô hình lớn hơn không giúp". `t2_q9` khác `t2_strong` ở mô hình, lượng tử hóa và bản dịch trong prompt, nên không quy hiệu số cho một yếu tố.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật; không nộp. Phiên B đã bắt đầu chạy sau khi phiên C xong.
+
+## 2026-12-26 — v5.10.0: notebook 08 thêm lượt gộp cuối `final` và `mlft_full` (đã cài đặt · mock-test)
+
+- **Nguồn:** hai mục đăng ký trước cùng ngày. Viết khi **chưa** có kết quả phiên B; `t2_strong` đã biết là không đạt, nên bộ gán nhãn là `t2_q9`.
+- **Thay đổi:** `RUN_FINAL` (`""` · `"mlft"` · `"mlft_combo"`) và `RUN_MLFT_FULL`, mặc định tắt. Phiên D: combo không đạt; phiên E: combo đạt. Cả hai kèm `mlft_full` để chỉ tốn một lượt Kaggle. Ở phiên E có thêm `final_mlft` (thứ hạng `mlft`, nhãn `t2_q9`) cho trường hợp T1 TB của phần gộp thấp hơn `mlft`.
+- **`t2_q9.json`:** đóng gói lại, thêm 433 cặp test (tổng 10.958 cặp). Khi thiếu cặp, notebook chỉ bỏ thí nghiệm bị thiếu, không bỏ mọi thí nghiệm dùng tệp này.
+- **Kiểm tra (dữ liệu giả, CPU):** 15 thí nghiệm cũ trùng v5.9.0 (0 chỗ khác); phiên D và E chạy hết; `tests/mock/test_final.py`, `test_t2_q9.py`, `test_twopass.py` đạt. Mock bắt được hai lỗi trước khi lên Kaggle: `final` định nghĩa trước khi áp CONFIG, và bước rerank hai lượt không dọn được bộ nhớ đệm prior của `mt2_de`.
+- **Rủi ro:** ở phiên E, top 10 test mới có thể có cặp chưa chấm bằng Qwen3.5-9B; khi đó phải chấm bù tại máy rồi chạy lại.
+- **Gói đẩy:** sha256 bắt đầu `7dcd7b2f` (D), `f1511092` (E); input lấy output của kernel phiên A.
+- **Trạng thái:** đã cài đặt, mock-test; chưa chạy Kaggle.
+
+## 2026-12-26 — `q4ft` (tinh chỉnh LLM 4B bằng nhãn train cho Task 2): KHÔNG ĐẠT cả hai phép so (F1 −0.0011, F2 +0.0014)
+
+- **Nguồn kết quả:** chạy trên GPU của máy (12:10–15:01) theo mục đăng ký trước cùng ngày. Không phải submission. 5 fold, 4.792–4.854 cặp học mỗi fold, khoảng 30 phút học và 5 phút chấm mỗi fold; VRAM đỉnh 4,8 GB. Báo cáo: `outputs/llm_gate/t2/report_q4ft.log` (không vào git).
+
+| Bộ gán nhãn trong stack tại máy | T2 e2e AR | DE | TB |
+|---|---|---|---|
+| `q4c` (4B zero-shot, bản dịch Claude) | 0.5314 | 0.5341 | 0.5328 |
+| `q4ft` (4B tinh chỉnh) | 0.5338 | 0.5345 | 0.5342 |
+| `q9c` (9B zero-shot, đang chọn) | 0.5402 | 0.5477 | 0.5439 |
+| `q9c+q4c` | 0.5418 | 0.5456 | 0.5437 |
+| `q9c+q4ft` | 0.5412 | 0.5445 | 0.5428 |
+
+| Phép so, CI 97,5% | AR | DE | TB |
+|---|---|---|---|
+| **F1** `q9c+q4ft` − `q9c` | +0.0011 [−0.0056, +0.0080] | −0.0032 [−0.0103, +0.0036] | **−0.0011 [−0.0059, +0.0036]** |
+| **F2** `q4ft` − `q4c` | +0.0024 [−0.0074, +0.0119] | +0.0004 [−0.0098, +0.0108] | **+0.0014 [−0.0069, +0.0095]** |
+| Mô tả: `q9c+q4c` − `q9c` | +0.0016 [−0.0047, +0.0081] | −0.0021 [−0.0090, +0.0047] | −0.0002 [−0.0049, +0.0044] |
+| Mô tả: `q9c+q4ft` − `q9c+q4c` | −0.0006 [−0.0053, +0.0042] | −0.0012 [−0.0076, +0.0053] | −0.0009 [−0.0052, +0.0034] |
+
+- **Áp quy tắc:** cả hai CI chứa 0: **KHÔNG ĐẠT**. Không đề xuất đo trên `E4`; giữ `t2_q9`.
+- **Khi đứng riêng** (macro-F1 trên cặp có nhãn, AR / DE): `q4c` 0.6192 / 0.6347, `q4ft` 0.6291 / 0.6387, `q9c` 0.6641 / 0.6563. Mức nhỉnh hơn của `q4ft` không có CI, chỉ mô tả. Tỷ lệ đoán "Supports" tăng từ 42% lên 54%, "Refutes" giảm từ 22% xuống 12%.
+- **Được viết:** với công thức này, không phát hiện được mức tăng Task 2 khi học trên nhãn train. **Không được viết** "tinh chỉnh LLM không giúp": một công thức, một seed, một cỡ mô hình, không tune; loss không cân bằng lớp có thể là nguyên nhân (chưa kiểm chứng).
+- **Quyết định:** không thử biến thể khác để tìm kết quả đạt; dừng hướng này.
+- **Mã:** `scripts/llm_gate/t2_ft.py`. **Trạng thái:** đã đo trên train OOF tại máy; không cài, không nộp.
+
+## 2026-12-26 — Đăng ký trước: ba thí nghiệm tại máy trong lúc chờ phiên B (`t2_dec`, `q9p`, `mlft2`)
+
+- **Nguồn:** người dùng yêu cầu thử phương án khác trong lúc phiên B chạy. Ghi **trước khi viết mã và trước mọi số**. Không thí nghiệm nào ảnh hưởng quy tắc của `final`.
+- **Dữ liệu chung:** 6.046 cặp train có nhãn (Task 2) hoặc pool A (Task 1); 5 fold theo `claim_id`; bootstrap theo claim 10.000 lần, AR và DE của cùng claim đi cùng nhau, seed 27.
+- **`t2_dec`, cho stack Task 2 hướng đúng metric e2e.** Mốc: stack `q9c` tại máy, thứ hạng `mt2`. Vì sao: stack học trên mọi cặp có nhãn, nhưng e2e chỉ dùng nhãn đoán của cặp trong top 10 (40% số cặp); trong top 10, stack gán đúng S/R khoảng 0.84 nhưng NEI chỉ khoảng 0.39.
+  - **D1 `bias`:** cộng độ lệch vào log xác suất của S và R trước khi lấy argmax. Lưới −1,5 đến 1,5, bước 0,25 cho mỗi lớp, chung cho hai ngôn ngữ. Chọn bằng CV lồng trong 4 fold học theo macro-F1 e2e TB; hòa thì lấy độ lệch nhỏ nhất.
+  - **D2 `top10`:** chỉ học stack trên cặp trong top 10; mọi thứ khác giữ nguyên.
+- **`q9p`, đảo thứ tự đáp án.** Qwen3.5-9B như `q9c`, nhưng thứ tự là A = NEI, B = Refutes, C = Supports. Trung bình log xác suất với `q9c` rồi chuẩn hóa lại thành `q9sym`. **D3:** stack `q9sym` − stack `q9c`.
+- **Quy tắc D1, D2, D3:** Δ T2 e2e TB có CI 98,3% trên 0 (chia 3 phép so) và không ngôn ngữ nào giảm quá 0.003.
+- **`mlft2`, gộp hai seed tinh chỉnh.** `mt2_de` + 4 cột MiniLM tính từ trung bình điểm của hai bản tinh chỉnh có sẵn (seed 27 và 127). Mốc là trung bình T1 từng claim của hai bản `mlft` một seed, để không phụ thuộc seed nào may mắn. **M1:** Δ T1 TB có CI 95% trên 0, không ngôn ngữ nào giảm quá 0.003.
+- **Khi đạt:** chỉ đề xuất đo trên `E4` với quy tắc riêng. Không đạt: dừng, không thử biến thể.
+- **Giới hạn biết trước:** các cặp và claim này đã dùng cho nhiều phép so; stack tại máy thiếu NLI và reranker ở 40% số cặp; D1 phụ thuộc tỷ lệ nhãn của train, có thể khác test.
+- **Mã:** `scripts/llm_gate/t2_dec.py`, `scripts/rerank_trial/mlft2.py`. **Trạng thái:** đề xuất, chưa đo.
+
+## 2026-12-26 — v5.9.0 phiên B trên `E4`: `mt2_combo` KHÔNG ĐẠT (Δ T1 TB +0.0025, CI 90% [−0.0017, +0.0067])
+
+- **Nguồn kết quả:** notebook 08 trên Kaggle (kernel riêng tư phiên B, xong 16:15; pipeline 3,0 giờ), RUN_ID `cc27-v5.9.0-E4-20261226T061538083679Z`, gói kết quả sha256 `d3b3fdbc…`. Chưa nộp Codabench.
+- **Cấu hình:** `mt2` thêm feature `qwenft` (`mt2_combo_q`), rồi rerank hai lượt (`mt2_combo`); 10 seed.
+
+| Cấu hình | T1 OOF AR / DE | T2 e2e AR / DE |
+|---|---|---|
+| `mt2` | 0.4179 / 0.4334 | 0.5300 / 0.5416 |
+| `mt2_combo_q` | 0.4159 / 0.4361 | 0.5254 / 0.5374 |
+| `mt2_combo` | 0.4179 / 0.4384 | 0.5270 / 0.5403 |
+
+| Δ T1, CI 90% | AR | DE | TB |
+|---|---|---|---|
+| **`mt2_combo` − `mt2` (quy tắc)** | −0.0000 [−0.0057, +0.0058] | +0.0051 [−0.0004, +0.0105] | **+0.0025 [−0.0017, +0.0067]** |
+| `mt2_combo_q` − `mt2` (mô tả) | −0.0020 [−0.0074, +0.0034] | +0.0027 [−0.0026, +0.0081] | +0.0004 [−0.0038, +0.0045] |
+| `mt2_combo` − `mt2_combo_q` (mô tả) | +0.0020 [−0.0023, +0.0062] | +0.0024 [−0.0019, +0.0066] | +0.0022 [−0.0010, +0.0053] |
+
+- **Áp quy tắc:** CI 90% chứa 0: **KHÔNG ĐẠT**. Không nới ngưỡng, không thử riêng từng phần.
+- **Kiểm tra:** mốc `mt2` khớp; 15 thí nghiệm chung trùng phiên A ở T1 từng claim và T2; CI tính lại từ manifest cho cùng kết luận.
+- **Quyết định:** `combo` không vào lượt gộp cuối; `final` = thứ hạng `mlft` + nhãn `t2_q9`.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật; không nộp.
+
+## 2026-12-26 — Đẩy notebook 08 v5.10.0 phiên D lên Kaggle: lượt gộp cuối `final` và `mlft_full` (đang chạy)
+
+- **Nguồn:** đẩy bằng Kaggle CLI ngay sau khi áp quy tắc cho phiên B. Kernel riêng tư `climatecheck-2027-08-v5-10-0-phien-d`, bản 1, T4 x2, `PHIEN = "D"`, sha256 bắt đầu `7dcd7b2f`; cache lấy từ output của kernel phiên A.
+- **Phép so và quy tắc:** như hai mục đăng ký trước cùng ngày. T1 của `final` đã biết từ phiên A, nên phần mới chỉ là T2 của `final` và toàn bộ `mlft_full`.
+- **Trạng thái:** đang chạy, chưa có kết quả.
+
+## 2026-12-26 — `mlft2` (gộp hai seed tinh chỉnh MiniLM): KHÔNG ĐẠT (Δ T1 TB −0.0002, CI 95% [−0.0031, +0.0026])
+
+- **Nguồn kết quả:** chạy tại máy (16:15–16:18) theo mục đăng ký trước cùng ngày. Không phải submission. Báo cáo: `outputs/rerank_trial/mlft2/report.log` (không vào git).
+
+| T1 OOF, pool A | AR | DE | TB |
+|---|---|---|---|
+| `mlft` seed 27 | 0.3940 | 0.4294 | 0.4117 |
+| `mlft` seed 127 | 0.3911 | 0.4310 | 0.4111 |
+| Trung bình hai bản một seed (mốc) | 0.3926 | 0.4302 | 0.4114 |
+| `mlft2` | 0.3941 | 0.4282 | 0.4112 |
+| **M1** `mlft2` − mốc, CI 95% | +0.0015 [−0.0024, +0.0052] | −0.0019 [−0.0062, +0.0022] | **−0.0002 [−0.0031, +0.0026]** |
+
+- **Áp quy tắc:** CI chứa 0: **KHÔNG ĐẠT**. Giữ `mlft` một seed, không thử biến thể khác.
+- **Trạng thái:** đã đo trên train OOF tại máy; không cài, không nộp.
+
+## 2026-12-26 — `t2_dec` và `q9p`: D1, D2, D3 đều KHÔNG ĐẠT; đáp án zero-shot của LLM phụ thuộc mạnh vào thứ tự lựa chọn
+
+- **Nguồn kết quả:** chạy tại máy (`q9p` xong lúc 16:48) theo mục đăng ký trước cùng ngày. Không phải submission. Báo cáo: `outputs/llm_gate/t2/report_dec.log` (không vào git).
+- **Phương pháp:** đúng như đăng ký; mốc dựng lại khớp lượt trước (0.5402 / 0.5477). `q9p` chấm đủ 6.046 cặp, cùng mô hình, server và cách cắt abstract như `q9c`, chỉ đổi thứ tự đáp án (A = NEI, B = Refutes, C = Supports).
+
+| Stack tại máy, thứ hạng `mt2` | T2 e2e AR | DE | TB | Trong top 10, gán đúng S / R / NEI |
+|---|---|---|---|---|
+| `q9c` (mốc) | 0.5402 | 0.5477 | 0.5439 | 0.840 / 0.839 / 0.388 |
+| D1 `bias` | 0.5452 | 0.5481 | 0.5467 | 0.927 / 0.778 / 0.263 |
+| D2 `top10` | 0.5315 | 0.5285 | 0.5300 | 0.752 / 0.768 / 0.563 |
+| `q9p` (mô tả) | 0.5419 | 0.5453 | 0.5436 | 0.863 / 0.849 / 0.335 |
+| D3 `q9sym` | 0.5408 | 0.5475 | 0.5441 | 0.846 / 0.849 / 0.370 |
+
+| Δ so với `q9c`, CI 98,3% | AR | DE | TB |
+|---|---|---|---|
+| **D1** | +0.0051 [−0.0049, +0.0152] | +0.0004 [−0.0111, +0.0110] | **+0.0027 [−0.0056, +0.0111]** |
+| **D2** | −0.0087 [−0.0197, +0.0013] | −0.0192 [−0.0317, −0.0074] | **−0.0139 [−0.0236, −0.0053]** |
+| **D3** | +0.0006 [−0.0048, +0.0063] | −0.0002 [−0.0062, +0.0063] | **+0.0002 [−0.0039, +0.0046]** |
+
+- **Áp quy tắc:** cả ba **KHÔNG ĐẠT**; D2 kém mốc rõ. Không đề xuất đo trên `E4`, không thử biến thể khác; giữ `t2_q9`.
+- **Quan sát thêm (không đăng ký, không có CI), khi LLM đứng riêng:** đảo thứ tự thì đáp án chỉ trùng ở 64,7% số cặp. Tỷ lệ đoán S / R / NEI đổi từ 0.396 / 0.176 / 0.428 sang 0.712 / 0.164 / 0.125 (nhãn thật 0.463 / 0.149 / 0.388); macro-F1 AR / DE từ 0.6641 / 0.6563 xuống 0.5619 / 0.5850. Mọi cặp đổi đáp án đều đổi về phía lựa chọn đứng sau trong prompt mới. Xác suất của hai lượt vẫn tương quan 0.82–0.91, và stack cho điểm gần như nhau.
+- **Được viết:** với mô hình này, macro-F1 zero-shot phụ thuộc mạnh vào thứ tự đáp án, còn khi đưa xác suất vào stack thì không phát hiện được khác biệt. **Không được viết** rằng mô hình khác cũng vậy, hay stack hoàn toàn không bị ảnh hưởng: mới thử một mô hình và hai thứ tự.
+- **Hệ quả:** không dùng riêng macro-F1 zero-shot để so các LLM hoặc prompt; so qua stack.
+- **Mã:** `scripts/llm_gate/t2_dec.py`, `t2_dec.sh`. **Trạng thái:** đã đo trên train OOF tại máy; không cài, không nộp.
+
+## 2026-12-26 — Đăng ký trước: `opt_order`, thiên lệch vị trí đáp án của LLM khi gán nhãn Task 2 (đo tại máy)
+
+- **Nguồn:** vòng lặp nghiên cứu tại máy. Ghi **trước khi viết mã và trước mọi số mới**. Lấp giới hạn của `q9p`: mới thử một mô hình và hai thứ tự.
+- **Mục đích:** tư liệu cho paper về độ tin của macro-F1 zero-shot. **Không** dùng để chọn cấu hình, không ảnh hưởng `final`.
+- **Dữ liệu:** một nửa số claim train có nhãn, rút theo `claim_id` bằng seed 27; mọi cặp AR và DE của các claim đó. Bản dịch, mẫu prompt và cách cắt abstract như `q9c`/`q4c`.
+- **Mô hình:** Qwen3-4B-Instruct-2507 Q8_0 và Qwen3.5-9B Q4_K_M. Mỗi mô hình chấm đủ 6 hoán vị của (Supports, Refutes, NEI). Dùng lại `q4c`, `q9c` (thứ tự S-R-N) và `q9p` (N-R-S).
+- **O1 (chính, từng mô hình):** tỷ lệ chọn đáp án ở vị trí C trừ tỷ lệ chọn vị trí A, trung bình trên 6 hoán vị, rồi trung bình AR và DE. Mỗi nhãn đứng ở mỗi vị trí đúng hai lần, nên mô hình không thiên lệch vị trí cho kết quả 0. CI 97,5% (hai mô hình), bootstrap 10.000 lần theo claim, seed 27. CI không chứa 0: có thiên lệch vị trí.
+- **O2 (phụ, từng mô hình):** macro-F1 TB của trung bình log xác suất 6 thứ tự, trừ trung bình macro-F1 của 6 thứ tự đơn. CI 97,5%.
+- **Mô tả, không CI:** macro-F1 từng thứ tự, khoảng cao nhất trừ thấp nhất, tỷ lệ cặp cho cùng một nhãn ở cả 6 thứ tự, và số thứ tự mà 9B hơn 4B.
+- **Giới hạn biết trước:** đã thấy `q9c` và `q9p`, nên O1 của 9B không phải phép thử độc lập; chỉ 4B là mới. Hai mô hình cùng họ Qwen, khác cả cỡ lẫn mức lượng tử hóa, nên không quy khác biệt cho riêng cỡ. Một mẫu prompt.
+- **Mã:** `scripts/llm_gate/opt_order.py`, `opt_order.sh`. **Trạng thái:** đề xuất, chưa đo.
+
+## 2026-12-26 — v5.11.0: hai notebook riêng cho `llm_rel` (09) và `mt2_br` (10) (đã cài đặt · mock-test)
+
+- **Nguồn:** người dùng yêu cầu xuất hai notebook để tự chạy. Quy tắc nhận giữ nguyên như đăng ký ngày 2026-12-24; nền và mốc đều là `mt2`, pool `E4`. Notebook 08 không đổi.
+- **Chốt trước khi có số, `llm_rel`:** mô hình Qwen3-14B NF4 (revision `40c06982`), chấm lại 400 cặp của cổng. Cổng đạt khi xác suất thắng ≥ 0.60 và cận dưới CI 90% > 0.55; không đạt thì notebook tự dừng, không thử mô hình khác để chọn. Đạt thì chấm top 30 theo điểm giai đoạn một (57.360 cặp), thêm 4 cột vào ranker.
+- **Chốt trước khi có số, `mt2_br`:** RM3, SPLADE, ColBERTv2, jina, Qwen3-Embedding chạy trên bản dịch AR thứ hai, mỗi nhánh 3 cột (tổng 15). Claim Đức chép giá trị cũ. Pool và feature cũ giữ nguyên.
+- **Biết trước:** Qwen3.5-9B đã không đạt cổng này và Opus 5.6 chỉ đạt sát ngưỡng; sàng lọc `mt2_br` trên pool A không đạt, sát ngưỡng.
+- **Kiểm tra (dữ liệu giả, CPU):** cả hai chạy hết; 12 thí nghiệm chung trùng notebook 08 trên cùng Input; quy tắc khớp phép tính lại; cổng không đạt thì dừng sạch, không tạo ZIP. Trên số liệu thật, công thức cổng cho lại đúng kết quả của Opus 5.6 và Qwen3.5-9B, 400 prompt trùng từng ký tự với lượt chấm tại máy.
+- **Chưa kiểm chứng:** Qwen3-14B NF4 với mã mới trên GPU thật, bước truy hồi trên vector thật, và mọi thời gian (ước lượng: 09 là 15–25 phút nếu dừng ở cổng, 8–11 giờ nếu qua; 10 là 2–3 giờ).
+- **Mã:** `src/climatecheck/rerank/run_llm_rel.py`, `run_mt2_br.py`, `src/climatecheck/retrieval/mt2_branches.py`; test `tests/mock/run_extra.py`, `test_extra.py`. sha256 notebook bắt đầu `7423ecd8` (09), `001abd8f` (10).
+- **Trạng thái:** đã cài đặt, mock-test; chưa chạy Kaggle, chưa nộp.
+
+## 2026-12-26 — `opt_order`: cả hai LLM đều thiên về đáp án đứng cuối (chênh lệch C − A: 4B +0.106, 9B +0.255)
+
+- **Nguồn kết quả:** chạy tại máy (17:25–18:50) theo mục đăng ký trước cùng ngày. Không phải submission. 390 claim, 3.054 cặp train có nhãn; 6 thứ tự × 2 mô hình. Báo cáo: `outputs/llm_gate/t2/report_order.log` (không vào git). Macro-F1 và O1 đã tính lại bằng mã riêng, khớp.
+
+| Macro-F1 zero-shot TB (AR, DE) theo thứ tự đáp án | S-R-N | S-N-R | R-S-N | R-N-S | N-S-R | N-R-S | Cao nhất − thấp nhất |
+|---|---|---|---|---|---|---|---|
+| Qwen3-4B Q8_0 | 0.6064 | 0.5930 | 0.5877 | 0.5837 | 0.5665 | 0.5546 | 0.0518 |
+| Qwen3.5-9B Q4_K_M | 0.6484 | 0.5738 | 0.6529 | 0.5823 | 0.5978 | 0.5908 | 0.0791 |
+
+| CI 97,5% | AR | DE | TB |
+|---|---|---|---|
+| **O1** 4B, vị trí C − A | +0.1084 [+0.0937, +0.1236] | +0.1034 [+0.0896, +0.1178] | **+0.1059 [+0.0935, +0.1189]** |
+| **O1** 9B, vị trí C − A | +0.2558 [+0.2313, +0.2804] | +0.2533 [+0.2292, +0.2780] | **+0.2546 [+0.2318, +0.2774]** |
+| O2 4B, gộp 6 thứ tự − trung bình thứ tự đơn | +0.0101 [+0.0001, +0.0201] | −0.0025 [−0.0109, +0.0061] | +0.0038 [−0.0032, +0.0109] |
+| O2 9B | +0.0301 [+0.0141, +0.0462] | +0.0501 [+0.0346, +0.0658] | +0.0401 [+0.0275, +0.0526] |
+
+- **Theo quy tắc:** có thiên lệch vị trí ở cả hai mô hình. O1 của 4B là phép thử mới; O1 của 9B không độc lập vì đã thấy hai thứ tự trước đó.
+- **Mô tả:** trung bình 6 thứ tự, vị trí A/B/C được chọn 0.278 / 0.337 / 0.384 (4B) và 0.228 / 0.290 / 0.482 (9B). Cùng một nhãn ở cả 6 thứ tự: 73,2% (4B), 55,5% (9B). 9B hơn 4B ở 4/6 thứ tự: chỉ đổi thứ tự đáp án là đủ đảo thứ hạng hai mô hình. Gộp 6 thứ tự của 9B (AR 0.6335, DE 0.6620) không hơn thứ tự đơn tốt nhất về TB (0.6478 so với 0.6529).
+- **Được viết:** trên dữ liệu này, với một mẫu prompt và hai mô hình Qwen, macro-F1 zero-shot đổi 0.05–0.08 chỉ do thứ tự đáp án; so LLM bằng một thứ tự là không đủ. **Không được viết** "mô hình lớn hơn thiên lệch hơn" (hai mô hình khác cả đời và mức lượng tử hóa), hay "điểm stack bị ảnh hưởng" (D3 không phát hiện khác biệt giữa hai thứ tự khi vào stack).
+- **Hệ quả:** không đổi cấu hình. Thứ tự S-R-N của `t2_q9` đã cố định từ trước, không chọn lại theo bảng này.
+- **Trạng thái:** đã đo trên train tại máy; không cài, không nộp.
+
+## 2026-12-26 — Đăng ký trước: `ftview`, tinh chỉnh MiniLM trên bản Claude so với bản NLLB, ba seed mỗi bên (pool A)
+
+- **Nguồn:** vòng lặp nghiên cứu tại máy. Ghi **trước khi học ba bản mới và trước mọi số của chúng**. Lấp chỗ hở của L30: đối chứng NLLB mới có một seed (`mlft` − `mlft_nllb` TB +0.0019, CI 95% chứa 0).
+- **Phương pháp:** công thức `mlft` giữ nguyên, chỉ đổi seed tinh chỉnh và bản dịch dùng để học và chấm. Claude: seed 27, 127 (có sẵn), 227 (mới). NLLB: seed 27 (có sẵn), 127, 227 (mới). Lấy trung bình T1 từng claim của ba seed ở mỗi bên. Cùng 10 seed LightGBM cộng logreg, 5 fold, bootstrap 10.000 lần theo claim.
+- **Hai phép so, CI 97,5% (chia 2), xét T1 TB:**
+  - **V1 đứng riêng:** MiniLM tinh chỉnh trên Claude − trên NLLB.
+  - **V2 trong ensemble:** `mlft` − `mlft_nllb`; cả hai đều thêm 4 cột vào `mt2_de`.
+- **Cách đọc chốt trước:** V1 trên 0: được viết rằng bộ chấm tinh chỉnh đứng riêng được lợi từ bản dịch tốt. V2 trên 0: được viết rằng lợi ích đó còn trong ensemble. V2 chứa 0: chỉ viết là chưa phát hiện được khác biệt khi vào ensemble, kèm CI; không viết là hai bản như nhau. **Dừng ở ba seed**, dù kết quả thế nào.
+- **Mô tả, CI 95%:** `mlft_nllb` (TB ba seed) − `mt2_de`; `mlft` (TB ba seed) − `mt2_de`.
+- **Giới hạn biết trước:** đã thấy ba trong sáu bản, nên đây là tăng độ chính xác, không phải phép thử độc lập; cùng claim, cùng pool; bản dịch dùng cả khi học lẫn khi chấm nên không tách được hai vai trò. CI theo claim không tính dao động theo seed.
+- **Không ảnh hưởng `final`** hay cấu hình nộp. **Mã:** `scripts/rerank_trial/ftview.py`, dùng lại `minilm_ft.sh`. **Trạng thái:** đề xuất, chưa đo.
+
+## 2026-12-26 — v5.10.0 phiên D trên `E4`: `final` ĐẠT (cấu hình chính mới), `mlft_full` ĐẠT (Δ T1 AR so với `mlft` +0.0079, CI 95% [+0.0013, +0.0144])
+
+- **Nguồn kết quả:** phiên Claude trên máy chạy notebook 08 trên Kaggle (kernel riêng tư phiên D, đẩy 16:16, xếp hàng hơn 2 giờ, xong trước 20:58), RUN_ID `cc27-v5.10.0-E4-20261226T112518166953Z`, gói kết quả sha256 `a0b1a1ca…`. **Chưa nộp Codabench.**
+- **Cấu hình:** pool `E4`, 5 fold, nhãn A, 10 seed LightGBM cộng logreg.
+  - `final`: thứ hạng của `mlft`, nhãn Task 2 từ stack dùng Qwen3.5-9B (`t2_q9`).
+  - `mlft_full`: `mlft` thêm BGE, BGE tinh chỉnh, NLI và Qwen3-Reranker-4B trên bản dịch AR thứ hai; nhãn Task 2 vẫn dùng Qwen3-4B.
+
+| Cấu hình | T1 OOF AR / DE | T2 e2e AR / DE |
+|---|---|---|
+| `mt2` | 0.4179 / 0.4334 | 0.5300 / 0.5416 |
+| `mlft` | 0.4227 / 0.4602 | 0.5328 / 0.5497 |
+| **`final`** | 0.4227 / 0.4602 | **0.5554 / 0.5661** |
+| **`mlft_full`** | **0.4306 / 0.4614** | 0.5344 / 0.5506 |
+
+| Δ, CI 95% (trừ dòng ghi khác) | AR | DE | TB |
+|---|---|---|---|
+| **T1 `final` − `mt2`, CI 90% (quy tắc)** | +0.0048 [−0.0008, +0.0108] | +0.0268 [+0.0172, +0.0363] | **+0.0158 [+0.0100, +0.0218]** |
+| **T1 `mlft_full` − `mlft` (quy tắc: AR)** | **+0.0079 [+0.0013, +0.0144]** | +0.0012 [−0.0034, +0.0058] | +0.0045 [+0.0005, +0.0086] |
+| T1 `mlft_full` − `mt2` (mô tả) | +0.0127 [+0.0050, +0.0206] | +0.0280 [+0.0164, +0.0403] | +0.0204 [+0.0128, +0.0282] |
+| T2 e2e `final` − `mlft` (mô tả) | +0.0226 [+0.0123, +0.0332] | +0.0164 [+0.0058, +0.0271] | +0.0195 [+0.0112, +0.0279] |
+| T2 e2e `final` − `mt2` (mô tả) | +0.0255 [+0.0129, +0.0382] | +0.0245 [+0.0095, +0.0393] | +0.0250 [+0.0143, +0.0359] |
+
+- **Áp quy tắc:** `final` **ĐẠT**, thay `mt2` làm cấu hình chính. `mlft_full` **ĐẠT** quy tắc riêng của nó.
+- **Phải nói rõ:**
+  - T1 của `final` đã biết từ phiên A, nên lượt này **không phải** một phép kiểm định T1 mới.
+  - Ý tưởng `mlft_full` nảy ra **sau khi thấy điểm test** của `mlft` và `mt2_full`; quy tắc chỉ ghi trước số OOF. Theo đăng ký, nó không thay `final`.
+  - Cùng nhóm feature đó thêm vào `mt2` thì không đạt (+0.0060 [−0.0010, +0.0128]). Hai mức tăng gần nhau, một bên qua ngưỡng, một bên không; **không được viết** rằng nó chỉ có ích khi có `mlft`.
+  - Mọi lựa chọn dùng cùng claim train, nên số OOF hơi lạc quan.
+- **Kiểm tra:** mốc `mt2` khớp; 21 thí nghiệm chung trùng tuyệt đối phiên A ở T1 và T2; CSV của `mlft` trùng phiên A; `final` cùng thứ hạng với `mlft`, khác 280/1.760 nhãn AR và 256/1.760 nhãn DE. Mỗi ZIP có 176 claim mỗi ngôn ngữ, mỗi claim 10 abstract không trùng. CI tính lại từ manifest (T1) và `oof_gold` (T2) cho cùng kết luận.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật; chưa nộp. ZIP ở `outputs/submissions-cc27-v5.10.0-E4-20261226T112518166953Z/`.
+
+## 2026-12-26 — `ftview`: bản dịch Claude giúp MiniLM tinh chỉnh khi đứng riêng (Δ T1 TB +0.0139), chưa phát hiện khác biệt khi vào ensemble (+0.0021, CI chứa 0)
+
+- **Nguồn kết quả:** chạy trên GPU của máy (19:55–22:03) theo mục đăng ký trước cùng ngày. Không phải submission. Pool A, OOF 5 fold, ba seed tinh chỉnh mỗi bên (27, 127, 227). Báo cáo: `outputs/rerank_trial/ftview_report.log` (không vào git). Mã báo cáo đã đối chiếu với số seed 27 ghi trước đó, khớp.
+
+| T1 TB (AR, DE) | Seed 27 | Seed 127 | Seed 227 | Trung bình |
+|---|---|---|---|---|
+| Đứng riêng, Claude | 0.3683 | 0.3715 | 0.3665 | 0.3688 |
+| Đứng riêng, NLLB | 0.3575 | 0.3535 | 0.3537 | 0.3549 |
+| Ensemble, Claude (`mlft`) | 0.4117 | 0.4111 | 0.4093 | 0.4107 |
+| Ensemble, NLLB (`mlft_nllb`) | 0.4098 | 0.4097 | 0.4061 | 0.4086 |
+
+| Δ T1 | AR | DE | TB |
+|---|---|---|---|
+| **V1** đứng riêng, Claude − NLLB, CI 97,5% | +0.0153 [+0.0035, +0.0272] | +0.0124 [+0.0001, +0.0247] | **+0.0139 [+0.0048, +0.0230]** |
+| **V2** ensemble, Claude − NLLB, CI 97,5% | +0.0022 [−0.0020, +0.0067] | +0.0021 [−0.0031, +0.0072] | **+0.0021 [−0.0014, +0.0057]** |
+| Mô tả: `mlft` − `mt2_de`, CI 95% | +0.0033 [−0.0027, +0.0095] | +0.0071 [+0.0012, +0.0131] | +0.0052 [+0.0006, +0.0099] |
+| Mô tả: `mlft_nllb` − `mt2_de`, CI 95% | +0.0011 [−0.0050, +0.0072] | +0.0050 [−0.0003, +0.0105] | +0.0031 [−0.0015, +0.0077] |
+
+- **Áp cách đọc đã chốt:** V1 trên 0: được viết rằng bộ chấm tinh chỉnh đứng riêng được lợi từ bản dịch tốt. V2 chứa 0: **chưa phát hiện được** khác biệt khi vào ensemble; không viết là hai bản như nhau.
+- **Không viết "tinh chỉnh cần bản dịch tốt":** MiniLM gốc đứng riêng cũng chênh gần bằng thế giữa hai bản dịch (0.3538 so với 0.3389, tức +0.0149). Lợi thế của bản dịch vì vậy không thấy tăng thêm khi tinh chỉnh (mô tả).
+- **Seed 227 của `mlft`:** riêng seed này so với `mt2_de`, CI 90%: TB +0.0039 [-0.0004, +0.0082]  t=1.48; theo quy tắc sàng lọc cũ là **KHÔNG ĐẠT**. Phải nêu cả ba seed; không chỉ báo hai seed đạt. Trung bình ba seed vẫn có CI 95% của TB trên 0.
+- **Giới hạn:** ba trong sáu bản đã biết trước, cùng claim và cùng pool; CI theo claim không tính dao động theo seed; bản dịch đổi cả khi học lẫn khi chấm.
+- **Quyết định:** dừng ở ba seed. Không đổi `final`.
+- **Mã:** `scripts/rerank_trial/ftview.py`. **Trạng thái:** đã đo trên pool A; không cài, không nộp.
+
+## 2026-12-26 — Đăng ký trước: `opt_order` lặp lại với một mô hình khác họ, Llama-3.1-8B-Instruct (tại máy)
+
+- **Nguồn:** vòng lặp nghiên cứu tại máy. Ghi **trước khi tải mô hình và trước mọi số của nó**. Lấp giới hạn đã nêu của `opt_order`: cả hai mô hình trước cùng họ Qwen.
+- **Phương pháp:** giữ nguyên mọi thứ của `opt_order` (390 claim, 3.054 cặp, 6 thứ tự, prompt, cách cắt abstract, bootstrap), chỉ thay mô hình: `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF`, revision `bf5b95e9`, Q4_K_M, sha256 `7b064f58…`. Khuôn hội thoại lấy từ tệp GGUF.
+- **O1 (chính):** tỷ lệ chọn vị trí C trừ tỷ lệ chọn vị trí A, TB hai ngôn ngữ, CI 97,5% như trước.
+  - CI trên 0: được viết rằng thiên lệch về đáp án cuối xuất hiện ở cả ba mô hình thuộc hai họ.
+  - CI dưới 0: có thiên lệch vị trí nhưng ngược hướng; hướng phụ thuộc mô hình.
+  - CI chứa 0: chưa phát hiện được thiên lệch đầu–cuối ở mô hình này; không viết "LLM nói chung thiên về đáp án cuối".
+- **O2 và phần mô tả:** như lần trước. **Không thử mô hình thứ tư** để đổi kết luận.
+- **Giới hạn biết trước:** một mẫu prompt; chỉ số C − A không thấy được thiên lệch về vị trí giữa, nên báo thêm tỷ lệ cả ba vị trí. Không dùng để chọn bộ gán nhãn; không ảnh hưởng `final`.
+- **Trạng thái:** đề xuất, chưa đo.
+
+## 2026-12-26 — Chấm bù 140 cặp test bằng Qwen3.5-9B (chuẩn bị, chưa dùng)
+
+- **Nguồn:** chạy tại máy, 22:45, cùng mô hình, prompt và server như `q9c_test`. Gồm mọi cặp trong top 10 test của các ZIP v5 chưa có điểm 9B, trong đó 70 cặp của `mlft_full`.
+- **Kết quả:** `q9c_test.jsonl` có 5.052 cặp; 4.912 điểm cũ không đổi. Chỉ suy luận, không có nhãn và không chọn gì.
+- **Để làm gì:** để ghép được thứ hạng `mlft_full` với nhãn Task 2 của `final`, nếu người dùng đồng ý chạy thêm một lượt Kaggle. **Chưa đóng gói** vào `t2_q9.json`, chưa đăng ký phép ghép, chưa đẩy.
+
+## 2026-12-26 — Đăng ký trước: đổi nền của notebook 09 và 10 từ `mt2` sang `mlft` (`mlft_rel`, `mlft_br`)
+
+- **Nguồn:** người dùng yêu cầu sau khi phiên D xong. Hai notebook **chưa chạy lần nào**, nên chưa có số nào của hai thí nghiệm này. Bản nền `mt2` (v5.11.0) được thay, không chạy song song; mỗi ý tưởng vẫn chỉ có một phép kiểm định trên `E4`.
+- **Vì sao:** `final`, cấu hình chính từ phiên D, dùng thứ hạng của `mlft`. So với `mlft` thì kết quả mới cho biết có cải thiện được cấu hình chính hay không. Mốc này khó hơn `mt2`.
+- **`mlft_rel`** (notebook 09): `mlft` thêm nhóm `llm_rel` (4 cột). Cổng 400 cặp, mô hình Qwen3-14B NF4, prompt và top 30 giữ nguyên. **ĐẠT** khi qua cổng, Δ T1 TB so với `mlft` có CI 95% trên 0 và không ngôn ngữ nào giảm quá 0.003.
+- **`mlft_br`** (notebook 10): `mlft` thêm nhóm `mt2_br` (15 cột). Claim Đức vẫn chép giá trị nhánh cũ, nên phép so chỉ đo bản dịch AR. **ĐẠT** khi Δ T1 AR so với `mlft` có CI 95% trên 0 và T1 DE không giảm quá 0.003.
+- **Không đổi:** pool `E4`, fold, nhãn A, 10 seed cộng logreg. Ngưỡng giữ nguyên, chỉ đổi mốc.
+- **Nếu ĐẠT:** chưa tự thay `final`; phép ghép với `mlft_full` hoặc với nhãn của `final` cần đăng ký riêng.
+- **Phải nói rõ:** nền được đổi sau khi đã biết OOF và điểm test của `mlft`. Mọi lựa chọn dùng cùng claim train nên số OOF hơi lạc quan.
+- **Trạng thái:** đề xuất; kết quả cài đặt ghi ở mục sau.
+
+## 2026-12-26 — v5.11.1: notebook 09 và 10 chạy trên nền `mlft` (đã cài đặt · mock-test)
+
+- **Nguồn:** mục đăng ký trước cùng ngày. Thay bản v5.11.0 (nền `mt2`, chưa chạy). Notebook 08 không đổi.
+- **Thay đổi:** thí nghiệm mới là `mlft_rel` và `mlft_br`, mốc `mlft`; ZIP xuất ra gồm `mlft` và thí nghiệm mới. Notebook báo lỗi ở đầu phiên nếu cache thiếu trọng số `mlft` (output của phiên A và phiên D đều có đủ 5 fold, đã liệt kê tệp trên Kaggle). Ô kết quả kiểm tra cả hai mốc `mt2` và `mlft`.
+- **Kiểm tra (dữ liệu giả, CPU):** cả hai chạy hết; 18 thí nghiệm chung, gồm `mlft`, trùng notebook 08 trên cùng Input; thêm đúng 4 và 15 cột so với `mlft`; quy tắc khớp phép tính lại; cổng không đạt thì dừng sạch.
+- **Ước lượng, chưa đo:** 09 là 15–25 phút nếu dừng ở cổng, 9–12 giờ nếu qua; 10 là 3–4 giờ (bước truy hồi trong stage rerank mất 43 phút và bước học ranker khoảng 1,3 giờ, suy từ phiên D).
+- **Chưa kiểm chứng:** Qwen3-14B NF4 với mã mới trên GPU thật; bước truy hồi trên vector thật.
+- **Mã:** thêm stage `mlft_checks.py`. sha256 notebook bắt đầu `0c71d4b7` (09), `08b201ca` (10).
+- **Trạng thái:** đã cài đặt, mock-test; chưa chạy Kaggle, chưa nộp.
+
+## 2026-12-27 — `opt_order` với Llama-3.1-8B: có thiên lệch vị trí nhưng ngược hướng, về đáp án đầu (C − A = −0.183, CI 97,5% [−0.199, −0.167])
+
+- **Nguồn kết quả:** chạy tại máy (22:58 ngày 26 đến 00:11 ngày 27) theo mục đăng ký trước ngày 2026-12-26. Không phải submission. Cùng 390 claim, 3.054 cặp, 6 thứ tự, prompt và bootstrap như `opt_order`. Tệp mô hình khớp sha256 đã đăng ký. Lượt tải đứt một lần, tải tiếp từ chỗ dở. Macro-F1 và O1 đã tính lại bằng mã riêng, khớp.
+
+| Mô hình | Chọn vị trí A / B / C (TB 6 thứ tự) | **O1** C − A, TB, CI 97,5% | Macro-F1 TB thấp nhất – cao nhất | Cùng nhãn ở cả 6 thứ tự | O2 gộp 6 thứ tự − TB thứ tự đơn, CI 97,5% |
+|---|---|---|---|---|---|
+| Qwen3-4B Q8_0 | 0.278 / 0.337 / 0.384 | +0.1059 [+0.0935, +0.1189] | 0.5546 – 0.6064 | 73,2% | +0.0038 [−0.0032, +0.0109] |
+| Qwen3.5-9B Q4_K_M | 0.228 / 0.290 / 0.482 | +0.2546 [+0.2318, +0.2774] | 0.5738 – 0.6529 | 55,5% | +0.0401 [+0.0275, +0.0526] |
+| **Llama-3.1-8B Q4_K_M** | 0.414 / 0.355 / 0.231 | **−0.1829 [−0.1987, −0.1672]** | 0.4452 – 0.5735 | 49,2% | +0.0430 [+0.0297, +0.0564] |
+
+- **Llama theo thứ tự S-R-N, S-N-R, R-S-N, R-N-S, N-S-R, N-R-S:** macro-F1 TB 0.5735, 0.5542, 0.5386, 0.5164, 0.4452, 0.5351. O1 theo ngôn ngữ: AR −0.1790 [−0.1960, −0.1616], DE −0.1867 [−0.2041, −0.1693].
+- **Áp cách đọc đã chốt:** CI dưới 0, nên có thiên lệch vị trí nhưng ngược hướng; **hướng phụ thuộc mô hình**.
+- **Được viết:** cả ba mô hình đã thử đều thiên lệch vị trí, hướng không giống nhau, và macro-F1 zero-shot đổi 0.05–0.13 chỉ do thứ tự đáp án. **Không được viết** "LLM thiên về đáp án cuối", "họ mô hình quyết định hướng" (Llama mới có một mô hình), hay "gộp 6 thứ tự luôn có ích" (4B có CI chứa 0).
+- **Quyết định:** dừng ở ba mô hình như đã đăng ký. Không ảnh hưởng `final`. Đã xóa tệp mô hình Llama (4,9 GB) khỏi máy; tải lại được từ revision đã ghi.
+- **Trạng thái:** đã đo trên train tại máy; không cài, không nộp.
+
+## 2026-12-27 — Đẩy notebook 09 v5.11.1 (`mlft_rel`) lên Kaggle (đang xếp hàng)
+
+- **Nguồn:** kernel riêng tư `climatecheck-2027-09-th-nghi-m-llm-rel`, phiên bản 2, đẩy bằng Kaggle CLI lúc 00:41 theo yêu cầu của người dùng. T4 x2, sha256 notebook bắt đầu `0c71d4b7`; output 00–06 như phiên D, cache lấy từ output của kernel phiên D.
+- **Phiên bản 1** (tạo lúc 00:02 trên cùng kernel, cùng mã) gắn output của kernel 08 cũ, không có trọng số `mlft`. Nếu nó có chạy thì sẽ báo lỗi ở đầu phiên; không phải kết quả.
+- **Phép so và quy tắc:** như mục đăng ký trước ngày 2026-12-26 (nền `mlft`).
+- **Trạng thái:** đang xếp hàng, chưa có kết quả.
+
+## 2026-12-27 — Phân tích lỗi OOF của `final` trên `E4` (mô tả, không chọn gì)
+
+- **Nguồn:** tính tại máy từ `oof_top10` và `oof_gold` của phiên D (RUN_ID `cc27-v5.10.0-E4-20261226T112518166953Z`). Không huấn luyện lại, không phải submission. Bản đầy đủ: `docs/paper/analysis_poolE4_final.md`.
+- **Thay đổi mã:** `scripts/paper/analyze_errors.py` nhận thêm tham số chọn cấu hình phân tích lỗi. Chạy lại bản cũ của `E4` cho tệp trùng hoàn toàn.
+
+| OOF, AR / DE | `v4_ens` (v5.0.0) | `mt2` | `final` |
+|---|---|---|---|
+| Cặp Supports vào top 10 | 48,5% / 51,2% | 50,1% / 51,4% | 51,2% / 54,0% |
+| Cặp Refutes vào top 10 | 41,0% / 46,8% | 42,6% / 45,5% | 44,8% / 48,6% |
+| NEI trong top 10 được gán đúng | 23,5% / 26,4% | 28,1% / 32,4% | 37,3% / 39,4% |
+| F1 e2e của Refutes | 0.388 / 0.425 | 0.428 / 0.445 | 0.476 / 0.491 |
+| T2 e2e (trần nếu gán đúng mọi cặp trong top 10) | — | 0.530 / 0.542 (0.658 / 0.674) | 0.555 / 0.566 (0.670 / 0.694) |
+| Claim có T1 = 0 | 26,1% / 22,6% | 25,4% / 22,8% | 24,6% / 19,6% |
+
+- **Đọc kết quả:**
+  - Phần còn mất của T2 nằm ở thứ hạng nhiều hơn ở nhãn: từ trần tới 1.0 còn 0.33 / 0.31, còn từ `final` tới trần là 0.12 / 0.13. Phép tách này theo thứ tự "sửa nhãn trước".
+  - Lỗi nhãn lớn nhất vẫn là NEI: trong top 10, khoảng 40% cặp NEI bị đoán Supports.
+  - Khoảng cách AR − DE của T1 là −0.0375 [−0.0565, −0.0191]; ở `mt2` là −0.0155 [−0.0333, +0.0023]. Phần cải tiến gần đây nghiêng về DE; cột Score của Codabench chỉ đo AR.
+- **Giới hạn:** `final` được chọn trên chính các claim này nên số hơi lạc quan; các so sánh giữa cột không có CI, trừ chỗ ghi.
+- **Trạng thái:** đã đo trên OOF của dữ liệu thật; chưa nộp.
+
+## 2026-12-27 — Điểm test của phiên D: `mlft_full` 0.4952 (cao nhất đến nay), `final` 0.4931
+
+- **Nguồn kết quả:** ảnh trang submission Codabench do người dùng gửi. Cột Score là Task 1 AR, như các lần trước. Hai bài ghi giờ 2026-12-26 23:31 và 23:32 theo trang Codabench.
+- **Phương pháp:** hai ZIP của v5.10.0 phiên D, RUN_ID `cc27-v5.10.0-E4-20261226T112518166953Z`; cấu hình ở mục phiên D cùng tệp này.
+
+| Cấu hình | Submission | T1 AR test | T1 AR OOF |
+|---|---|---:|---:|
+| `mt2` (nộp trước đây) | 1159211 | 0.4764 | 0.4179 |
+| `mlft` (nộp trước đây) | 1184137 | 0.4931 | 0.4227 |
+| **`final`** | 1188338 | 0.4931 | 0.4227 |
+| **`mlft_full`** | 1188347 | **0.4952** | 0.4306 |
+
+- **Đọc kết quả:**
+  - `final` trùng điểm `mlft` đúng như dự kiến, vì hai bản cùng thứ hạng.
+  - `mlft_full` hơn `mlft` +0.0021 trên test, cùng chiều nhưng nhỏ hơn mức OOF (+0.0079, CI 95% [+0.0013, +0.0144]). Test chỉ có 176 claim và không có CI, nên chênh lệch này không xác nhận cũng không bác bỏ kết quả OOF.
+- **Quyết định:** cấu hình chính vẫn là `final` theo quy tắc OOF đã đăng ký; không đổi theo điểm Codabench. `mlft_full` đã đạt quy tắc OOF riêng, là kết quả riêng, và phải nêu rằng ý tưởng có sau khi thấy điểm test.
+- **Bảng xếp hạng:** dấu ✓ đang ở `mlft_full` (1188347).
+- **Chưa biết:** T1 DE và Task 2 trên test của cả hai bài. Task 2 của `final` là con số cần nhất, vì đó là phần duy nhất khác `mlft`.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật, đã nộp.
+
+## 2026-12-27 — Điểm test chi tiết của `final` và `mlft_full`: `final` có Task 2 cao hơn `mlft` ở cả hai ngôn ngữ
+
+- **Nguồn kết quả:** hai ảnh "Scoring output" trên Codabench do người dùng gửi. Ảnh không hiện ID; gán theo T1 AR (0.493142 là `final` 1188338, 0.495151 là `mlft_full` 1188347). Đủ 16 chỉ số mỗi bài trong `docs/paper/data/codabench.csv`.
+
+| Test | T1 AR | T1 DE | T2 AR | T2 DE | Macro-F1 trên cặp có nhãn AR / DE |
+|---|---:|---:|---:|---:|---:|
+| `mlft` (1184137) | 0.4931 | 0.5346 | 0.5346 | 0.5445 | 0.6499 / 0.6370 |
+| **`final`** (1188338) | 0.4931 | 0.5346 | **0.5445** | **0.5587** | 0.6815 / 0.6743 |
+| **`mlft_full`** (1188347) | **0.4952** | **0.5386** | 0.5342 | 0.5468 | 0.6503 / 0.6342 |
+
+- **Đọc kết quả:**
+  - Nhãn từ Qwen3.5-9B (`final` − `mlft`, cùng thứ hạng): T2 +0.0099 (AR) và +0.0141 (DE), cùng chiều với OOF (+0.0226 / +0.0164), nhỏ hơn. Đây là điểm test đầu tiên của bộ gán nhãn này trên cặp so sánh cùng thứ hạng.
+  - `mlft_full` − `mlft`: T1 +0.0020 (AR) và +0.0039 (DE). T1 AR tăng nhờ R@10 và B-pref; R@2 và R@5 giảm nhẹ.
+  - Test không có CI, 176 claim; không dùng để chọn cấu hình.
+- **Quyết định:** không đổi; cấu hình chính vẫn là `final`.
+- **Trạng thái:** đã nộp, có đủ điểm chi tiết. Hai dòng "chưa biết" ở mục trên nay đã có số.
+
+## 2026-12-27 — Đăng ký trước: `final_full`, ghép thứ hạng `mlft_full` với nhãn Task 2 của `final`
+
+- **Nguồn:** người dùng đồng ý chạy lượt ghép. **Đặt ra sau khi thấy điểm OOF và test của cả hai phần** (`mlft_full` test T1 0.4952 / 0.5386; `final` test T2 0.5445 / 0.5587). Ghi trước khi có bất kỳ số nào của bản ghép.
+- **`final_full`:** đúng thứ hạng của `mlft_full`; nhãn từ stack dùng Qwen3.5-9B như `final`, học lại với thứ hạng của `mlft_full`. Không đổi seed, feature, siêu tham số.
+- **Không có quy tắc nhận mới:** T1 phải trùng tuyệt đối `mlft_full`; không trùng là có lỗi. T2 e2e so với `mlft_full` (cùng thứ hạng) chỉ mô tả, CI 95%.
+- **Quan hệ với cấu hình chính:** `final` vẫn là cấu hình chính theo quy tắc đã đăng ký. `final_full` là bài nộp bổ sung, báo cáo phải nêu rõ nó được ghép sau khi thấy điểm test.
+- **Trạng thái:** đề xuất, đang cài (v5.12.0, phiên F).
+
+## 2026-12-27 — Đăng ký trước: `final_full`, thứ hạng `mlft_full` ghép với nhãn Task 2 của `final`, trên `E4`
+
+- **Nguồn:** người dùng đồng ý sau khi xem kết quả phiên D. Ghi trước khi cài và trước mọi số T2 của phép ghép.
+- **`final_full`:** đúng thứ hạng của `mlft_full`; nhãn Task 2 từ stack dùng Qwen3.5-9B (`stack_llm3`, như `final`). Cùng pool, fold, 10 seed cộng logreg.
+- **Đã biết:** T1 của `final_full` chính là T1 của `mlft_full` (OOF 0.4306 / 0.4614, đạt so với `mlft`, cũng là thứ hạng của `final`). Phần chưa biết chỉ là T2 e2e.
+- **Quy tắc:** `final_full` thay `final` làm cấu hình chính khi (1) quy tắc `mlft_full` tái lập ĐẠT trong cùng lượt, và (2) T2 e2e (macro-F1) so với `final` không giảm quá 0.003 ở ngôn ngữ nào (ước lượng điểm). Không đạt thì giữ `final`. Một lần chạy, không đổi seed hay ngưỡng.
+- **Mô tả, không quyết định:** Δ T2 e2e TB so với `final`, CI 95%; Δ T2 so với `mlft_full` dùng nhãn cũ.
+- **Thay đổi so với đăng ký ngày 2026-12-26:** mục đó ghi `mlft_full` không thay `final`. Mục này cho phép thay, nên phải nêu rõ: ý tưởng `mlft_full` có sau khi thấy điểm test của `mlft` và `mt2_full`, và đây là lựa chọn bài nộp, **không phải** phép kiểm định T1 mới.
+- **Giới hạn:** điều kiện (2) là ngưỡng trên ước lượng điểm, không chứng minh hai bộ nhãn tương đương; mọi lựa chọn dùng cùng claim train.
+- **Trạng thái:** đề xuất, chưa cài.
+
+## 2026-12-27 — Đính chính: hai mục đăng ký `final_full` được hai phiên Claude ghi song song; dùng mục có quy tắc
+
+- **Chuyện gì xảy ra:** người dùng đồng ý lượt ghép ở hai phiên làm việc, nên hai mục đăng ký `final_full` cùng ngày được ghi cách nhau ít phút. Hai mục cùng định nghĩa cấu hình, khác ở chỗ `final_full` có được thay `final` hay không.
+- **Mục được dùng:** mục "thứ hạng `mlft_full` ghép với nhãn Task 2 của `final`, trên `E4`" (có hai điều kiện để thay `final`), vì mã trong repo cài đúng quy tắc đó. Mục còn lại rút, giữ nguyên văn để đối chiếu. Quyết định này ghi **trước khi có bất kỳ số nào** của `final_full`.
+- **Vẫn phải nêu khi báo cáo:** cả hai mục đều viết sau khi đã thấy điểm test của `mlft_full` và `final`.
+- **Trạng thái:** chỉ chạy một lượt Kaggle.
+
+## 2026-12-27 — v5.12.0: cài `final_full` (phiên F) và đẩy lên Kaggle (đang xếp hàng)
+
+- **Nguồn:** kernel riêng tư `climatecheck-2027-08-v5-12-0-phien-f`, bản 1, đẩy bằng Kaggle CLI lúc 01:23, T4 x2, `PHIEN = "F"`, sha256 bắt đầu `80129c26`; Input như phiên D, cache lấy từ output của kernel phiên D.
+- **Thay đổi:** khóa `RUN_FINAL_FULL` (mặc định tắt); phiên F là phiên D thêm `final_full`. `t2_q9.json` đóng gói lại, thêm 140 cặp test (tổng 11.098); 10.958 điểm cũ không đổi, đủ mọi cặp trong ZIP `mlft_full` của phiên D.
+- **Kiểm tra (dữ liệu giả, CPU):** `tests/mock/test_final_full.py` đạt: 25 thí nghiệm chung trùng phiên D, `final_full` cùng thứ hạng `mlft_full` và khác nhãn, quy tắc khớp phép tính lại. Phiên A và notebook 10 chạy lại với mã mới cũng đạt.
+- **Ảnh hưởng tới notebook 09 và 10:** hai notebook dùng chung stage nên được sinh lại; kết quả mock không đổi. sha256 của notebook 10 nay bắt đầu `f241322e`. Bản 09 đang xếp hàng trên Kaggle vẫn là `0c71d4b7`.
+- **Phải kiểm tra khi có kết quả:** `final` và `mlft_full` trùng phiên D ở T1 từng claim và T2.
+- **Quy tắc:** mục đăng ký có hai điều kiện, theo mục đính chính cùng ngày. **Trạng thái:** đang xếp hàng, chưa có kết quả.

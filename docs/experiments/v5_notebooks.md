@@ -1,6 +1,6 @@
 # Hướng dẫn chạy V5
 
-Chín notebook trong [`notebooks/`](../../notebooks/README.md) tạo thành pipeline ở [`PIPELINE.md`](../../PIPELINE.md). Tài liệu này nói thứ tự chạy, Input của từng bước và cách đọc kết quả.
+Chín notebook 00–08 trong [`notebooks/`](../../notebooks/README.md) tạo thành pipeline ở [`PIPELINE.md`](../../PIPELINE.md). Tài liệu này nói thứ tự chạy, Input của từng bước và cách đọc kết quả.
 
 ## Cách chạy nhanh các phiên còn lại (từ 2026-12-25)
 
@@ -11,6 +11,9 @@ Chín notebook trong [`notebooks/`](../../notebooks/README.md) tạo thành pipe
 | `"A"` | `mt2_de`, `mlft`, `t2_q9` | `RUN_MLFT`, `RUN_T2_Q9` | 3–4 giờ |
 | `"B"` | `mt2_combo` | `COMBO_BASE="mt2"` | tới 7,5 giờ |
 | `"C"` | `t2_strong` | `RUN_T2_STRONG` | 3,5–4,5 giờ |
+| `"D"` | `final` (thứ hạng `mlft`, nhãn `t2_q9`) và `mlft_full`; dùng khi phiên B không đạt | `RUN_FINAL = "mlft"`, `RUN_MLFT_FULL` | chưa đo |
+| `"E"` | `final` (`mlft` + combo, nhãn `t2_q9`) và `mlft_full`; dùng khi phiên B đạt | `RUN_FINAL = "mlft_combo"`, `RUN_MLFT_FULL` | chưa đo |
+| `"F"` | như D, thêm `final_full` (thứ hạng `mlft_full`, nhãn của `final`); gắn output 08 của phiên D | `RUN_FINAL = "mlft"`, `RUN_MLFT_FULL`, `RUN_FINAL_FULL` | 2,5–3 giờ (phiên D: 2,5 giờ) |
 
 - **Input, gắn một lần cho cả ba phiên:** output 00, 01, 02, 03, 04, 05, 06 và output 08 của lượt v5.6.0. Các phiên độc lập, nên không phải gắn output của phiên này cho phiên kia.
 - **Đầu log** in OK / THIẾU / TRÙNG cho từng Input. Thiếu thì notebook dừng ngay, trước khi cài thư viện.
@@ -146,6 +149,16 @@ Notebook 08 v5.4.0 với `COMBO_BASE=""` cho kết quả như v5.3.1, nên dùng
 3. Kiểm tra `mt2` ra T2 OOF khoảng 0.5300 / 0.5416 và T1 khoảng 0.4179 / 0.4334 như các lượt trước.
 4. Đọc dòng **QUY TẮC T2_Q9**. ĐẠT khi Δ T2 e2e trung bình hai ngôn ngữ so với `mt2` có CI 95% trên 0. Nếu `t2_strong` cũng ĐẠT thì lấy bản có T2 OOF trung bình cao hơn.
 5. Nếu log báo "điểm Task 2 chấm sẵn thiếu … cặp test" thì `t2_q9` bị bỏ, các thí nghiệm khác vẫn chạy bình thường. Giải nén gói kết quả vào `outputs/`, chạy lại `bash scripts/llm_gate/t2_local.sh` rồi `py -3.14 scripts/llm_gate/t2_local.py pack` trên máy có GPU để chấm thêm.
+
+**Lượt v5.11.1: `mlft_rel` và `mlft_br` trên `E4`** (mỗi thí nghiệm một notebook riêng, nền và mốc đều là `mlft`)
+
+1. Tải `notebooks/09_exp_llm_rel.ipynb` hoặc `notebooks/10_exp_mt2_br.ipynb` lên Kaggle, GPU **T4 x2**, bật Internet. Hai notebook độc lập, chạy song song trên hai tài khoản được.
+2. Gắn Input cho cả hai: output 00, 01, 02, 03, 04, 05, 06 và **một** output 08 của phiên D hoặc phiên A (có trọng số `mlft` trong `cc27-cache`; thiếu thì notebook báo lỗi ở đầu phiên). Không cần sửa `CONFIG`.
+3. Notebook 09: cổng 400 cặp chạy trước, khoảng 15–25 phút. Không đạt thì notebook tự dừng, không có ZIP; đó là kết quả hợp lệ, xem `submissions/rel_gate-*.json`. Đạt thì cả lượt khoảng 9–12 giờ; hết ngân sách thì gắn output vừa lưu rồi chạy lại.
+4. Notebook 10: khoảng 3–4 giờ. Báo lỗi ở bước tái lập nhánh cũ thì là sai Input hoặc sai phiên bản, không dùng kết quả.
+5. Cả hai: dòng `MỐC mt2` và `MỐC mlft` đều phải là `KHỚP`, rồi mới đọc **QUY TẮC MLFT_REL** hoặc **QUY TẮC MLFT_BR**.
+
+Mọi thời gian ở mục này là ước lượng, chưa đo.
 
 ## 3. Đọc kết quả
 

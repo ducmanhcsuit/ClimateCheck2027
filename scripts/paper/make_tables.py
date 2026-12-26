@@ -36,6 +36,9 @@ RUNS = {  # nhãn -> (file manifest, mô tả)
     "v5.5-E4": ("manifest-cc27-v5.5.0-E4-20261223T210144577539Z.json", "như v5.3-E4, thêm điểm BGE, NLI và Qwen3-Reranker-4B trên bản dịch AR thứ hai (`mt2_full`)"),
     "v5.6-E4": ("manifest-cc27-v5.6.0-E4-20261224T234815170518Z.json", "như v5.3-E4, thêm feature từ bản dịch DE thứ hai (`mt2_de`)"),
     "v5.9-E4": ("manifest-cc27-v5.9.0-E4-20261226T000853390843Z.json", "như v5.6-E4, thêm điểm MiniLM tinh chỉnh (`mlft`); nhãn Task 2 từ Qwen3.5-9B trên thứ hạng `mt2` (`t2_q9`)"),
+    "v5.9C-E4": ("manifest-cc27-v5.9.0-E4-20261226T035413066268Z.json", "như v5.3-E4, nhãn Task 2 từ Qwen3-14B NF4 trên thứ hạng `mt2` (`t2_strong`)"),
+    "v5.9B-E4": ("manifest-cc27-v5.9.0-E4-20261226T061538083679Z.json", "như v5.3-E4, thêm `qwenft` và rerank hai lượt trên nền `mt2` (`mt2_combo`)"),
+    "v5.10-E4": ("manifest-cc27-v5.10.0-E4-20261226T112518166953Z.json", "như v5.9-E4; `final` là thứ hạng `mlft` với nhãn Task 2 từ Qwen3.5-9B; `mlft_full` thêm bốn scorer trên bản dịch AR thứ hai"),
 }
 # (nhãn so sánh, run mới, thí nghiệm mới, run mốc, thí nghiệm mốc)
 PAIRS = [
@@ -138,6 +141,12 @@ PAIRS = [
     ("Thêm điểm MiniLM tinh chỉnh, `ltr`", "v5.9-E4", "ltr_mlft", "v5.9-E4", "ltr_mt2_de"),
     ("Thêm điểm MiniLM tinh chỉnh, `logreg`", "v5.9-E4", "logreg_mlft", "v5.9-E4", "logreg_mt2_de"),
     ("`mlft` so với `mt2`", "v5.9-E4", "mlft", "v5.9-E4", "mt2"),
+    ("Thêm `qwenft` và rerank hai lượt, `mt2_combo`", "v5.9B-E4", "mt2_combo", "v5.9B-E4", "mt2"),
+    ("Lượt gộp cuối `final` so với `mt2`", "v5.10-E4", "final", "v5.10-E4", "mt2"),
+    ("Thêm scorer trên bản dịch AR thứ hai vào `mlft`, `mlft_full` (phép so chính)", "v5.10-E4", "mlft_full", "v5.10-E4", "mlft"),
+    ("Thêm scorer trên bản dịch AR thứ hai vào `mlft`, `ltr`", "v5.10-E4", "ltr_mlft_full", "v5.10-E4", "ltr_mlft"),
+    ("Thêm scorer trên bản dịch AR thứ hai vào `mlft`, `logreg`", "v5.10-E4", "logreg_mlft_full", "v5.10-E4", "logreg_mlft"),
+    ("`mlft_full` so với `mt2`", "v5.10-E4", "mlft_full", "v5.10-E4", "mt2"),
 ]
 SAMPLES, SEED = 10_000, 27
 SUB = ["t1", "r2", "r5", "r10", "bpref", "t2", "macro_f1", "weighted_f1"]

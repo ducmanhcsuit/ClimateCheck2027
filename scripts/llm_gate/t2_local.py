@@ -165,7 +165,7 @@ def pack():
     for (lang, q, d), v in sorted(rows.items()):
         scores[lang].setdefault(q, {})[str(d)] = [round(x, 7) for x in v]
     head = {"model": "Qwen/Qwen3.5-9B, GGUF Q4_K_M (unsloth), llama.cpp b13707, tắt suy luận",
-            "model_sha256": MODEL_SHA, "prompt": "như llm_t2, bản dịch tiếng Anh lấy từ claims_ar_mt2.json và claims_de_mt2.json", "scored": "2026-12-25",
+            "model_sha256": MODEL_SHA, "prompt": "như llm_t2, bản dịch tiếng Anh lấy từ claims_ar_mt2.json và claims_de_mt2.json", "scored": "2026-12-25, bổ sung 573 cặp test 2026-12-26",
             "source_key": {lang: json.loads((data / f"claims_{lang}_mt2.json").read_text(encoding="utf-8"))["source_key"] for lang in LANG}}
     # Nén gzip + base64: để dạng JSON thường thì notebook 08 vượt 1 MB, giới hạn mã nguồn của Kaggle.
     raw = json.dumps(scores, separators=(",", ":")).encode()
