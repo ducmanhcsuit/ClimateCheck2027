@@ -2,6 +2,21 @@
 
 Chín notebook trong [`notebooks/`](../../notebooks/README.md) tạo thành pipeline ở [`PIPELINE.md`](../../PIPELINE.md). Tài liệu này nói thứ tự chạy, Input của từng bước và cách đọc kết quả.
 
+## Cách chạy nhanh các phiên còn lại (từ 2026-12-25)
+
+Ô đầu của `notebooks/08_rerank_verify_submit.ipynb` có một dòng `PHIEN = "A"`. Chỉ đổi chữ cái này; `CONFIG` ở ô dưới tự bật đúng khóa.
+
+| `PHIEN` | Thí nghiệm | Khóa được bật | Thời gian (ước lượng) |
+|---|---|---|---|
+| `"A"` | `mt2_de`, `mlft`, `t2_q9` | `RUN_MLFT`, `RUN_T2_Q9` | 3–4 giờ |
+| `"B"` | `mt2_combo` | `COMBO_BASE="mt2"` | tới 7,5 giờ |
+| `"C"` | `t2_strong` | `RUN_T2_STRONG` | 3,5–4,5 giờ |
+
+- **Input, gắn một lần cho cả ba phiên:** output 00, 01, 02, 03, 04, 05, 06 và output 08 của lượt v5.6.0. Các phiên độc lập, nên không phải gắn output của phiên này cho phiên kia.
+- **Đầu log** in OK / THIẾU / TRÙNG cho từng Input. Thiếu thì notebook dừng ngay, trước khi cài thư viện.
+- **Cuối notebook** in dòng `MỐC mt2: KHỚP` hoặc `LỆCH`, rồi các dòng `QUY TẮC`. `LỆCH` thì không dùng kết quả của lượt đó.
+- `PHIEN = ""` để tự chỉnh `CONFIG` như các mục bên dưới.
+
 ## 1. Chuẩn bị một lần
 
 | Cần có trên Kaggle | Dùng ở | Lấy từ đâu |

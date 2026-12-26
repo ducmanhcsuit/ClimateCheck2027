@@ -86,7 +86,7 @@ def ready_scores(path, data, test_docs):
     path.write_text(json.dumps({"model": "mock", "source_key": source, "scores_gz": base64.b64encode(gzip.compress(json.dumps(scores).encode())).decode()}), encoding="utf-8")
 
 
-def run_cells(path, config, source_root):
+def run_cells(path, config, source_root, phase=""):
     """Thực thi các ô như Kaggle; %%writefile được ghi vào source_root thay cho /tmp/cc27_src."""
     space = {"__name__": "__main__", "display": print}
     for cell in json.loads(path.read_text(encoding="utf-8"))["cells"]:
@@ -98,6 +98,8 @@ def run_cells(path, config, source_root):
             Path(head.split(" ", 1)[1].replace(REMOTE, source_root.as_posix())).write_text(body + "\n", encoding="utf-8")
             continue
         exec(compile(code.replace(REMOTE, source_root.as_posix()), path.name, "exec"), space)
+        if code.startswith("# CHỈ ĐỔI CHỮ CÁI"):
+            space["PHIEN"] = phase
         if "CONFIG = dict(" in code:
             space["CONFIG"].update(config)
         last = code.splitlines()[-1]
@@ -112,6 +114,7 @@ def main():
     parser.add_argument("notebooks", nargs="*")
     parser.add_argument("--set", action="append", default=[])
     parser.add_argument("--input", action="append", default=[])
+    parser.add_argument("--phase", default="", help="PHIEN của notebook 08; để trống: CONFIG mặc định")
     parser.add_argument("--drop", action="append", default=[])
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
@@ -139,7 +142,7 @@ def main():
             if number == "08" and key not in config["08"]:
                 second_translation(run_dir / f"claims_{lang}_mt2.json", root / "data", lang)
                 config["08"][key] = str(run_dir / f"claims_{lang}_mt2.json")
-        if number == "08" and config["08"].get("RUN_T2_Q9") and "T2_Q9_FILE" not in config["08"]:
+        if number == "08" and (config["08"].get("RUN_T2_Q9") or args.phase == "A") and "T2_Q9_FILE" not in config["08"]:
             ready_scores(run_dir / "t2_q9.json", root / "data", config["08"].pop("T2_Q9_MOCK_DOCS", 10**9))
             config["08"]["T2_Q9_FILE"] = str(run_dir / "t2_q9.json")
         print(f"\n######## {path.name} ########")
@@ -147,7 +150,7 @@ def main():
             del sys.modules[name]
         with tempfile.TemporaryDirectory(prefix="cc27-src-") as source_root:
             before = list(sys.path)
-            run_cells(path, config[number] | {"INPUT_ROOT": str(inputs), "WORK_DIR": str(work)}, Path(source_root))
+            run_cells(path, config[number] | {"INPUT_ROOT": str(inputs), "WORK_DIR": str(work)}, Path(source_root), args.phase)
             sys.path[:] = before
     print("\nMOCK ĐẠT")
 

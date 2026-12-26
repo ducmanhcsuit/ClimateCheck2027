@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "outputs/llm_gate/t2"
 PORT, WORKERS, LENGTH, TOP = 8127, 2, 1024, 60
 LABELS = ("Supports", "Refutes", "Not Enough Information")
-MODEL_OF = {"q4": "Qwen3-4B-Instruct-2507-Q8_0", "q4c": "Qwen3-4B-Instruct-2507-Q8_0", "q9": "Qwen3.5-9B-Q4_K_M", "q9c": "Qwen3.5-9B-Q4_K_M", "q9v": "Qwen3.5-9B-Q4_K_M", "q9c_test": "Qwen3.5-9B-Q4_K_M"}
+MODEL_OF = {"q4": "Qwen3-4B-Instruct-2507-Q8_0", "q4c": "Qwen3-4B-Instruct-2507-Q8_0", "q9": "Qwen3.5-9B-Q4_K_M", "q9c": "Qwen3.5-9B-Q4_K_M", "q9v": "Qwen3.5-9B-Q4_K_M", "q9c_test": "Qwen3.5-9B-Q4_K_M", "q4ft": ""}
 MODEL_SHA = "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
 SHARED = ROOT / "outputs/v5_local/00/shared"
 
@@ -244,7 +244,7 @@ def score():
             res.append((2 * np.einsum("bii->bi", cm) / np.maximum(1, cm.sum(1) + cm.sum(2))).mean(1))
         return np.stack(res, 1)
     ref = np.asarray([LABELS.index(gold[p][2]) for p in P])
-    A = {"pipeline mt2 (đối chiếu)": ref} | {("+".join(n) or "không LLM"): stack(*n) for n in [(), *[(n,) for n in llm], *([("q4", "q9")] if {"q4", "q9"} <= set(llm) else [])]}
+    A = {"pipeline mt2 (đối chiếu)": ref} | {("+".join(n) or "không LLM"): stack(*n) for n in [(), *[(n,) for n in llm], *[c for c in (("q4", "q9"), ("q9c", "q4c"), ("q9c", "q4ft")) if set(c) <= set(llm)]]}
     E, S = {n: np.where(top, p, 2) for n, p in A.items()}, {}
     for n, p in A.items():
         e = [macro(y[m], E[n][m]) for m in (ar, ~ar)]
@@ -254,7 +254,7 @@ def score():
         if n in A:
             for lang, m in (("AR", ar), ("DE", ~ar)):
                 print(f"{n} {lang}, trong top 10, tỷ lệ gán đúng S/R/NEI: " + " / ".join(f"{(A[n][m & top & (y == k)] == k).mean():.3f}" for k in range(3)))
-    for a, b, rule in (("q4", "không LLM", 0), ("q9", "q4", 1), ("q4c", "q4", 1), ("q4+q9", "q4", 0), ("q9c", "q9", 1), ("q9c", "q4", 0), ("q9v", "q9c", 1)):
+    for a, b, rule in (("q4", "không LLM", 0), ("q9", "q4", 1), ("q4c", "q4", 1), ("q4+q9", "q4", 0), ("q9c", "q9", 1), ("q9c", "q4", 0), ("q9v", "q9c", 1), ("q9c+q4ft", "q9c", 1), ("q4ft", "q4c", 1), ("q9c+q4c", "q9c", 0), ("q9c+q4ft", "q9c+q4c", 0)):
         if a in S and b in S:
             delta, draws = S[a][0] - S[b][0], S[a][1] - S[b][1]
             full = [(n, v, np.percentile(x, [1.25, 98.75])) for n, v, x in (("AR", delta[0], draws[:, 0]), ("DE", delta[1], draws[:, 1]), ("TB", delta.mean(), draws.mean(1)))]
