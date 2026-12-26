@@ -5,6 +5,8 @@
 #                 nli0 + nliFT (đầy đủ, cửa sổ), log S/R, P(không trung tính), điểm reranker, hạng trong
 #                 thứ hạng của thí nghiệm. Test = trung bình xác suất của 5 model fold.
 #   "stack_llm" (v4.1): như "stack", thêm xác suất A/B/C của LLM gán nhãn (zero-shot, chấm ở đây).
+#   "stack_llm2" (v5.7): như "stack_llm", nhưng xác suất lấy từ LLM lớn hơn (llm_t2s) thay cho llm_t2.
+#   "stack_llm3" (v5.9): như "stack_llm", nhưng xác suất đọc từ tệp chấm sẵn (T2_Q9_FILE).
 def f1_metrics(y, p):
     y, p = np.asarray(y), np.asarray(p)
     counts = np.bincount(y, minlength=3)
@@ -95,24 +97,51 @@ def llm_t2_batch(pairs, tokenizer, model, device):
     return logits.softmax(-1).cpu().numpy()
 
 
-LLM_T2_EXPERIMENTS = [n for n in RUN_EXPERIMENTS if EXPERIMENTS[n].get("t2") == "stack_llm"]
-if LLM_T2_EXPERIMENTS:
+def score_llm_t2(role, experiments, signature, columns, batch_size):
+    """Chấm A/B/C cho các cặp mà `experiments` cần; ghi vào SCORES và VALIDATION["<role>_zero_shot"]."""
+    _llm_t2_parts.clear()  # khóa là id(tokenizer), có thể trùng với tokenizer đã giải phóng của model trước
     # Lớp 1: mọi cặp train có annotation (cố định, dùng lại được giữa các phiên). Lớp 2: top 10 test cần gán nhãn.
     llm_layers = [{k: sorted(judgments[k]) for k in train_keys if judgments.get(k)}, defaultdict(set)]
-    for name in LLM_T2_EXPERIMENTS:
+    for name in experiments:
         for k, order in RESULTS[name]["test_rank"].items():
             llm_layers[1][k].update(order[:TOP_K])
     llm_layers[1] = {k: sorted(v) for k, v in llm_layers[1].items()}
-    SCORES.update(run_layers("llm_t2", "llm_t2", LLM_T2_SIG, llm_layers, llm_t2_batch, LLM_T2_COLUMNS, LLM_T2_BATCH))
+    SCORES.update(run_layers(role, role, signature, llm_layers, llm_t2_batch, columns, batch_size))
     # Chẩn đoán: LLM một mình (argmax, không hiệu chỉnh) trên cặp train có annotation.
-    VALIDATION["llm_t2_zero_shot"] = {}
+    VALIDATION[f"{role}_zero_shot"] = {}
     for lang in LANGUAGES:
         pairs = [(k, i) for k in by_lang(train_keys, lang) for i in sorted(judgments[k])]
-        probs = np.asarray([[SCORES[c][p] for c in LLM_T2_COLUMNS] for p in pairs])
-        VALIDATION["llm_t2_zero_shot"][lang] = f1_metrics([LABELS.index(judgments[k][i]) for k, i in pairs], probs.argmax(1)) | {
+        probs = np.asarray([[SCORES[c][p] for c in columns] for p in pairs])
+        VALIDATION[f"{role}_zero_shot"][lang] = f1_metrics([LABELS.index(judgments[k][i]) for k, i in pairs], probs.argmax(1)) | {
             "pred_share": dict(zip(LABELS, np.bincount(probs.argmax(1), minlength=3).astype(float) / max(1, len(pairs))))}
-    print("LLM Task 2 zero-shot (cặp train có annotation):",
-          {l: round(m["macro_f1"], 4) for l, m in VALIDATION["llm_t2_zero_shot"].items()}, flush=True)
+    print(f"LLM Task 2 zero-shot {MODELS[role][0]} (cặp train có annotation):",
+          {l: round(m["macro_f1"], 4) for l, m in VALIDATION[f"{role}_zero_shot"].items()}, flush=True)
+
+
+LLM_T2_EXPERIMENTS = [n for n in RUN_EXPERIMENTS if EXPERIMENTS[n].get("t2") == "stack_llm"]
+if LLM_T2_EXPERIMENTS:
+    score_llm_t2("llm_t2", LLM_T2_EXPERIMENTS, LLM_T2_SIG, LLM_T2_COLUMNS, LLM_T2_BATCH)
+T2S_COLUMNS = ["llm2_S", "llm2_R", "llm2_N"]
+T2S_EXPERIMENTS = [n for n in RUN_EXPERIMENTS if EXPERIMENTS[n].get("t2") == "stack_llm2"]
+if T2S_EXPERIMENTS:
+    score_llm_t2("llm_t2s", T2S_EXPERIMENTS, [model_ids["llm_t2s"], *LLM_T2_SIG[1:], T2S_QUANT], T2S_COLUMNS, T2S_BATCH)
+
+if T2_Q9:
+    # Thứ hạng test có thể khác lúc chấm sẵn. Thiếu cặp thì bỏ các thí nghiệm này và ghi danh sách cần chấm thêm, không làm hỏng cả lượt chạy.
+    T2_Q9_EXPERIMENTS = [n for n in RUN_EXPERIMENTS if EXPERIMENTS[n].get("t2") == "stack_llm3"]
+    absent = sorted({(*k, int(doc_ids[i])) for n in T2_Q9_EXPERIMENTS for k, order in RESULTS[n]["test_rank"].items()
+                     for i in order[:TOP_K] if (k, i) not in T2_Q9_SCORES})
+    VALIDATION["t2_q9"] = {"missing_test_pairs": len(absent), "ran": not absent}
+    if absent:
+        OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+        (OUTPUT_DIR / f"t2_q9_missing-{RUN_ID}.json").write_text(json.dumps(absent), encoding="utf-8")
+        RUN_EXPERIMENTS = [n for n in RUN_EXPERIMENTS if n not in T2_Q9_EXPERIMENTS]
+        for n in T2_Q9_EXPERIMENTS:
+            del RESULTS[n]
+        print(f"CẢNH BÁO: điểm Task 2 chấm sẵn thiếu {len(absent)} cặp test, nên BỎ {T2_Q9_EXPERIMENTS}. Danh sách cặp cần chấm thêm: submissions/t2_q9_missing-{RUN_ID}.json", flush=True)
+    else:
+        for j, column in enumerate(("llm3_S", "llm3_R", "llm3_N")):
+            SCORES[column] = {pair: p[j] for pair, p in T2_Q9_SCORES.items()}
 
 
 def nli_probs(verifier, pair, w):
@@ -131,7 +160,7 @@ JUDGED_PAIRS = [(k, i) for k in train_keys for i in sorted(judgments[k])]
 JUDGED_Y = np.asarray([LABELS.index(judgments[k][i]) for k, i in JUDGED_PAIRS])
 CAL_GRID = [(w, b) for w in (0., .25, .5) for b in (-.5, 0., .5)]
 CALIBRATION = {}
-for verifier in sorted({EXPERIMENTS[n].get("t2", "nli0") for n in RUN_EXPERIMENTS} - {"stack", "stack_llm"}):
+for verifier in sorted({EXPERIMENTS[n].get("t2", "nli0") for n in RUN_EXPERIMENTS} - {"stack", "stack_llm", "stack_llm2", "stack_llm3"}):
     measures = {str(v): f1_metrics(JUDGED_Y, [predict(verifier, p, *v) for p in JUDGED_PAIRS]) for v in CAL_GRID}
     chosen = max(CAL_GRID, key=lambda v: measures[str(v)]["macro_f1"] + measures[str(v)]["weighted_f1"])
     CALIBRATION[verifier] = {"window_weight": chosen[0], "neutral_bias": chosen[1], "grid": measures}
@@ -141,13 +170,16 @@ for verifier in sorted({EXPERIMENTS[n].get("t2", "nli0") for n in RUN_EXPERIMENT
 STACK_SCORERS = ("qwen4_orig", "qwen4_en", "bgeft_en", "bgeft_orig", "bge0_en", "minilm_en")
 
 
-def stack_matrix(pairs, ranks, llm=False):
+STACK_LLM = {"stack_llm": "llm_", "stack_llm2": "llm2_", "stack_llm3": "llm3_"}  # bộ gán nhãn -> tiền tố cột xác suất của LLM
+
+
+def stack_matrix(pairs, ranks, llm=""):
     cols = []
-    sources = [f"{v}_{part}_" for v in ("nli0", "nliFT") for part in ("full", "win")] + (["llm_"] if llm else [])
+    sources = [f"{v}_{part}_" for v in ("nli0", "nliFT") for part in ("full", "win")] + ([llm] if llm else [])
     for prefix in sources:
         probs = {t: np.asarray([SCORES[f"{prefix}{t}"].get(p, np.nan) for p in pairs]) for t in "SRN"}
-        if prefix == "llm_" and np.isnan(probs["S"]).any():
-            raise ValueError("Thiếu điểm llm_t2 cho cặp cần gán nhãn (train có annotation hoặc top 10 test).")
+        if prefix == llm and np.isnan(probs["S"]).any():
+            raise ValueError(f"Thiếu điểm {llm} cho cặp cần gán nhãn (train có annotation hoặc top 10 test).")
         cols += [probs["S"], probs["R"], probs["N"],
                  np.log(probs["S"] + 1e-6) - np.log(probs["R"] + 1e-6), 1 - probs["N"]]
     for column in STACK_SCORERS:
@@ -169,7 +201,7 @@ def stack_prepare(M, fit):
     return np.hstack([(Z - mu) / sd, flags])
 
 
-def run_stack(result, llm=False):
+def run_stack(result, llm=""):
     """Trả về (nhãn OOF cho cặp train có annotation, nhãn test cho top 10 test)."""
     test_pairs = [(k, i) for k, order in result["test_rank"].items() for i in order[:TOP_K]]
     M_train = stack_matrix(JUDGED_PAIRS, result["train_rank"], llm)
@@ -198,7 +230,7 @@ for name in RUN_EXPERIMENTS:
     t2 = EXPERIMENTS[name].get("t2", "nli0")
     result = RESULTS[name]
     if t2.startswith("stack"):
-        train_labels, result["test_labels"], result["t2_judged_oof"] = run_stack(result, llm=t2 == "stack_llm")
+        train_labels, result["test_labels"], result["t2_judged_oof"] = run_stack(result, llm=STACK_LLM.get(t2, ""))
     else:
         cal = (CALIBRATION[t2]["window_weight"], CALIBRATION[t2]["neutral_bias"])
         result["test_labels"] = {(k, i): LABELS[predict(t2, (k, i), *cal)] for k, order in result["test_rank"].items() for i in order[:TOP_K]}
@@ -270,3 +302,46 @@ for name in RUN_EXPERIMENTS:
     for b, found in RESULTS[name]["t2_comparisons"].items():
         print(f"Task 2 e2e {name} so với {b}: " + " · ".join(
             f"{lang} {r['delta']:+.4f} CI95 [{r['ci95'][0]:+.3f}, {r['ci95'][1]:+.3f}]" for lang, r in found.items()), flush=True)
+
+
+# v5.7: quy tắc nhận của t2_strong, đăng ký trước (PROGRESS.md, 2026-12-24 và 2026-12-25). Mốc luôn là mt2, cùng thứ hạng.
+def t2_strong_rule(name="t2_strong"):
+    new, base = RESULTS[name], RESULTS["mt2"]
+    if new["train_rank"] != base["train_rank"] or new["test_rank"] != base["test_rank"]:
+        raise ValueError(f"{name} phải giữ nguyên thứ hạng của mt2")
+    ids = {lang: list(dict.fromkeys(k[1] for k in by_lang(train_keys, lang) if judgments[k])) for lang in LANGUAGES}
+    if any(ids[lang] != ids[LANGUAGES[0]] for lang in LANGUAGES):
+        raise ValueError("AR và DE không cùng danh sách claim có annotation")
+    counts = []  # [ngôn ngữ][bản mới, mốc]: ma trận nhầm lẫn 3x3 của từng claim, để lấy mẫu AR và DE của cùng claim đi cùng nhau
+    for lang in LANGUAGES:
+        for r in (new, base):
+            claim, y, pred = r["t2_e2e_detail"][lang]
+            table = np.zeros((len(ids[lang]), 9))
+            np.add.at(table, (claim, y * 3 + pred), 1)
+            counts.append(table)
+    counts = np.stack(counts).reshape(len(LANGUAGES), 2, -1, 9)
+
+    def average_delta(cm):
+        cm = cm.reshape(*cm.shape[:-1], 3, 3)
+        hit = np.diagonal(cm, axis1=-2, axis2=-1)
+        f1 = (2 * hit / np.maximum(1, cm.sum(-1) + cm.sum(-2))).mean(-1)
+        return (f1[:, 0] - f1[:, 1]).mean(0)
+
+    n = counts.shape[2]
+    weights = np.random.default_rng(SEED).multinomial(n, np.full(n, 1 / n), size=10000).astype("float64")
+    ci95 = np.percentile(average_delta(np.einsum("bc,lrck->lrbk", weights, counts)), [2.5, 97.5]).tolist()
+    return {"base": "mt2", "metric": "macro-F1 e2e, trung bình AR và DE", "avg_delta": float(average_delta(counts.sum(2))), "avg_ci95": ci95,
+            "accepted": bool(ci95[0] > 0)}
+
+
+if "t2_strong" in RESULTS or "t2_q9" in RESULTS:
+    for name in ("t2_strong", "t2_q9"):  # v5.9: t2_q9 dùng cùng quy tắc, đăng ký trước 2026-12-25
+        if name not in RESULTS:
+            continue
+        rng_strong = np.random.default_rng(SEED)
+        RESULTS[name]["t2_vs_base"] = {lang: t2_bootstrap(name, "mt2", lang, rng_strong) for lang in LANGUAGES}
+        print(f"Task 2 e2e {name} so với mt2: " + " · ".join(
+            f"{lang} {r['delta']:+.4f} CI95 [{r['ci95'][0]:+.4f}, {r['ci95'][1]:+.4f}]" for lang, r in RESULTS[name]["t2_vs_base"].items()), flush=True)
+        rule = VALIDATION[f"{name}_rule"] = t2_strong_rule(name)
+        print(f"QUY TẮC {name.upper()}: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (so với mt2, cùng thứ hạng: Δ T2 e2e TB {rule['avg_delta']:+.4f}, CI 95% "
+              f"[{rule['avg_ci95'][0]:+.4f}, {rule['avg_ci95'][1]:+.4f}], cần cận dưới > 0)", flush=True)

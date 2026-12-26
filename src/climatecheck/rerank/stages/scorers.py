@@ -368,13 +368,13 @@ if "qwen4" in NEEDED_SCORERS:
 
 
 # ---------- NLI zero-shot: abstract đầy đủ + cửa sổ bằng chứng (như v2) ----------
-def evidence(key, idx):
+def evidence(key, idx, texts):
     doc, title = documents[idx], doc_titles[idx]
     abstract = doc[len(title) + 2:] if title else doc
     sentences = re.split(r"(?<=[.!?])\s+", abstract)
     if len(sentences) <= 3:
         return doc
-    words = set(terms(english[key]))
+    words = set(terms(texts[key]))
     overlaps = [len(words.intersection(terms(s))) / max(1, len(terms(s))) ** 0.5 for s in sentences]
     if max(overlaps) == 0:
         return doc
@@ -393,8 +393,8 @@ def label_columns(model):
     return [official[label] for label in LABELS]
 
 
-def nli_logits(pairs, tokenizer, model, device, window=False):
-    tokens = tokenizer([evidence(k, i) if window else documents[i] for k, i in pairs], [english[k] for k, _ in pairs],
+def nli_logits(pairs, tokenizer, model, device, window=False, texts=english):
+    tokens = tokenizer([evidence(k, i, texts) if window else documents[i] for k, i in pairs], [texts[k] for k, _ in pairs],
                        padding=True, truncation="only_first", max_length=NLI_LENGTH, return_tensors="pt").to(device)
     logits = model(**tokens).logits.float()[:, label_columns(model)]
     if not torch.isfinite(logits).all():
@@ -402,9 +402,9 @@ def nli_logits(pairs, tokenizer, model, device, window=False):
     return logits
 
 
-def nli_batch(pairs, tokenizer, model, device):
-    full = nli_logits(pairs, tokenizer, model, device).softmax(-1)
-    win = nli_logits(pairs, tokenizer, model, device, window=True).softmax(-1)
+def nli_batch(pairs, tokenizer, model, device, texts=english):
+    full = nli_logits(pairs, tokenizer, model, device, texts=texts).softmax(-1)
+    win = nli_logits(pairs, tokenizer, model, device, window=True, texts=texts).softmax(-1)
     return torch.cat([full, win], dim=1).cpu().numpy()
 
 

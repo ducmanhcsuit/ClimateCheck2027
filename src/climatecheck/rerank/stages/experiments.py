@@ -9,7 +9,7 @@ FOLDS_ARR = FEATURES["fold"].to_numpy()
 IS_TEST = FEATURES["is_test"].to_numpy()
 
 
-PRIOR_INDEX = {"prior": PRIOR} | ({"prior_mt2": PRIOR_MT2} if MT2_NEEDED else {})  # nhóm feature -> chỉ mục prior
+PRIOR_INDEX = {"prior": PRIOR} | ({"prior_mt2": PRIOR_MT2} if MT2_NEEDED else {}) | ({"prior_mt2de": PRIOR_MT2_DE} if MT2_DE_NEEDED else {})  # nhóm feature -> chỉ mục prior
 
 
 def columns_for(spec):
@@ -196,13 +196,19 @@ if "mt2" in RESULTS:
     print(f"Quy tắc mt2: {'ĐẠT' if VALIDATION['mt2_rule']['accepted'] else 'KHÔNG ĐẠT'} "
           f"(cần cận dưới CI 90% của Δ T1 AR > 0 và Δ T1 DE ≥ −{MT2_MAX_DE_DROP}, so với {delta['base']})", flush=True)
 
+
+def ci95_t1(per_a, per_b, lang):
+    """CI 95% của Δ T1 ghép cặp theo claim, 10,000 lần lấy mẫu."""
+    pairs = [k for k in sorted(per_a) if k[0] == lang and k in per_b]
+    diff = np.asarray([per_a[k]["mean"] - per_b[k]["mean"] for k in pairs])
+    draws = np.random.default_rng(SEED).integers(0, len(diff), size=(10000, len(diff)))
+    return [float(v) for v in np.percentile(diff[draws].mean(1), [2.5, 97.5])]
+
+
 # v5.3.1: phép so phụ đăng ký trước (PROGRESS.md, 2026-12-23). Chỉ có hiệu lực khi mt2 KHÔNG ĐẠT, và cần CI 95% vì là phép so thứ hai.
 if {"mt2", "mt2_late"} <= set(RESULTS):
     late, base = RESULTS["mt2_late"], RESULTS[EXPERIMENTS["mt2_late"]["base"]]
-    pairs = [k for k in sorted(late["per_claim_A"]) if k[0] == "ar" and k in base["per_claim_A"]]
-    diff = np.asarray([late["per_claim_A"][k]["mean"] - base["per_claim_A"][k]["mean"] for k in pairs])
-    draws = np.random.default_rng(SEED).integers(0, len(diff), size=(10000, len(diff)))
-    ci95 = [float(v) for v in np.percentile(diff[draws].mean(1), [2.5, 97.5])]
+    ci95 = ci95_t1(late["per_claim_A"], base["per_claim_A"], "ar")
     passed = bool(ci95[0] > 0 and late["vs_base"]["de"]["delta"] >= -MT2_MAX_DE_DROP)
     primary = VALIDATION["mt2_rule"]["accepted"]
     chosen = "mt2" if primary else "mt2_late" if passed else "v4_ens_br_llm"
@@ -213,6 +219,64 @@ if {"mt2", "mt2_late"} <= set(RESULTS):
           + ("không xét vì mt2 đã đạt" if primary else "được xét vì mt2 không đạt"), flush=True)
     print("Tham khảo, không dùng để chọn: mt2_late so với mt2: " + show_t1(VALIDATION["mt2_late_rule"]["vs_mt2"]), flush=True)
     print(f"CẤU HÌNH THEO QUY TẮC: {chosen}", flush=True)
+
+
+# v5.5: quy tắc nhận của mt2_full, đăng ký trước (PROGRESS.md, 2026-12-24). Mốc luôn là mt2.
+def mt2_full_rule():
+    full, base = RESULTS["mt2_full"], RESULTS["mt2"]
+    ci95, de = ci95_t1(full["per_claim_A"], base["per_claim_A"], "ar"), full["vs_base"]["de"]["delta"]
+    return {"base": "mt2", "ar_delta": full["vs_base"]["ar"]["delta"], "ar_ci95": ci95, "de_delta": de, "max_de_drop": MT2_FULL_MAX_DE_DROP,
+            "accepted": bool(ci95[0] > 0 and de >= -MT2_FULL_MAX_DE_DROP)}
+
+
+if "mt2_full" in RESULTS:
+    rule = VALIDATION["mt2_full_rule"] = mt2_full_rule()
+    print(f"QUY TẮC MT2_FULL: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (so với mt2: Δ T1 AR {rule['ar_delta']:+.4f}, CI 95% "
+          f"[{rule['ar_ci95'][0]:+.4f}, {rule['ar_ci95'][1]:+.4f}], cần cận dưới > 0; Δ T1 DE {rule['de_delta']:+.4f}, cần ≥ −{MT2_FULL_MAX_DE_DROP})", flush=True)
+
+
+# v5.6: quy tắc nhận của mt2_de, đăng ký trước (PROGRESS.md, 2026-12-24). Mốc luôn là mt2.
+def mt2_de_rule():
+    new, base = RESULTS["mt2_de"], RESULTS["mt2"]
+    ci95, ar = ci95_t1(new["per_claim_A"], base["per_claim_A"], "de"), new["vs_base"]["ar"]["delta"]
+    return {"base": "mt2", "de_delta": new["vs_base"]["de"]["delta"], "de_ci95": ci95, "ar_delta": ar, "max_ar_drop": MT2_DE_MAX_AR_DROP,
+            "accepted": bool(ci95[0] > 0 and ar >= -MT2_DE_MAX_AR_DROP)}
+
+
+if "mt2_de" in RESULTS:
+    rule = VALIDATION["mt2_de_rule"] = mt2_de_rule()
+    print(f"QUY TẮC MT2_DE: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (so với mt2: Δ T1 DE {rule['de_delta']:+.4f}, CI 95% "
+          f"[{rule['de_ci95'][0]:+.4f}, {rule['de_ci95'][1]:+.4f}], cần cận dưới > 0; Δ T1 AR {rule['ar_delta']:+.4f}, cần ≥ −{MT2_DE_MAX_AR_DROP})", flush=True)
+
+
+# v5.8: quy tắc nhận của mlft, đăng ký trước (PROGRESS.md, 2026-12-25). Mốc chính mt2_de; phải hơn cả mt2 vì đó là cấu hình đang nộp.
+def ci95_t1_avg(per_a, per_b):
+    """CI 95% của Δ T1 trung bình hai ngôn ngữ. Lấy mẫu theo claim_id, nên claim AR và DE song song luôn đi cùng nhau."""
+    ids = sorted({k[1] for k in per_a if k in per_b})
+    diff = {l: np.asarray([per_a[l, q]["mean"] - per_b[l, q]["mean"] if (l, q) in per_a and (l, q) in per_b else np.nan for q in ids]) for l in ("ar", "de")}
+    draws = np.random.default_rng(SEED).integers(0, len(ids), size=(10000, len(ids)))
+    means = np.mean([np.nanmean(d[draws], axis=1) for d in diff.values()], axis=0)
+    return [float(v) for v in np.percentile(means, [2.5, 97.5])]
+
+
+def mlft_rule():
+    rule = {"max_lang_drop": MLFT_MAX_LANG_DROP, "against": {}}
+    for base in ("mt2_de", "mt2"):
+        new, old = RESULTS["mlft"]["per_claim_A"], RESULTS[base]["per_claim_A"]
+        delta = {l: float(np.mean([new[k]["mean"] - old[k]["mean"] for k in sorted(new) if k[0] == l and k in old])) for l in ("ar", "de")}
+        ci95 = ci95_t1_avg(new, old)
+        rule["against"][base] = {"delta": delta | {"avg": (delta["ar"] + delta["de"]) / 2}, "avg_ci95": ci95,
+                                 "passed": bool(ci95[0] > 0 and min(delta.values()) >= -MLFT_MAX_LANG_DROP)}
+    return rule | {"accepted": all(r["passed"] for r in rule["against"].values())}
+
+
+if "mlft" in RESULTS:
+    rule = VALIDATION["mlft_rule"] = mlft_rule()
+    for base, r in rule["against"].items():
+        print(f"mlft so với {base}: Δ T1 AR {r['delta']['ar']:+.4f}, DE {r['delta']['de']:+.4f}, TB {r['delta']['avg']:+.4f}, CI 95% của TB "
+              f"[{r['avg_ci95'][0]:+.4f}, {r['avg_ci95'][1]:+.4f}] → {'qua' if r['passed'] else 'không qua'}", flush=True)
+    print(f"QUY TẮC MLFT: {'ĐẠT' if rule['accepted'] else 'KHÔNG ĐẠT'} (cần qua cả hai phép so: cận dưới CI 95% của Δ T1 TB > 0 và không ngôn ngữ nào "
+          f"giảm quá {MLFT_MAX_LANG_DROP})", flush=True)
 
 # v5.4: quy tắc nhận của lượt gộp, đăng ký trước (PROGRESS.md, 2026-12-23).
 def combo_rule():

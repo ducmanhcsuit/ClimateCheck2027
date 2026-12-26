@@ -21,6 +21,7 @@ IMPORTS = {
     "scikit-learn": "import sklearn", "faiss-cpu": "import faiss", "protobuf": "import google.protobuf",
     "sentencepiece": "import sentencepiece", "ijson": "import ijson", "lightgbm": "import lightgbm",
     "scipy": "import scipy.sparse", "pyarrow": "import pyarrow.parquet", "pandas": "import pandas", "safetensors": "import safetensors",
+    "bitsandbytes": "import bitsandbytes", "accelerate": "import accelerate",
 }
 
 

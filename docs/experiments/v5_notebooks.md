@@ -2,6 +2,21 @@
 
 Chín notebook trong [`notebooks/`](../../notebooks/README.md) tạo thành pipeline ở [`PIPELINE.md`](../../PIPELINE.md). Tài liệu này nói thứ tự chạy, Input của từng bước và cách đọc kết quả.
 
+## Cách chạy nhanh các phiên còn lại (từ 2026-12-25)
+
+Ô đầu của `notebooks/08_rerank_verify_submit.ipynb` có một dòng `PHIEN = "A"`. Chỉ đổi chữ cái này; `CONFIG` ở ô dưới tự bật đúng khóa.
+
+| `PHIEN` | Thí nghiệm | Khóa được bật | Thời gian (ước lượng) |
+|---|---|---|---|
+| `"A"` | `mt2_de`, `mlft`, `t2_q9` | `RUN_MLFT`, `RUN_T2_Q9` | 3–4 giờ |
+| `"B"` | `mt2_combo` | `COMBO_BASE="mt2"` | tới 7,5 giờ |
+| `"C"` | `t2_strong` | `RUN_T2_STRONG` | 3,5–4,5 giờ |
+
+- **Input, gắn một lần cho cả ba phiên:** output 00, 01, 02, 03, 04, 05, 06 và output 08 của lượt v5.6.0. Các phiên độc lập, nên không phải gắn output của phiên này cho phiên kia.
+- **Đầu log** in OK / THIẾU / TRÙNG cho từng Input. Thiếu thì notebook dừng ngay, trước khi cài thư viện.
+- **Cuối notebook** in dòng `MỐC mt2: KHỚP` hoặc `LỆCH`, rồi các dòng `QUY TẮC`. `LỆCH` thì không dùng kết quả của lượt đó.
+- `PHIEN = ""` để tự chỉnh `CONFIG` như các mục bên dưới.
+
 ## 1. Chuẩn bị một lần
 
 | Cần có trên Kaggle | Dùng ở | Lấy từ đâu |
@@ -80,6 +95,57 @@ Notebook 08 v5.4.0 với `COMBO_BASE=""` cho kết quả như v5.3.1, nên dùng
    - **Output 08 của lượt `V44` v5.0.0** (`cc27-v5.0.0-V44-20261220T073632306908Z`), để lấy lại 5 state LoRA.
 3. Thời gian ước lượng, chưa đo: tối đa khoảng 7,5 giờ khi dùng lại được LoRA. Log có dòng `qwenft fold … nhóm` nghĩa là LoRA đang học lại, tổng có thể tới 11 giờ, sát giới hạn 12 giờ của Kaggle.
 4. Đọc dòng **QUY TẮC LƯỢT GỘP**. ĐẠT thì nộp `exp_E4_<nền>_combo.zip` sau cùng; KHÔNG ĐẠT thì giữ cấu hình của lượt `mt2`. Quy tắc đầy đủ ở `PROGRESS.md`, mục đăng ký trước `combo` ngày 2026-12-23.
+
+**Lượt v5.5.0: `mt2_full` trên `E4`** (chạy riêng, không bật cùng `COMBO_BASE`: hai phần cộng lại vượt ngân sách 11 giờ)
+
+1. Tải bản mới của `notebooks/08_rerank_verify_submit.ipynb` lên Kaggle, GPU T4 x2, bật Internet.
+2. Gắn Input như lượt `mt2`: output 00–06 và output 08 của lượt `mt2` (hoặc của lượt chạy sau nó). Không cần Dataset vector.
+3. Trong `CONFIG` đặt `RUN_MT2_FULL=True`, giữ `COMBO_BASE=""`. Các khóa khác giữ nguyên.
+4. Thời gian ước lượng khoảng 6 giờ, chưa đo. Hết ngân sách thì gắn output vừa lưu rồi chạy lại, phần đã chấm được dùng lại.
+5. Kiểm tra log trước khi đọc kết quả:
+   - `mt2` phải ra T1 OOF khoảng 0.4179 / 0.4334 như lượt trước. Lệch rõ là gắn sai Input.
+   - Không có dòng "CẢNH BÁO: cache thiếu trọng số tinh chỉnh". Nếu có thì vẫn chạy được, nhưng các fold thiếu phải học lại nên lâu hơn.
+6. Đọc dòng **QUY TẮC MT2_FULL**. ĐẠT khi Δ T1 AR so với `mt2` có CI 95% trên 0 và T1 DE không giảm quá 0.003. ĐẠT thì đưa `mt2_full` vào lượt gộp cuối; KHÔNG ĐẠT thì giữ `mt2`. Dòng "T1 AR khi scorer đứng riêng" chỉ để chẩn đoán.
+
+**Lượt v5.6.0: `mt2_de` trên `E4`** (pool A đã đạt cổng ngày 2026-12-24)
+
+1. Tải bản mới của `notebooks/08_rerank_verify_submit.ipynb` lên Kaggle, GPU T4 x2, bật Internet. Bản dịch DE thứ hai đi kèm notebook.
+2. Gắn Input như lượt `mt2`: output 00–06 và output 08 của lượt `mt2` (hoặc của lượt chạy sau nó).
+3. Trong `CONFIG` đặt `RUN_MT2_DE=True`, giữ `COMBO_BASE=""` và `RUN_MT2_FULL=False`.
+4. Thời gian ước lượng khoảng 2 giờ, chưa đo (lượt `mt2` mất 1.9 giờ).
+5. Kiểm tra log: `mt2` phải ra T1 OOF khoảng 0.4179 / 0.4334 như lượt trước. Lệch rõ là gắn sai Input.
+6. Đọc dòng **QUY TẮC MT2_DE**. ĐẠT khi Δ T1 DE so với `mt2` có CI 95% trên 0 và T1 AR không giảm quá 0.003. ĐẠT thì đưa `mt2_de` vào lượt gộp cuối; KHÔNG ĐẠT thì giữ `mt2`.
+
+`RUN_MT2_FULL` và `RUN_MT2_DE` bật cùng lúc được. Khi đó tổng khoảng 6 giờ (ước lượng), và mỗi thí nghiệm vẫn so riêng với `mt2`.
+
+**Lượt v5.7.0: `t2_strong` trên `E4`** (nhãn Task 2 dùng Qwen3-14B 4-bit, thứ hạng giữ nguyên của `mt2`)
+
+1. Tải bản mới của `notebooks/08_rerank_verify_submit.ipynb` lên Kaggle, GPU **T4 x2**, bật Internet.
+2. Gắn Input như lượt `mt2`: output 00–06 và output 08 của lượt `mt2` (hoặc của lượt chạy sau nó).
+3. Trong `CONFIG` đặt `RUN_T2_STRONG=True`, giữ `COMBO_BASE=""` và `RUN_MT2_FULL=False`. Bật cùng `RUN_MT2_DE` được; không bật cùng `COMBO_BASE`, vì chưa thử và dễ vượt ngân sách.
+4. Thời gian ước lượng 3.5–4.5 giờ, chưa đo. Hết ngân sách thì gắn output vừa lưu rồi chạy lại, phần đã chấm được dùng lại.
+5. Trong vài phút đầu, log phải có dòng `bitsandbytes … OK`. Nếu báo thiếu đĩa thì gắn Qwen3-14B từ Kaggle Models và điền `LOCAL_MODELS` như thông báo lỗi.
+6. Kiểm tra `mt2` ra T2 OOF khoảng 0.5300 / 0.5416 và T1 khoảng 0.4179 / 0.4334 như các lượt trước.
+7. Đọc dòng **QUY TẮC T2_STRONG**. ĐẠT khi Δ T2 e2e trung bình hai ngôn ngữ so với `mt2` có CI 95% trên 0. Cột Score của Codabench là T1 AR nên bài này sẽ có cùng điểm với `mt2`; muốn thấy khác biệt phải xem điểm Task 2 chi tiết.
+
+**Lượt v5.8.0: `mlft` trên `E4`** (MiniLM tinh chỉnh trên bản dịch thứ hai; pool A đã đạt với hai seed ngày 2026-12-25)
+
+1. Tải bản mới của `notebooks/08_rerank_verify_submit.ipynb` lên Kaggle, GPU **T4 x2**, bật Internet.
+2. Gắn Input như lượt `mt2`: output 00–06 và output 08 của lượt `mt2` (hoặc của lượt chạy sau nó).
+3. Trong `CONFIG` đặt `RUN_MLFT=True`, giữ `COMBO_BASE=""` và `RUN_MT2_FULL=False`. Khóa này tự chạy kèm `mt2_de`, nên không cần bật `RUN_MT2_DE` và có luôn dòng **QUY TẮC MT2_DE**.
+4. Thời gian ước lượng 3–4 giờ, chưa đo. Hết ngân sách thì gắn output vừa lưu rồi chạy lại, phần đã học và đã chấm được dùng lại.
+5. Kiểm tra log: `mt2` phải ra T1 OOF khoảng 0.4179 / 0.4334 như lượt trước. Lệch rõ là gắn sai Input.
+6. Đọc dòng **QUY TẮC MLFT**. ĐẠT khi Δ T1 trung bình hai ngôn ngữ có CI 95% trên 0 và không ngôn ngữ nào giảm quá 0.003, so với cả `mt2_de` lẫn `mt2`. ĐẠT thì đưa `mlft` vào lượt gộp cuối; KHÔNG ĐẠT thì theo dòng **QUY TẮC MT2_DE**.
+
+`RUN_MLFT` bật cùng `RUN_T2_STRONG` được (đã mock-test), nhưng tổng thời gian ước lượng 5–7 giờ.
+
+**Lượt v5.9.0: `t2_q9` trên `E4`** (nhãn Task 2 từ điểm chấm sẵn của Qwen3.5-9B, thứ hạng giữ nguyên của `mt2`)
+
+1. Tải bản mới của `notebooks/08_rerank_verify_submit.ipynb` lên Kaggle, GPU T4 x2, bật Internet. Điểm đi kèm notebook, không cần gắn thêm Input.
+2. Gắn Input như lượt `mt2`. Trong `CONFIG` đặt `RUN_T2_Q9=True`. Khóa này gần như không tốn thêm thời gian, nên bật cùng `RUN_MLFT` hoặc `RUN_T2_STRONG` đều được.
+3. Kiểm tra `mt2` ra T2 OOF khoảng 0.5300 / 0.5416 và T1 khoảng 0.4179 / 0.4334 như các lượt trước.
+4. Đọc dòng **QUY TẮC T2_Q9**. ĐẠT khi Δ T2 e2e trung bình hai ngôn ngữ so với `mt2` có CI 95% trên 0. Nếu `t2_strong` cũng ĐẠT thì lấy bản có T2 OOF trung bình cao hơn.
+5. Nếu log báo "điểm Task 2 chấm sẵn thiếu … cặp test" thì `t2_q9` bị bỏ, các thí nghiệm khác vẫn chạy bình thường. Giải nén gói kết quả vào `outputs/`, chạy lại `bash scripts/llm_gate/t2_local.sh` rồi `py -3.14 scripts/llm_gate/t2_local.py pack` trên máy có GPU để chấm thêm.
 
 ## 3. Đọc kết quả
 

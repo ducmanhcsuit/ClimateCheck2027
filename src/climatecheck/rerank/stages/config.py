@@ -1,7 +1,7 @@
 """Cấu hình notebook 08. Mọi hằng số viết HOA ở đây đều có thể ghi đè từ ô CONFIG của notebook."""
 from pathlib import Path
 
-VERSION = "5.4.0"
+VERSION = "5.9.0"
 POOL_EXPERIMENT = "E4"  # tên pool của notebook 06 (V44, E0-E4) hoặc 07 (E5, E5_control)
 SEED = 27
 
@@ -46,6 +46,24 @@ PRIOR_KNN = 20        # số claim train láng giềng (TF-IDF trên view chính
 MT2_FILE = ""         # "": tệp đi kèm mã nguồn (rerank/data/claims_ar_mt2.json); hoặc đường dẫn tới tệp cùng cấu trúc
 MT2_MAX_DE_DROP = 0.003  # quy tắc nhận đặt trước: Δ T1 AR có CI 90% trên 0, và T1 DE không giảm quá mức này
 
+# ---- v5.5: "mt2_full" = "mt2" + điểm BGE, BGE tinh chỉnh, NLI và Qwen3-Reranker tính trên bản dịch AR thứ hai (nhóm feature "mt2_full") ----
+# Đăng ký trước trong PROGRESS.md (2026-12-24). True: stage checks thêm ltr_mt2_full, logreg_mt2_full, mt2_full vào RUN_EXPERIMENTS và xuất ZIP.
+RUN_MT2_FULL = False
+MT2_BGE_POOL, MT2_NLI_POOL, MT2_QWEN_POOL = 100, 30, 30  # top-N của eligible(): cascade zero-shot hợp cascade học được, như các scorer cũ
+MT2_FULL_MAX_DE_DROP = 0.003  # quy tắc nhận: so với mt2, Δ T1 AR có CI 95% trên 0 và T1 DE không giảm quá mức này
+
+# ---- v5.6: "mt2_de" = "mt2", nhưng ở claim DE các cột của "mt2" lấy từ bản dịch DE thứ hai thay vì lặp lại bản NLLB. Số cột và dòng AR không đổi ----
+# Đăng ký trước trong PROGRESS.md (2026-12-24). True: stage checks thêm ltr_mt2_de, logreg_mt2_de, mt2_de vào RUN_EXPERIMENTS và xuất ZIP.
+RUN_MT2_DE = False
+MT2_DE_FILE = ""      # "": tệp đi kèm mã nguồn (rerank/data/claims_de_mt2.json); hoặc đường dẫn tới tệp cùng cấu trúc
+MT2_DE_MAX_AR_DROP = 0.003  # quy tắc nhận: so với mt2, Δ T1 DE có CI 95% trên 0 và T1 AR không giảm quá mức này
+
+# ---- v5.8: "mlft" = "mt2_de" + điểm MiniLM tinh chỉnh OOF trên bản dịch thứ hai của cả AR và DE (nhóm feature "mlft") ----
+# Đăng ký trước trong PROGRESS.md (2026-12-25). True: stage checks thêm bộ ba mt2_de, rồi ltr_mlft, logreg_mlft, mlft vào RUN_EXPERIMENTS và xuất ZIP.
+# Nhóm huấn luyện như bgeft (FT_GROUP, FT_MAX_POS, FT_NEG_RANKS, FT_EPOCHS, FT_LR), nhưng học mọi layer và chỉ dùng claim tiếng Anh. Chấm toàn bộ pool.
+RUN_MLFT = False
+MLFT_MAX_LANG_DROP = 0.003  # quy tắc nhận: so với mt2_de VÀ so với mt2, Δ T1 TB có CI 95% trên 0 và không ngôn ngữ nào giảm quá mức này
+
 # ---- v5.4: lượt gộp "combo" = qwenft + rerank hai lượt, đăng ký trước trong PROGRESS.md (2026-12-23) ----
 # "": không chạy, mọi thứ như v5.3.1. Nếu không, điền nền do dòng CẤU HÌNH THEO QUY TẮC của lượt trước quyết định:
 # "mt2" · "mt2_late" · "br_s10" (khi dòng đó ghi v4_ens_br_llm). Stage checks tự thêm các thí nghiệm cần thiết vào RUN_EXPERIMENTS.
@@ -63,6 +81,20 @@ PASS2_ENCODER = "jina"          # vector corpus của notebook 02: vectors/<enco
 LLM_T2_LENGTH = 1024  # tối đa token mỗi prompt; abstract bị cắt cho vừa
 LLM_T2_BATCH = 4
 LLM_T2_ANSWERS = ("A", "B", "C")  # token đáp án, cùng thứ tự với LABELS (Supports, Refutes, NEI)
+
+# ---- v5.7: "t2_strong" = đúng thứ hạng của "mt2", nhưng xác suất A/B/C trong stack lấy từ một LLM lớn hơn thay cho llm_t2 ----
+# Đăng ký trước trong PROGRESS.md (2026-12-24, chi tiết chốt 2026-12-25). Cùng prompt, độ dài và cách đọc logit; chỉ đổi mô hình.
+# True: stage checks thêm t2_strong vào RUN_EXPERIMENTS và xuất ZIP. Quy tắc nhận: so với mt2, Δ T2 e2e TB (macro-F1) có CI 95% trên 0.
+RUN_T2_STRONG = False
+T2S_BATCH = 4
+T2S_QUANT = "nf4"     # "nf4": lượng tử hóa 4-bit bằng bitsandbytes khi nạp (14B ≈ 10 GB mỗi T4) · "": fp16, chỉ dùng với model nhỏ
+T2S_MIN_DISK_GB = 35  # đĩa trống cần có ở đầu phiên để tải trọng số gốc (29.5 GB)
+
+# ---- v5.9: "t2_q9" = đúng thứ hạng của "mt2", xác suất A/B/C lấy từ điểm chấm sẵn của Qwen3.5-9B (4-bit, bản dịch thứ hai trong prompt) ----
+# Đăng ký trước trong PROGRESS.md (2026-12-25). Điểm được chấm trên máy riêng bằng scripts/llm_gate/t2_local.py và đi kèm notebook, nên lượt này không
+# tốn thêm GPU. Tệp chỉ có xác suất của LLM zero-shot, không có nhãn. Quy tắc nhận như t2_strong: so với mt2, Δ T2 e2e TB có CI 95% trên 0.
+RUN_T2_Q9 = False
+T2_Q9_FILE = ""       # "": tệp đi kèm mã nguồn (rerank/data/t2_q9.json); hoặc đường dẫn tới tệp cùng cấu trúc
 
 # ---- v4.2: fine-tune Qwen3-Reranker bằng LoRA, xếp lại top 30 (scorer "qwenft", OOF theo fold) ----
 # Model fold f học trên claim train ngoài fold f; chấm top QFT_POOL của cascade học được (STAGE1). Test = trung bình 5 fold.
@@ -83,7 +115,7 @@ QFT_GATE_MIN = 0.0
 # ============ B. TẦNG CPU: các thí nghiệm fusion trên score store ============
 # ranker: "rrf" (không học) · "lgbm" (LightGBM LambdaRank) · "logreg" (logistic regression pointwise)
 #         · "ens" (trung bình hạng phần trăm trong claim của các thí nghiệm trong members; members chạy trước)
-# features: nhóm "retrieval", "branches" (v5.1: hạng/điểm của mọi nhánh trong pool ngoài BM25 và e5), "branches-<họ>" (v5.2: như "branches" nhưng bỏ một họ nhánh), "mt2" và "prior_mt2" (v5.3: tính từ bản dịch thứ hai của claim AR), "ret:<view>", "meta", "prior", "bge0", "minilm", "qwen", "nli", "nliFT", "bgeft", "qwenft" hoặc tên cột
+# features: nhóm "retrieval", "branches" (v5.1: hạng/điểm của mọi nhánh trong pool ngoài BM25 và e5), "branches-<họ>" (v5.2: như "branches" nhưng bỏ một họ nhánh), "mt2" và "prior_mt2" (v5.3: tính từ bản dịch thứ hai của claim AR), "mt2_full" (v5.5: reranker và NLI trên bản dịch đó), "ret:<view>", "meta", "prior", "bge0", "minilm", "qwen", "nli", "nliFT", "bgeft", "qwenft" hoặc tên cột
 # pass1: tên thí nghiệm "ens" đứng trước làm lượt một; thêm 16 cột độ giống với abstract đứng đầu lượt một (stage twopass)
 # label: "A" (S/R=2, NEI=1, chưa annotation=0) · "SR" (S/R=1, còn lại 0) · "B" (mọi cặp có annotation=1)
 # seeds: số seed LightGBM (trung bình hạng trong claim); mặc định 1 = giống v3
@@ -91,6 +123,8 @@ QFT_GATE_MIN = 0.0
 # t2: bộ phân loại Task 2 trên top 10: "nli0" (DeBERTa zero-shot) · "nliFT" (DeBERTa fine-tune OOF)
 #     · "stack" (logistic regression OOF trên xác suất nli0 + nliFT, điểm reranker và hạng; cần cả nli0 lẫn nliFT)
 #     · "stack_llm" (v4.1: như "stack", thêm xác suất A/B/C của LLM gán nhãn; cần thêm model llm_t2)
+#     · "stack_llm2" (v5.7: như "stack_llm", nhưng xác suất lấy từ model llm_t2s)
+#     · "stack_llm3" (v5.9: như "stack_llm", nhưng xác suất đọc từ T2_Q9_FILE)
 V2_RRF = [("bge0_orig", .35), ("bge0_en", .35), ("minilm_en", .20), ("pool", .10)]
 FT_RRF = [("bgeft_orig", .35), ("bgeft_en", .35), ("minilm_en", .20), ("pool", .10)]
 ALL = ["retrieval", "meta", "bge0", "minilm", "qwen", "nli"]
@@ -152,6 +186,31 @@ EXPERIMENTS |= {
     "logreg_mt2sub": dict(ranker="logreg", features=MT2_SUB, drop=MT2_REPLACED, label="A", t2="nliFT", base="logreg_v4_br"),
     "mt2_late":      dict(ranker="ens", members=["ltr_br_s10", "logreg_v4_br", "ltr_mt2sub", "logreg_mt2sub"], t2="stack_llm", base="br_s10"),
 }
+# v5.5: chỉ thêm nhóm "mt2_full" so với "mt2"; cùng 10 seed. Chạy khi RUN_MT2_FULL = True.
+MT2_FULL_RUN = ["ltr_mt2_full", "logreg_mt2_full", "mt2_full"]
+EXPERIMENTS |= {
+    "ltr_mt2_full":    dict(ranker="lgbm", features=BR + ["mt2", "prior_mt2", "mt2_full"], label="A", seeds=10, t2="nliFT", base="ltr_mt2"),
+    "logreg_mt2_full": dict(ranker="logreg", features=BR + ["mt2", "prior_mt2", "mt2_full"], label="A", t2="nliFT", base="logreg_mt2"),
+    "mt2_full":        dict(ranker="ens", members=["ltr_mt2_full", "logreg_mt2_full"], t2="stack_llm", base="mt2"),
+}
+# v5.6: thay nhóm "mt2" và "prior_mt2" của "mt2" bằng "mt2de" và "prior_mt2de"; cùng 10 seed. Chạy khi RUN_MT2_DE = True.
+MT2_DE_RUN = ["ltr_mt2_de", "logreg_mt2_de", "mt2_de"]
+EXPERIMENTS |= {
+    "ltr_mt2_de":    dict(ranker="lgbm", features=BR + ["mt2de", "prior_mt2de"], label="A", seeds=10, t2="nliFT", base="ltr_mt2"),
+    "logreg_mt2_de": dict(ranker="logreg", features=BR + ["mt2de", "prior_mt2de"], label="A", t2="nliFT", base="logreg_mt2"),
+    "mt2_de":        dict(ranker="ens", members=["ltr_mt2_de", "logreg_mt2_de"], t2="stack_llm", base="mt2"),
+}
+# v5.8: chỉ thêm nhóm "mlft" so với "mt2_de"; cùng 10 seed. Chạy khi RUN_MLFT = True.
+MLFT_RUN = ["ltr_mlft", "logreg_mlft", "mlft"]
+EXPERIMENTS |= {
+    "ltr_mlft":    dict(ranker="lgbm", features=BR + ["mt2de", "prior_mt2de", "mlft"], label="A", seeds=10, t2="nliFT", base="ltr_mt2_de"),
+    "logreg_mlft": dict(ranker="logreg", features=BR + ["mt2de", "prior_mt2de", "mlft"], label="A", t2="nliFT", base="logreg_mt2_de"),
+    "mlft":        dict(ranker="ens", members=["ltr_mlft", "logreg_mlft"], t2="stack_llm", base="mt2_de"),
+}
+# v5.7: cùng thứ hạng với "mt2", chỉ đổi LLM gán nhãn Task 2. Chạy khi RUN_T2_STRONG = True.
+EXPERIMENTS["t2_strong"] = EXPERIMENTS["mt2"] | {"t2": "stack_llm2", "base": "mt2"}
+# v5.9: như trên, xác suất chấm sẵn của Qwen3.5-9B. Chạy khi RUN_T2_Q9 = True.
+EXPERIMENTS["t2_q9"] = EXPERIMENTS["mt2"] | {"t2": "stack_llm3", "base": "mt2"}
 # v5.4: với mỗi nền B, "<B>_combo_q" = B thêm feature qwenft (cũng là lượt một); "<B>_combo" học lại các thành viên đó với feature
 # lượt hai. Chỉ chạy cho nền ghi ở COMBO_BASE. COMBO_RUN: thứ tự chạy các thí nghiệm của từng nền.
 COMBO_RUN = {}
@@ -209,6 +268,7 @@ CATALOG = {
     "qwen_ft": ("Qwen/Qwen3-Reranker-4B", "f16fc5d5d2b9b1d0db8280929242745d79794ef5"),  # nền cho LoRA, cùng checkpoint với "qwen"
     "nli": ("MoritzLaurer/DeBERTa-v3-base-mnli-fever-anli", "6f5cf0a2b59cabb106aca4c287eed12e357e90eb"),
     "llm_t2": ("Qwen/Qwen3-4B-Instruct-2507", "cdbee75f17c01a7cc42f958dc650907174af0554"),  # fp16 ≈ 8 GB: mỗi T4 một bản, không cần lượng tử hóa
+    "llm_t2s": ("Qwen/Qwen3-14B", "40c069824f4251a91eefaf281ebe4c544efd3e18"),  # cùng họ với llm_t2; nạp 4-bit, tắt chế độ suy nghĩ
 }
 LOCAL_MODELS = {}  # ví dụ {"qwen": "/kaggle/input/qwen3-reranker-4b/transformers/default/1"}
 VIEW_ROLE = {"nllb600": "mt_nllb600", "nllb13": "mt_nllb13", "llm_tr": "llm", "llm_kw": "llm"}
