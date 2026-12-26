@@ -34,7 +34,7 @@ def pass1_scores(ens):
                     pred = model.fit(Z[fit], (y == y.max()).astype(int)[fit]).decision_function(Z)
                 table[m][a, in_b], table[m][b, in_a] = pred[in_b], pred[in_a]
             for index in PRIOR_INDEX.values():
-                index._columns.pop((a, b), None)
+                index.forget((a, b))
     if any(np.isnan(t).any() for t in table.values()):
         raise ValueError(f"{ens}: thiếu điểm lượt một ở một số dòng")
     return np.stack([sum(claim_pct(table[m][f]) for m in members) / len(members) for f in range(N_FOLDS)])

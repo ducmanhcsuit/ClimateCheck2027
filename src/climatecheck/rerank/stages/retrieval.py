@@ -56,6 +56,11 @@ with closing(sqlite3.connect(fts_path)) as db:
     MT2_BRANCHES = {name: dict(BRANCHES[f"{name}_{VIEWS[0]}"]) for name in ("bm25", "bm25rare")} if MT2_NEEDED else {}
     for k in tqdm(MT2_KEYS, desc="BM25 mt2", disable=not MT2_NEEDED):
         MT2_BRANCHES["bm25"][k], MT2_BRANCHES["bm25rare"][k] = lexical_query(db, VIEW_TEXT["mt2"][k])
+    # Như MT2_BRANCHES, nhưng claim DE dùng nhánh của bản dịch DE thứ hai (chỉ khi chạy mt2_de).
+    MT2_DE_KEYS = [k for k in CLAIM_ORDER if k[0] == "de"] if MT2_DE_NEEDED else []
+    MT2_DE_BRANCHES = {name: dict(MT2_BRANCHES[name]) for name in ("bm25", "bm25rare")} if MT2_DE_NEEDED else {}
+    for k in tqdm(MT2_DE_KEYS, desc="BM25 mt2de", disable=not MT2_DE_NEEDED):
+        MT2_DE_BRANCHES["bm25"][k], MT2_DE_BRANCHES["bm25rare"][k] = lexical_query(db, VIEW_TEXT["mt2de"][k])
 
 # ---------- Dense (multilingual-e5-base; cùng chữ ký cache vector corpus với v2.2) ----------
 dense_key = fingerprint([corpus_key, model_ids["dense"], DENSE_LENGTH, BLOCK_SIZE, "e5-mean-l2-v1",
@@ -102,6 +107,7 @@ if corpus_jobs:
 dense_kinds = ["original"] + VIEWS
 jobs = corpus_jobs + [(kind, keys) for kind in dense_kinds for keys in batches(CLAIM_ORDER, DENSE_BATCH * 4)]
 jobs += [("mt2", keys) for keys in batches(MT2_KEYS, DENSE_BATCH * 4)]  # để cuối: các lô cũ giữ nguyên thành phần
+jobs += [("mt2de", keys) for keys in batches(MT2_DE_KEYS, DENSE_BATCH * 4)]
 query_vectors = dict(chain.from_iterable(x.items() for x in parallel_inference("dense", jobs, dense_job)))
 index = faiss.IndexFlatIP(next(iter(query_vectors.values())).shape[0])
 for start in starts:
@@ -118,5 +124,8 @@ for kind in dense_kinds:
 if MT2_NEEDED:
     sims, neighbors = index.search(np.stack([query_vectors["mt2", k] for k in MT2_KEYS]).astype("float32"), min(BRANCH_K, index.ntotal))
     MT2_BRANCHES["dense"] = BRANCHES[f"dense_{VIEWS[0]}"] | {k: (n.tolist(), s.tolist()) for k, n, s in zip(MT2_KEYS, neighbors, sims, strict=True)}
+if MT2_DE_NEEDED:
+    sims, neighbors = index.search(np.stack([query_vectors["mt2de", k] for k in MT2_DE_KEYS]).astype("float32"), min(BRANCH_K, index.ntotal))
+    MT2_DE_BRANCHES["dense"] = MT2_BRANCHES["dense"] | {k: (n.tolist(), s.tolist()) for k, n, s in zip(MT2_DE_KEYS, neighbors, sims, strict=True)}
 del index, block, query_vectors
 print("Nhánh truy hồi:", sorted(BRANCHES))

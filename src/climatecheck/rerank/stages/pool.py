@@ -86,6 +86,10 @@ class PriorIndex:
         self.own = {q: pos for pos, q in enumerate(self.ids)}
         self._neighbors, self._columns = {}, {}
 
+    def forget(self, outer):
+        """Bỏ cột đã tính cho một outer, để giải phóng bộ nhớ."""
+        self._columns.pop(outer, None)
+
     def excluded(self, key, outer):
         own = FOLD[key[1]] if SPLIT[key] == "train" else None
         outer = outer if isinstance(outer, tuple) else (outer,)

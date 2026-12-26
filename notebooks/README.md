@@ -1,6 +1,6 @@
 # Notebook V5
 
-Chín notebook độc lập, mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
+Mười một notebook độc lập (chín của pipeline, hai thí nghiệm riêng 09 và 10), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
 
 | Notebook | Việc | Input cần gắn | Máy |
 |---|---|---|---|
@@ -13,13 +13,16 @@ Chín notebook độc lập, mỗi cái là một tệp `.ipynb` tự chứa mã
 | [`06_candidate_fusion`](06_candidate_fusion.ipynb) | So các nhánh, dựng pool E0–E4 | 00, 01, 02, và 03–05 nếu có | CPU |
 | [`07_adaptive_agent`](07_adaptive_agent.ipynb) | LLM quyết định đủ bằng chứng hay tìm thêm (E5) | 00, 01–05, 06 | GPU |
 | [`08_rerank_verify_submit`](08_rerank_verify_submit.ipynb) | Rerank, gán nhãn, xuất ZIP | 00, 01–05, 06 (thêm 07 với pool E5), output `08` lần trước hoặc V4.4 | GPU |
+| [`09_exp_llm_rel`](09_exp_llm_rel.ipynb) | Thí nghiệm `mlft_rel`: thêm vào `mlft` điểm mức bằng chứng do LLM chấm cho top 30 | 00–06, một output `08` của phiên D hoặc A | GPU |
+| [`10_exp_mt2_br`](10_exp_mt2_br.ipynb) | Thí nghiệm `mlft_br`: thêm vào `mlft` 5 nhánh chạy trên bản dịch AR thứ hai | 00–06, một output `08` của phiên D hoặc A | GPU |
+| [`11_exp_mlft_seed`](11_exp_mlft_seed.ipynb) | Thí nghiệm `mlft_seed`: lặp lại `mlft` với hai seed tinh chỉnh khác, chỉ kiểm tra độ ổn định | 00–06, một output `08` của phiên D hoặc A | GPU |
 
 Hướng dẫn chạy từng bước: [`docs/experiments/v5_notebooks.md`](../docs/experiments/v5_notebooks.md).
 
 **Không sửa mã trong notebook.** Sửa ở `src/climatecheck/`, rồi sinh lại:
 
 ```bash
-python scripts/build_notebooks.py          # ghi lại cả 9 notebook
+python scripts/build_notebooks.py          # ghi lại cả 11 notebook
 python scripts/build_notebooks.py --check  # chỉ kiểm tra notebook có khớp mã nguồn
 ```
 

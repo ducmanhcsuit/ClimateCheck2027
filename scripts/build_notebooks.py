@@ -1,11 +1,12 @@
-"""Sinh 9 notebook độc lập của V5 từ src/climatecheck.
+"""Sinh các notebook độc lập của V5 từ src/climatecheck: 00-08 là pipeline, 09 và 10 là hai thí nghiệm riêng.
 
-    python scripts/build_notebooks.py            ghi lại notebooks/0*.ipynb
+    python scripts/build_notebooks.py            ghi lại notebooks/*.ipynb
     python scripts/build_notebooks.py --check    chỉ kiểm tra notebook có khớp mã nguồn không
 
 Sửa mã ở src/climatecheck rồi chạy lại script này, không sửa trực tiếp trong notebook. Mỗi notebook chứa sẵn đúng những module nó
 cần (dò theo câu import), nên chỉ cần tải một tệp .ipynb lên Kaggle."""
 import ast
+import importlib
 import json
 import sys
 from pathlib import Path
@@ -14,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE, TARGET = ROOT / "src", ROOT / "notebooks"
 REMOTE = "/tmp/cc27_src"  # ngoài /kaggle/working để mã không lẫn vào output
 HF, SK = "transformers>=4.56.2,<6", "scikit-learn>=1.2"
+
+RERANK_INPUTS = ["Output notebook 00, 01, 02, 03, 04, 05 và 06, đúng các bản đã gắn cho notebook 08",
+                 "Output notebook 08 của **phiên D** hoặc phiên A (thư mục `cc27-cache`, có sẵn trọng số `mlft`), chỉ gắn **một** bản"]
 
 NOTEBOOKS = {
     "00_shared_preprocessing": dict(
@@ -112,10 +116,12 @@ NOTEBOOKS = {
     "08_rerank_verify_submit": dict(
         title="08 · Rerank, Verify, Submit", module="climatecheck.rerank.run", gpu=True,
         requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        optional={"RUN_T2_STRONG": ["bitsandbytes>=0.51", "accelerate>=1.1"]},  # chỉ cài khi khóa này bật
         purpose="Chấm và xếp hạng **một** pool bằng phần rerank của V4.4.1, gán nhãn Supports / Refutes / NEI và xuất ZIP nộp bài.",
         inputs=["Output notebook 00 (đã gồm corpus, claim và nhãn, không cần gắn lại dữ liệu cuộc thi)", "Output notebook 06 (pool V44, E0–E4) hoặc 07 (pool E5, E5_control)",
                 "Output notebook 01, 02, 03, 04, 05 (thêm 07 với pool E5): hạng và điểm của từng nhánh, cho các thí nghiệm `_br` và `no_*`. Phải đúng phiên bản mà notebook 06 đã đọc",
-                "Output notebook V4.4, hoặc output của chính notebook này ở lần chạy trước: thư mục `cc27-cache` giữ mọi điểm đã chấm"],
+                "Output notebook V4.4, hoặc output của chính notebook này ở lần chạy trước: thư mục `cc27-cache` giữ mọi điểm đã chấm",
+                "Chỉ phiên B: vector jina (`vectors/jina`). Output notebook 02 thường đã có; nếu thiếu, ô chạy báo ngay và cần gắn thêm Dataset vector"],
         outputs=[("submissions-<RUN_ID>.zip", "gói tải về: các ZIP nộp bài `exp_<pool>_<thí nghiệm>.zip` + manifest + dự đoán OOF + log"),
                  ("cc27-cache/", "điểm đã chấm; `cc27-cache/pairs/` lưu theo từng cặp nên pool khác cũng dùng lại được")],
         time="≈ 1,5–2 giờ với pool E4 khi gắn output lượt E4 trước; lâu hơn nếu pool có nhiều cặp chưa chấm",
@@ -124,6 +130,12 @@ NOTEBOOKS = {
               "`mt2_late` học ranker riêng cho mỗi bản dịch rồi trung bình thứ hạng; đây là phép so phụ, chỉ xét khi `mt2` không đạt. "
               "Notebook in sẵn dòng **CẤU HÌNH THEO QUY TẮC** theo các ngưỡng đặt trước. "
               "`COMBO_BASE` bật lượt gộp (`qwenft` + rerank hai lượt); lượt này cần gắn thêm Dataset vector của notebook 02, và có dòng **QUY TẮC LƯỢT GỘP** riêng. "
+              "`RUN_MT2_FULL` bật thí nghiệm `mt2_full`, có dòng **QUY TẮC MT2_FULL** riêng; không cần gắn thêm Input. "
+              "`RUN_MT2_DE` bật thí nghiệm `mt2_de` (bản dịch thứ hai của claim Đức, đi kèm notebook), có dòng **QUY TẮC MT2_DE** riêng. "
+              "`RUN_T2_STRONG` bật thí nghiệm `t2_strong` (thứ hạng của `mt2`, nhãn Task 2 dùng Qwen3-14B 4-bit), có dòng **QUY TẮC T2_STRONG** riêng. "
+              "`RUN_T2_Q9` bật thí nghiệm `t2_q9` (thứ hạng của `mt2`, nhãn Task 2 dùng điểm chấm sẵn của Qwen3.5-9B đi kèm notebook, không tốn thêm GPU), có dòng **QUY TẮC T2_Q9** riêng. "
+              "`RUN_MLFT` bật thí nghiệm `mlft` (`mt2_de` thêm MiniLM tinh chỉnh trên bản dịch thứ hai; tự chạy kèm `mt2_de`), có dòng **QUY TẮC MLFT** riêng. "
+              "`RUN_FINAL` bật lượt gộp cuối (dòng **QUY TẮC FINAL**), `RUN_MLFT_FULL` bật `mlft_full` (dòng **QUY TẮC MLFT_FULL**), `RUN_FINAL_FULL` bật `final_full` (dòng **QUY TẮC FINAL_FULL**). "
               "Các thí nghiệm `no_*` của v5.2.0 vẫn chạy được khi thêm tên vào `RUN_EXPERIMENTS`. "
               "**Chọn cấu hình theo T1 OOF trên train, không theo điểm Codabench.**",
         config=[("POOL_EXPERIMENT", "E4", "V44 · E0 · E1 · E2 · E3 · E4 (notebook 06) · E5 · E5_control (notebook 07)"),
@@ -133,9 +145,73 @@ NOTEBOOKS = {
                 ("EXPORT_EXPERIMENTS", ["br_s10", "mt2", "mt2_late"],
                  "thí nghiệm được xuất ZIP: exp_<pool>_<tên>.zip; \"all\" = xuất hết"),
                 ("COMBO_BASE", "", "để trống ở lượt mt2 · lượt gộp: \"mt2\", \"mt2_late\" hoặc \"br_s10\", theo dòng CẤU HÌNH THEO QUY TẮC của lượt trước"),
-                ("ALLOW_COLD_START", False, "True: chấp nhận chạy không có cache (rất lâu)"), ("TIME_BUDGET_HOURS", 11.0, "")], show="submissions"),
+                ("RUN_MT2_FULL", False, "True: chạy thêm mt2_full (BGE, NLI, Qwen3-Reranker trên bản dịch AR thứ hai), so với mt2"),
+                ("RUN_MT2_DE", False, "True: chạy thêm mt2_de (bản dịch DE thứ hai cho claim Đức), so với mt2"),
+                ("RUN_T2_STRONG", False, "True: chạy thêm t2_strong (LLM gán nhãn Task 2 lớn hơn, cùng thứ hạng với mt2), so với mt2"),
+                ("RUN_T2_Q9", False, "True: chạy thêm t2_q9 (nhãn Task 2 từ điểm chấm sẵn của Qwen3.5-9B, cùng thứ hạng với mt2), so với mt2"),
+                ("RUN_MLFT", False, "True: chạy thêm mt2_de và mlft (MiniLM tinh chỉnh trên bản dịch thứ hai của AR và DE), so với mt2_de và mt2"),
+                ("RUN_FINAL", "", "lượt gộp cuối: \"mlft\" khi combo không đạt, \"mlft_combo\" khi combo đạt; nhãn Task 2 từ điểm chấm sẵn (t2_q9), so với mt2"),
+                ("RUN_MLFT_FULL", False, "True: chạy thêm mlft_full (mlft + scorer của mt2_full), so với mlft; cần mlft trong lượt chạy"),
+                ("RUN_FINAL_FULL", False, "True: chạy thêm final_full (thứ hạng mlft_full + nhãn của final), so với final; cần RUN_FINAL và RUN_MLFT_FULL"),
+                ("ALLOW_COLD_START", False, "True: chấp nhận chạy không có cache (rất lâu)"), ("TIME_BUDGET_HOURS", 11.0, "")],
+        # Mỗi phiên là một bộ khóa đã đăng ký trước trong PROGRESS.md. Các phiên độc lập: cùng Input, chạy theo thứ tự nào cũng được.
+        phases=[("A", {"RUN_MLFT": True, "RUN_T2_Q9": True}, "mt2_de + mlft + t2_q9, khoảng 3–4 giờ. Chạy trước"),
+                ("B", {"COMBO_BASE": "mt2"}, "lượt gộp combo (qwenft + rerank hai lượt), tới 7,5 giờ"),
+                ("C", {"RUN_T2_STRONG": True}, "t2_strong (nhãn Task 2 từ Qwen3-14B), khoảng 3,5–4,5 giờ"),
+                ("D", {"RUN_FINAL": "mlft", "RUN_MLFT_FULL": True}, "lượt gộp cuối khi phiên B KHÔNG ĐẠT (thứ hạng mlft + nhãn t2_q9), kèm mlft_full"),
+                ("E", {"RUN_FINAL": "mlft_combo", "RUN_MLFT_FULL": True}, "lượt gộp cuối khi phiên B ĐẠT (mlft + combo + nhãn t2_q9), kèm mlft_full"),
+                ("F", {"RUN_FINAL": "mlft", "RUN_MLFT_FULL": True, "RUN_FINAL_FULL": True}, "như D, thêm final_full (thứ hạng mlft_full + nhãn của final), khoảng 2,5–3 giờ")],
+        preflight=True, show="verdict"),
+    "09_exp_llm_rel": dict(
+        title="09 · Thí nghiệm llm_rel", module="climatecheck.rerank.run_llm_rel", gpu=True,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2", "bitsandbytes>=0.51", "accelerate>=1.1"],
+        purpose="Một LLM chấm mức bằng chứng 0–9 cho top 30 của mỗi claim; điểm này là feature mới cho ranker (thí nghiệm `mlft_rel`). So với `mlft` trên cùng pool và fold.",
+        inputs=RERANK_INPUTS,
+        outputs=[("submissions/rel_gate-<RUN_ID>.json", "kết quả cổng 400 cặp và điểm từng cặp"),
+                 ("submissions-<RUN_ID>.zip", "chỉ có khi qua cổng: ZIP nộp bài của `mlft` và `mlft_rel`, manifest, dự đoán OOF, log"),
+                 ("cc27-cache/", "điểm đã chấm; gắn lại làm Input để chạy tiếp nếu hết giờ")],
+        time="≈ 15–25 phút nếu không qua cổng; ≈ 9–12 giờ nếu qua cổng, có thể phải chạy tiếp ở phiên thứ hai (57.360 cặp, suy từ tốc độ Qwen3-14B ở phiên C)",
+        notes="**Bước 1, cổng:** mô hình chấm 400 cặp đã dùng cho Claude Opus 5.6 (đạt, 0.603) và Qwen3.5-9B (không đạt, 0.530). Cần xác suất thắng ≥ 0.60 và cận dưới CI 90% > 0.55. "
+              "Không đạt thì notebook **tự dừng**, không tốn GPU cho bản đủ; đó là kết quả hợp lệ, không phải lỗi. "
+              "**Bước 2:** chấm bản đủ, học ranker và in dòng **QUY TẮC MLFT_REL**: Δ T1 TB so với `mlft` có CI 95% trên 0, không ngôn ngữ nào giảm quá 0.003.\n\n"
+              "Hết `TIME_BUDGET_HOURS` thì notebook dừng sạch: gắn output của nó làm Input rồi chạy lại, phần đã chấm được bỏ qua. "
+              "Đổi `REL_MODEL` là một phép thử mới, cần đăng ký trong `PROGRESS.md` trước khi chạy; không thử nhiều mô hình rồi chọn mô hình qua cổng.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"),
+                ("REL_MODEL", ["Qwen/Qwen3-14B", "40c069824f4251a91eefaf281ebe4c544efd3e18"], "repo và revision của LLM chấm điểm"),
+                ("T2S_QUANT", "nf4", "4-bit; \"\" = fp16, chỉ cho mô hình nhỏ"), ("T2S_BATCH", 4, "giảm nếu hết bộ nhớ GPU"),
+                ("TIME_BUDGET_HOURS", 9.5, "chừa khoảng 2 giờ cho bước học ranker trong giới hạn 12 giờ của Kaggle")],
+        preflight=True, show="conclusion"),
+    "10_exp_mt2_br": dict(
+        title="10 · Thí nghiệm mt2_br", module="climatecheck.rerank.run_mt2_br", gpu=True, before=("climatecheck.retrieval.mt2_branches", "RETRIEVAL"),
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2", "scipy>=1.10", "safetensors>=0.4"],
+        purpose="Chạy lại RM3, SPLADE, ColBERTv2, jina và Qwen3-Embedding với bản dịch thứ hai của claim Ả Rập, rồi thêm hạng và điểm của chúng làm feature (thí nghiệm `mlft_br`). So với `mlft` trên cùng pool và fold.",
+        inputs=[*RERANK_INPUTS, "Vector corpus `vectors/jina` và `vectors/qwen`, chỉ mục `splade_index/`: đã nằm trong output notebook 02 và 01. Thiếu vector thì notebook báo ngay"],
+        outputs=[("branches/<nhánh>_mt2.parquet", "5 nhánh chạy trên bản dịch thứ hai"),
+                 ("submissions-<RUN_ID>.zip", "ZIP nộp bài của `mlft` và `mlft_br`, manifest, dự đoán OOF, log"), ("cc27-cache/", "điểm đã chấm")],
+        time="≈ 3–4 giờ (truy hồi ≈ 0,5–1 giờ, trong đó ColBERT mất 19 phút ở lượt cũ; phần rerank ≈ 2–2,5 giờ theo phiên D)",
+        notes="Pool và mọi feature cũ giữ nguyên; claim Đức dùng lại giá trị cũ. Notebook tìm lại cả claim Đức bằng câu cũ để kiểm tra bước truy hồi có tái lập nhánh cũ không, lệch thì báo lỗi. "
+              "Kết luận ở dòng **QUY TẮC MLFT_BR**: Δ T1 AR so với `mlft` có CI 95% trên 0 và T1 DE không giảm quá 0.003.\n\n"
+              "Sàng lọc trên pool A **không đạt, sát ngưỡng** (Δ T1 AR +0.0038, CI 90% [−0.0002, +0.0078]), nên khả năng đạt trên `E4` không cao.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 5.0, "cho bước rerank")],
+        before_config=[("ALLOW_ENCODE", False, "True: chấp nhận mã hóa lại corpus khi thiếu vector, thêm vài giờ"), ("DOC_BATCH", 32, "ColBERT; giảm nếu hết bộ nhớ GPU"),
+                       ("TIME_BUDGET_HOURS", 6.0, "cho bước truy hồi")],
+        preflight=True, show="conclusion"),
+    "11_exp_mlft_seed": dict(
+        title="11 · Thí nghiệm mlft_seed", module="climatecheck.rerank.run_mlft_seed", gpu=True,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        purpose="Lặp lại `mlft` với hai seed tinh chỉnh MiniLM khác (127 và 227), mọi thứ khác giữ nguyên, để biết mức tăng của `mlft` có phụ thuộc seed không. Mốc là `mt2_de`.",
+        inputs=RERANK_INPUTS,
+        outputs=[("submissions-<RUN_ID>.zip", "manifest, dự đoán OOF, log và ZIP của `mlft` để đối chiếu; hai bản seed mới không có ZIP"),
+                 ("cc27-cache/", "trọng số và điểm của hai seed mới")],
+        time="≈ 4–5 giờ (tinh chỉnh và chấm ≈ 53 phút mỗi seed, suy từ phiên A; còn lại theo phiên D)",
+        notes="Kết luận ở dòng **QUY TẮC MLFT_SEED**: trung bình T1 của hai seed mới so với `mt2_de` có CI 95% trên 0 và không ngôn ngữ nào giảm quá 0.003. "
+              "Lượt này chỉ kiểm tra độ ổn định: không chọn seed, không đổi cấu hình chính.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 9.0, "")],
+        preflight=True, show="conclusion"),
 }
 SHOW = {"branches": "from climatecheck.common.launch import branch_table\nbranch_table(work)",
+        "verdict": "from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.session import verdict\nverdict(work)\nsubmission_table(work)",
+        "conclusion": "from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.extra import conclusion\nconclusion(work)\nsubmission_table(work)",
         "submissions": "from climatecheck.common.launch import submission_table\nsubmission_table(work)"}
 
 
@@ -144,9 +220,9 @@ def module_path(name):
     return base / "__init__.py" if base.is_dir() else base.with_suffix(".py")
 
 
-def needed_files(entry):
+def needed_files(entry, *others):
     """Các tệp nguồn mà module `entry` cần, dò theo câu import nội bộ; kèm __init__.py của từng gói và các stage của notebook 08."""
-    queue, found = [entry, "climatecheck.common.launch"], set()
+    queue, found = [entry, *others, "climatecheck.common.launch"], set()
     while queue:
         name = queue.pop()
         path = module_path(name)
@@ -161,20 +237,34 @@ def needed_files(entry):
                 base = package[:len(package) - node.level + 1] + (node.module.split(".") if node.module else [])
                 if module_path(".".join(base)).is_file():
                     queue.append(".".join(base))
-    if entry == "climatecheck.rerank.run":
-        from runpy import run_path
-        space = run_path(str(module_path(entry)), run_name="build")
-        found |= {SOURCE / "climatecheck/rerank/stages" / f"{s}.py" for s in space["STAGES"]}
-        found |= {SOURCE / "climatecheck/rerank/data" / name for name in space["DATA_FILES"]}
+                if not node.module:  # "from . import a, b": tên được import có thể là module
+                    queue += [name for name in (".".join([*base, a.name]) for a in node.names) if module_path(name).is_file()]
+    if entry.startswith("climatecheck.rerank.run"):
+        sys.path.insert(0, str(SOURCE))
+        runner = importlib.import_module(entry)
+        found |= {SOURCE / "climatecheck/rerank/stages" / f"{s}.py" for s in runner.STAGES}
+        found.add(SOURCE / "climatecheck/rerank/session.py")
+        found |= {SOURCE / "climatecheck/rerank/data" / name for name in runner.DATA_FILES}
     return sorted(found)
 
 
-def config_cell(items):
+def phase_cell(phases):
+    return "\n".join(["# CHỈ ĐỔI CHỮ CÁI Ở DÒNG NÀY, rồi Save Version -> Save & Run All.", f'PHIEN = "{phases[0][0]}"', "",
+                      *[f"# {key}: {text}" for key, _, text in phases], '# "": không dùng phiên có sẵn, tự sửa CONFIG ở ô dưới'])
+
+
+def config_cell(items, phases=(), variable="CONFIG"):
     import pprint
-    lines = ["# Chỉ sửa ở ô này. Khóa gõ sai tên sẽ báo lỗi ngay khi chạy.", "CONFIG = dict("]
+    head = "Ô này không cần sửa: PHIEN ở ô trên tự bật đúng các khóa." if phases else "Chỉ sửa ở ô này. Khóa gõ sai tên sẽ báo lỗi ngay khi chạy."
+    lines = [f"# {head}", f"{variable} = dict("]
     for name, value, comment in items:
         text = pprint.pformat(value, width=110, sort_dicts=False).replace("\n", "\n" + " " * (5 + len(name)))
         lines.append(f"    {name}={text},{f'  # {comment}' if comment else ''}")
+    if phases:
+        tail = [")", "PHASES = {", *[f"    {key!r}: {keys!r}," for key, keys, _ in phases], "}",
+                "if PHIEN and PHIEN not in PHASES:", "    raise ValueError(f'PHIEN={PHIEN!r} không có; dùng một trong {list(PHASES)}')",
+                "CONFIG.update(PHASES.get(PHIEN, {}))", "print('PHIÊN', PHIEN or '(tự chỉnh)', PHASES.get(PHIEN, {}))"]
+        return "\n".join([*lines, *tail])
     return "\n".join([*lines, ")"])
 
 
@@ -201,7 +291,7 @@ def intro(name, nb):
 
 {nb['notes']}
 
-Cách chạy: gắn Input, sửa ô `CONFIG` nếu cần, chọn **Save Version → Save & Run All**. Mã nguồn nằm ở `src/climatecheck` của repo; notebook này được sinh bằng `scripts/build_notebooks.py`.
+Cách chạy: gắn Input, {'đổi chữ cái `PHIEN` ở ô đầu' if nb.get('phases') else 'sửa ô `CONFIG` nếu cần'}, chọn **Save Version → Save & Run All**. Mã nguồn nằm ở `src/climatecheck` của repo; notebook này được sinh bằng `scripts/build_notebooks.py`.
 """
 
 
@@ -212,22 +302,28 @@ def cell(kind, text, **metadata):
 
 
 def build(name, nb):
-    files = needed_files(nb["module"])
+    before = nb.get("before", ())  # (module chạy trước, tên biến cấu hình của nó)
+    files = needed_files(nb["module"], *before[:1])
     remote = [f"{REMOTE}/{p.relative_to(SOURCE).as_posix()}" for p in files]
     folders = sorted({r.rsplit("/", 1)[0] for r in remote})
     hidden = {"jupyter": {"source_hidden": True}, "_kg_hide-input": True, "_kg_hide-output": True}
-    cells = [cell("markdown", intro(name, nb)), cell("markdown", "## 1. Cấu hình"), cell("code", config_cell(nb["config"])),
+    phases = nb.get("phases", ())
+    cells = [cell("markdown", intro(name, nb)), cell("markdown", "## 1. Cấu hình"), *([cell("code", phase_cell(phases))] if phases else []),
+             *([cell("code", config_cell(nb["before_config"], variable=before[1]))] if before else []),
+             cell("code", config_cell(nb["config"], phases), **(hidden if phases else {})),
              cell("markdown", f"## 2. Mã nguồn\nMỗi ô dưới đây (đã thu gọn) ghi một tệp của `src/climatecheck` vào `{REMOTE}`. Không cần sửa."),
              cell("code", "import os\n" + f"for folder in {json.dumps(folders, indent=4)}:\n    os.makedirs(folder, exist_ok=True)", **hidden)]
     for path, target in zip(files, remote):
         cells.append(cell("code", f"%%writefile {target}\n" + path.read_text(encoding="utf-8"), **hidden))
+    extra = "".join(f" + ({json.dumps(v)} if CONFIG.get('{k}') else [])" for k, v in nb.get("optional", {}).items())
+    check = "preflight(CONFIG)\n" if nb.get("preflight") else ""
     cells += [cell("markdown", "## 3. Chạy"),
               cell("code", f"""import sys
 sys.path.insert(0, "{REMOTE}")
 from climatecheck.common.launch import prepare, run
-
-prepare({json.dumps(nb['requires'])}, gpu={nb['gpu']})
-work = run("{nb['module']}", CONFIG)"""),
+{'from climatecheck.rerank.session import preflight' + chr(10) if check else ''}
+{check}prepare({json.dumps(nb['requires'])}{extra}, gpu={nb['gpu']})
+{f'run("{before[0]}", {before[1]})' + chr(10) if before else ''}work = run("{nb['module']}", CONFIG)"""),
               cell("markdown", "## 4. Kết quả"), cell("code", SHOW.get(nb["show"], nb["show"]))]
     for i, c in enumerate(cells):
         c["id"] = f"cc27-{name[:2]}-{i:02d}"
@@ -246,7 +342,7 @@ def main():
                 stale.append(path.name)
         else:
             path.write_text(text, encoding="utf-8", newline="\n")
-            print(f"{path.name:<36}{len(needed_files(nb['module'])):>3} tệp nguồn {len(text.encode()) / 1024:>6.0f} KB")
+            print(f"{path.name:<36}{len(needed_files(nb['module'], *nb.get('before', ())[:1])):>3} tệp nguồn {len(text.encode()) / 1024:>6.0f} KB")
     if stale:
         sys.exit(f"Notebook không khớp mã nguồn: {stale}. Chạy python scripts/build_notebooks.py")
 

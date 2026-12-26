@@ -37,6 +37,8 @@ FEATURE_GROUPS.update(BRANCH_GROUPS)
 # Truy hồi bằng bản dịch AR thứ hai (stage mt2). Điểm MiniLM của nó được thêm cùng các scorer ở dưới; prior_mt2 ghép theo fold như prior.
 for name, values in MT2_FEATURES.items():
     add(name, values, "mt2")
+for name, values in MT2_DE_FEATURES.items():  # như "mt2", claim DE dùng bản dịch DE thứ hai
+    add(name, values, "mt2de")
 
 # Metadata abstract (chỉ cột có trong corpus) và ngôn ngữ.
 add("abs_len", [np.log1p(len(documents[i])) for _, i in row_keys], "meta")
@@ -75,10 +77,11 @@ def add_scored(column, group, normalize=True, allowed=None):
 
 for column, group in (("bge0_orig", "bge0"), ("bge0_en", "bge0"), ("minilm_en", "minilm"), ("qwen4_orig", "qwen"),
                       ("qwen4_en", "qwen"), ("bgeft_orig", "bgeft"), ("bgeft_en", "bgeft"),
-                      ("qwenft_orig", "qwenft"), ("minilm_mt2", "mt2")):
+                      ("qwenft_orig", "qwenft"), ("minilm_mt2", "mt2"), ("minilm_mt2de", "mt2de"), ("mlft_en", "mlft"),
+                      ("bge0_mt2", "mt2_full"), ("bgeft_mt2", "mt2_full"), ("qwen4_mt2", "mt2_full")):
     if column in SCORES:
         add_scored(column, group)
-for scorer, group in (("nli0", "nli"), ("nliFT", "nliFT")):
+for scorer, group in (("nli0", "nli"), ("nliFT", "nliFT"), ("nli0_mt2", "mt2_full"), ("nliFT_mt2", "mt2_full")):
     if f"{scorer}_full_N" in SCORES:
         allowed = eligible_pairs(scorer)
         for c in NLI_COLUMNS:

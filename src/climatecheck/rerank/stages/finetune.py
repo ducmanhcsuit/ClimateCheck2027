@@ -370,4 +370,38 @@ if "qwenft" in NEEDED_SCORERS:
         uses |= {n for n in RUN_EXPERIMENTS if uses & set(EXPERIMENTS[n].get("members", []))}
         RUN_EXPERIMENTS = [n for n in RUN_EXPERIMENTS if n not in uses]
         print("Bỏ các thí nghiệm:", sorted(uses), "· còn lại:", RUN_EXPERIMENTS, flush=True)
+
+
+# ---------- v5.8: MiniLM tinh chỉnh trên bản dịch thứ hai ("mlft"), chấm toàn bộ pool ----------
+def train_mlft(fold, device):
+    (torch.cuda if device.startswith("cuda") else torch).manual_seed(SEED * 100 + fold)  # dropout; chỉ đặt seed của GPU đang dùng
+    tokenizer, model = load_model("rank_en", device, training=True)
+    params = dict(model.named_parameters())  # học mọi layer: model chỉ 33 triệu tham số
+    for p in params.values():
+        p.requires_grad_(True)
+    texts, target = VIEW_TEXT["mt2both"], torch.zeros(1, dtype=torch.long, device=device)
+
+    def loss_fn(item, step):
+        key, group = item
+        logits = ce_logits([(key, i) for i in group], texts, tokenizer, model, device, RANK_LENGTH)
+        return torch.nn.functional.cross_entropy(logits[None, :], target)
+
+    return fit_loop(model, params, bge_steps(fold, random.Random(SEED * 100 + fold)), loss_fn, device, f"mlft fold {fold}")
+
+
+if "mlft" in NEEDED_SCORERS:
+    if set(VIEW_TEXT["mt2both"]) != set(CLAIM_ORDER):
+        raise ValueError("mlft cần bản dịch thứ hai của mọi claim.")
+    # Chữ ký có văn bản bản dịch và danh sách negative, nên đổi một trong hai thì học lại và chấm lại.
+    mlft_negatives = fingerprint([[k[0], k[1], [doc_ids[i] for i in CASCADE[k][:FT_NEG_RANKS[1]]]] for k in train_keys])
+    FT_SPECS["mlft"] = dict(role="rank_en", train=train_mlft, config=[
+        model_ids["rank_en"], RANK_LENGTH, text_sig("mt2both"), mlft_negatives, FT_POSITIVE, FT_NEI, FT_NEG_RANKS, FT_GROUP, FT_MAX_POS,
+        FT_EPOCHS, FT_LR, "all-layers-listwise-v1"])
+    SCORES["mlft_en"] = oof_layers("mlft", POOL_LAYERS, ce_scorer("mt2both"), ["score"], MINI_BATCH, suffix="_en")["score"]
+    if set(SCORES["mlft_en"]) != {(k, i) for k in CLAIM_ORDER for i in POOL[k]}:
+        raise ValueError("mlft_en: điểm không phủ đúng pool")
+    # Chẩn đoán, không dùng để chọn: T1 OOF khi xếp cả pool chỉ bằng một scorer.
+    VALIDATION["mlft_t1_alone"] = {c: {l: round(m["mean"], 4) for l, m in t1_report(train_keys, {k: order_by(k, c, POOL[k]) for k in train_keys})[0].items() if m}
+                                   for c in ("minilm_en", "mlft_en")}
+    print("T1 OOF khi scorer đứng riêng trên cả pool (minilm_en: gốc, bản NLLB):", json.dumps(VALIDATION["mlft_t1_alone"]), flush=True)
 print("Score store:", json.dumps(SCORER_INFO))

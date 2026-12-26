@@ -1,4 +1,6 @@
 """Suy ra model và scorer cần chạy từ cấu hình, kiểm tra đầu vào trước khi tốn thời gian GPU."""
+import base64
+import gzip
 import json
 import os
 import time
@@ -51,10 +53,10 @@ print(f"Pool {POOL_EXPERIMENT}: {POOL_FILE} · nhánh {POOL_META['branches']}")
 
 
 # ---------- Suy ra scorer và model cần tính từ các thí nghiệm được chạy ----------
-SCORER_NAMES = ("bge0", "minilm", "qwen4", "nli0", "bgeft", "nliFT", "qwenft")
+SCORER_NAMES = ("bge0", "minilm", "qwen4", "nli0", "bgeft", "nliFT", "qwenft", "mlft")
 GROUP_SCORER = {"bge0": "bge0", "minilm": "minilm", "qwen": "qwen4", "nli": "nli0", "nliFT": "nliFT", "bgeft": "bgeft",
-                "qwenft": "qwenft"}
-BASE_GROUPS = {"retrieval", "meta", "prior", "branches", "mt2", "prior_mt2"}
+                "qwenft": "qwenft", "mlft": "mlft"}
+BASE_GROUPS = {"retrieval", "meta", "prior", "branches", "mt2", "prior_mt2", "mt2_full", "mt2de", "prior_mt2de"}
 
 
 def scorer_of(column):
@@ -63,13 +65,66 @@ def scorer_of(column):
 
 
 if COMBO_BASE:
-    if COMBO_BASE not in COMBO_RUN:
-        raise ValueError(f"COMBO_BASE={COMBO_BASE!r} không hợp lệ; dùng một trong {sorted(COMBO_RUN)} hoặc để trống.")
+    if COMBO_BASE not in COMBO_RUN or COMBO_BASE == "mlft":
+        raise ValueError(f"COMBO_BASE={COMBO_BASE!r} không hợp lệ; dùng một trong {sorted(set(COMBO_RUN) - {'mlft'})} hoặc để trống.")
     if not {COMBO_BASE, "mt2", "mt2_late"} <= set(RUN_EXPERIMENTS):  # cần để kiểm tra nền có đúng là cấu hình do quy tắc mt2 chọn
         raise ValueError("COMBO_BASE cần br_s10, mt2 và mt2_late trong RUN_EXPERIMENTS.")
     RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in COMBO_RUN[COMBO_BASE] if n not in RUN_EXPERIMENTS]
     if EXPORT_EXPERIMENTS != "all":
         EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, COMBO_BASE, f"{COMBO_BASE}_combo"]))
+if RUN_MT2_FULL:
+    if "mt2" not in RUN_EXPERIMENTS:
+        raise ValueError("RUN_MT2_FULL cần ltr_mt2, logreg_mt2 và mt2 trong RUN_EXPERIMENTS để làm mốc.")
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in MT2_FULL_RUN if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mt2", "mt2_full"]))
+if RUN_MT2_DE:
+    if "mt2" not in RUN_EXPERIMENTS:
+        raise ValueError("RUN_MT2_DE cần ltr_mt2, logreg_mt2 và mt2 trong RUN_EXPERIMENTS để làm mốc.")
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in MT2_DE_RUN if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mt2", "mt2_de"]))
+if RUN_T2_STRONG:
+    if "mt2" not in RUN_EXPERIMENTS:
+        raise ValueError("RUN_T2_STRONG cần ltr_mt2, logreg_mt2 và mt2 trong RUN_EXPERIMENTS để làm mốc.")
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in ["t2_strong"] if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mt2", "t2_strong"]))
+if RUN_MLFT:  # khối mới luôn thêm vào cuối danh sách: thứ tự bootstrap của các thí nghiệm trước không đổi
+    if "mt2" not in RUN_EXPERIMENTS:
+        raise ValueError("RUN_MLFT cần ltr_mt2, logreg_mt2 và mt2 trong RUN_EXPERIMENTS để làm mốc.")
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in MT2_DE_RUN + MLFT_RUN if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mt2", "mt2_de", "mlft"]))
+if RUN_T2_Q9:
+    if "mt2" not in RUN_EXPERIMENTS:
+        raise ValueError("RUN_T2_Q9 cần ltr_mt2, logreg_mt2 và mt2 trong RUN_EXPERIMENTS để làm mốc.")
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in ["t2_q9"] if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mt2", "t2_q9"]))
+if RUN_FINAL:
+    if RUN_FINAL not in FINAL_RUN:
+        raise ValueError(f"RUN_FINAL={RUN_FINAL!r} không hợp lệ; dùng một trong {sorted(FINAL_RUN)} hoặc để trống.")
+    if "mt2" not in RUN_EXPERIMENTS:
+        raise ValueError("RUN_FINAL cần ltr_mt2, logreg_mt2 và mt2 trong RUN_EXPERIMENTS để làm mốc.")
+    # Định nghĩa ở đây, không ở config: CONFIG của notebook được áp sau stage config.
+    EXPERIMENTS |= {name: EXPERIMENTS[source] | {"t2": "stack_llm3", "base": "mt2"} for name, source in (("final", RUN_FINAL), ("final_mlft", "mlft"))}
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in FINAL_RUN[RUN_FINAL] if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mt2", "mlft", *(n for n in ("final", "final_mlft") if n in RUN_EXPERIMENTS)]))
+if RUN_MLFT_FULL:
+    if "mlft" not in RUN_EXPERIMENTS:
+        raise ValueError("RUN_MLFT_FULL cần mlft làm mốc: bật RUN_MLFT hoặc RUN_FINAL.")
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + [n for n in MLFT_FULL_RUN if n not in RUN_EXPERIMENTS]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = list(dict.fromkeys([*EXPORT_EXPERIMENTS, "mlft", "mlft_full"]))
+if RUN_FINAL_FULL:
+    if not {"final", "mlft_full"} <= set(RUN_EXPERIMENTS):
+        raise ValueError("RUN_FINAL_FULL cần RUN_FINAL và RUN_MLFT_FULL.")
+    EXPERIMENTS["final_full"] = EXPERIMENTS["mlft_full"] | {"t2": "stack_llm3", "base": "final"}
+    RUN_EXPERIMENTS = RUN_EXPERIMENTS + ["final_full"]
+    if EXPORT_EXPERIMENTS != "all":
+        EXPORT_EXPERIMENTS = [*EXPORT_EXPERIMENTS, "final_full"]
 unknown = [n for n in RUN_EXPERIMENTS + [REFERENCE] if n not in EXPERIMENTS]
 if unknown:
     raise ValueError(f"Thí nghiệm không có trong EXPERIMENTS: {unknown}")
@@ -91,7 +146,7 @@ for position, name in enumerate(RUN_EXPERIMENTS):
             raise ValueError(f"{name}: members phải là >= 2 thí nghiệm lgbm/logreg đứng trước {name} trong RUN_EXPERIMENTS")
     elif spec.get("ranker") != "rrf" and not spec.get("features"):
         raise ValueError(f"{name}: cần features")
-    if (spec.get("label", "A") not in {"A", "SR", "B"} or spec.get("t2", "nli0") not in {"nli0", "nliFT", "stack", "stack_llm"}
+    if (spec.get("label", "A") not in {"A", "SR", "B"} or spec.get("t2", "nli0") not in {"nli0", "nliFT", "stack", "stack_llm", "stack_llm2", "stack_llm3"}
             or int(spec.get("seeds", 1)) < 1):
         raise ValueError(f"{name}: label/t2/seeds không hợp lệ")
     if spec.get("base") and spec["base"] not in RUN_EXPERIMENTS[:position]:
@@ -115,6 +170,8 @@ for position, name in enumerate(RUN_EXPERIMENTS):
     NEEDED_SCORERS.update({"nli0", "nliFT"} if t2.startswith("stack") else {t2})
     if t2 == "stack_llm":
         NEEDED_SCORERS.add("llm_t2")
+    if t2 == "stack_llm2":
+        NEEDED_SCORERS.add("llm_t2s")
 
 # ---------- Nhánh mới làm feature (nhóm "branches"): kiểm tra đủ tệp ngay ở đầu phiên ----------
 OLD_BRANCHES = {"bm25", "bm25_rare", "e5_en", "e5_orig"}  # notebook này tự tính lại, đã nằm trong nhóm "retrieval"
@@ -142,10 +199,23 @@ if BRANCH_DROPS or any("branches" in EXPERIMENTS[n].get("features", []) for n in
                          "Bỏ các thí nghiệm 'no_*' tương ứng khỏi RUN_EXPERIMENTS và EXPORT_EXPERIMENTS.")
 
 # ---------- Bản dịch AR thứ hai: đọc và kiểm tra ngay ở đầu phiên (stage views kiểm tiếp nó có khớp claim gốc không) ----------
-MT2_NEEDED = any({"mt2", "prior_mt2"} & set(EXPERIMENTS[n].get("features", [])) for n in RUN_EXPERIMENTS)
+MT2_FULL_NEEDED = any("mt2_full" in EXPERIMENTS[n].get("features", []) for n in RUN_EXPERIMENTS)
+if MT2_FULL_NEEDED:
+    NEEDED_SCORERS |= {"bgeft", "nliFT", "qwen4"}  # dòng DE của nhóm mt2_full lặp lại điểm cũ của các scorer này
+MT2_DE_NEEDED = any({"mt2de", "prior_mt2de"} & set(EXPERIMENTS[n].get("features", [])) for n in RUN_EXPERIMENTS)
+MT2_NEEDED = MT2_FULL_NEEDED or MT2_DE_NEEDED or any({"mt2", "prior_mt2"} & set(EXPERIMENTS[n].get("features", [])) for n in RUN_EXPERIMENTS)
 if MT2_NEEDED:
     MT2 = json.loads(Path(MT2_FILE or DATA_DIR / "claims_ar_mt2.json").read_text(encoding="utf-8"))
     print(f"Bản dịch AR thứ hai: {len(MT2['texts'])} claim · {MT2['translator']}")
+if MT2_DE_NEEDED:
+    MT2_DE = json.loads(Path(MT2_DE_FILE or DATA_DIR / "claims_de_mt2.json").read_text(encoding="utf-8"))
+    print(f"Bản dịch DE thứ hai: {len(MT2_DE['texts'])} claim · {MT2_DE['translator']}")
+
+T2_Q9 = None
+if any(EXPERIMENTS[n].get("t2") == "stack_llm3" for n in RUN_EXPERIMENTS):
+    T2_Q9 = json.loads(Path(T2_Q9_FILE or DATA_DIR / "t2_q9.json").read_text(encoding="utf-8"))
+    T2_Q9["scores"] = json.loads(gzip.decompress(base64.b64decode(T2_Q9.pop("scores_gz"))))  # nén để notebook không vượt giới hạn 1 MB của Kaggle
+    print(f"Điểm Task 2 chấm sẵn: {sum(len(v) for by_claim in T2_Q9['scores'].values() for v in by_claim.values()):,} cặp · {T2_Q9['model']}")
 
 # ---------- Rerank hai lượt: cần vector corpus, tìm ngay ở đầu phiên ----------
 PASS2_DIR = None
@@ -182,9 +252,15 @@ if "qwenft" in NEEDED_SCORERS:
         raise ValueError("QFT_GATE_FOLDS phải là các fold khác nhau trong 0..N_FOLDS-1.")
 if "llm_t2" in NEEDED_SCORERS:
     roles.add("llm_t2")
+if "llm_t2s" in NEEDED_SCORERS:
+    roles.add("llm_t2s")
+    if T2S_QUANT not in {"", "nf4"} or T2S_BATCH < 1:
+        raise ValueError("Kiểm tra T2S_QUANT / T2S_BATCH.")
 MODELS = {role: CATALOG[role] for role in CATALOG if role in roles}
 if not (BRANCH_K >= POOL_K >= max(QWEN_POOL, NLI_POOL, FT_POOL) >= TOP_K == 10):
     raise ValueError("Cần BRANCH_K >= POOL_K >= QWEN/NLI/FT_POOL >= TOP_K = 10.")
+if MT2_FULL_NEEDED and not (TOP_K <= MT2_BGE_POOL <= FT_POOL and TOP_K <= MT2_NLI_POOL <= NLI_POOL and TOP_K <= MT2_QWEN_POOL <= QWEN_POOL):
+    raise ValueError("MT2_BGE_POOL / MT2_NLI_POOL / MT2_QWEN_POOL phải từ TOP_K đến FT_POOL / NLI_POOL / QWEN_POOL (claim DE lấy lại điểm cũ ở đó).")
 if not (FT_NEG_RANKS[0] < FT_NEG_RANKS[1] <= POOL_K and N_FOLDS >= 3 and FT_GROUP >= 2):
     raise ValueError("Kiểm tra FT_NEG_RANKS / N_FOLDS / FT_GROUP.")
 if any(not POOL_K < ext <= BRANCH_K or nn < 0 for ext, nn in REUSE_POOLS):
