@@ -89,6 +89,7 @@ def make_models(root, old):
     save("nli", BertForSequenceClassification(BertConfig(**bert, num_labels=3, id2label=nli, label2id={v: k for k, v in nli.items()})))
     for name in ("qwen", "llm"):
         save(name, Qwen2ForCausalLM(Qwen2Config(**qwen, tie_word_embeddings=False)), chat)
+    tok.add_tokens(["apc_Arab", "deu_Latn", "eng_Latn"], special_tokens=True)  # notebook 08 kiểm mã ngôn ngữ của NLLB; bản dịch lấy từ cache
     tok.save_pretrained(models / "mt")
 
 
