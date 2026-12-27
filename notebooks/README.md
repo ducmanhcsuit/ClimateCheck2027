@@ -1,6 +1,6 @@
 # Notebook V5
 
-Mười ba notebook độc lập (chín của pipeline, bốn thí nghiệm riêng 09–12), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
+Mười bảy notebook độc lập (chín của pipeline, tám thí nghiệm riêng 09–16), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
 
 | Notebook | Việc | Input cần gắn | Máy |
 |---|---|---|---|
@@ -17,13 +17,17 @@ Mười ba notebook độc lập (chín của pipeline, bốn thí nghiệm riê
 | [`10_exp_mt2_br`](10_exp_mt2_br.ipynb) | Thí nghiệm `mlft_br`: thêm vào `mlft` 5 nhánh chạy trên bản dịch AR thứ hai | 00–06, một output `08` của phiên D hoặc A | GPU |
 | [`11_exp_mlft_seed`](11_exp_mlft_seed.ipynb) | Thí nghiệm `mlft_seed`: lặp lại `mlft` với hai seed tinh chỉnh khác, chỉ kiểm tra độ ổn định | 00–06, một output `08` của phiên D hoặc A | GPU |
 | [`12_exp_ml_only`](12_exp_ml_only.ipynb) | Thí nghiệm `ml_only`: lặp lại trên `E4` ablation 4 cột MiniLM của bản dịch thứ hai, chỉ để viết paper | 00–06, một output `08` của phiên D hoặc A | GPU |
+| [`13_exp_ablate`](13_exp_ablate.ipynb) | Thí nghiệm `ab_*`: bỏ lần lượt sáu nguồn feature khỏi thứ hạng `mlft_full`, để có bảng ablation cho paper | 00–06, một output `08` của phiên D | GPU |
+| [`14_exp_full_seed`](14_exp_full_seed.ipynb) | Thí nghiệm `full_seed`: lặp lại mức tăng của `mlft_full` với hai seed tinh chỉnh khác, chỉ kiểm tra độ ổn định | 00–06, một output `08` của phiên D | GPU |
+| [`15_exp_source_ablation`](15_exp_source_ablation.ipynb) | Thí nghiệm `src_*`: bỏ tín hiệu từ vựng, dense, claim gốc hoặc bản dịch khỏi `mlft_full`, chỉ để viết paper | 00, output `08` của phiên D | CPU |
+| [`16_exp_factorial`](16_exp_factorial.ipynb) | Thí nghiệm `fac_*`: 16 tổ hợp bật tắt bốn họ cross-encoder trong `mlft_full`, chỉ để viết paper | 00, output `08` của phiên D | CPU |
 
 Hướng dẫn chạy từng bước: [`docs/experiments/v5_notebooks.md`](../docs/experiments/v5_notebooks.md).
 
 **Không sửa mã trong notebook.** Sửa ở `src/climatecheck/`, rồi sinh lại:
 
 ```bash
-python scripts/build_notebooks.py          # ghi lại cả 13 notebook
+python scripts/build_notebooks.py          # ghi lại cả 17 notebook
 python scripts/build_notebooks.py --check  # chỉ kiểm tra notebook có khớp mã nguồn
 ```
 

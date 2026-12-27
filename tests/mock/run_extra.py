@@ -1,7 +1,8 @@
 """Chạy notebook 09 (llm_rel) và 10 (mt2_br) trên dữ liệu mock, dùng output 00-07 và cache 08 của các lượt mock có sẵn.
 
-    py -3.14 tests/mock/run_extra.py <root mock> <tên lượt> <gate|rel|br|seed|ml> [--base v510D] [--cache v510D]
-  gate: cổng không đạt thì phải dừng sạch · rel: ép qua cổng (REL_REQUIRE_GATE=False) để chạy hết · br: mt2_br · seed: mlft_seed · ml: ml_only"""
+    py -3.14 tests/mock/run_extra.py <root mock> <tên lượt> <gate|rel|br|seed|ml|ablate|fullseed|source|fac> [--base v510D] [--cache v510D]
+  gate: cổng không đạt thì phải dừng sạch · rel: ép qua cổng (REL_REQUIRE_GATE=False) để chạy hết · br: mt2_br · seed: mlft_seed · ml: ml_only · ablate: bỏ từng nhóm · fullseed: mlft_full với seed khác
+  source: bỏ từng nguồn truy hồi, chỉ cần output 00 và bảng feature của 08 · fac: giai thừa bốn họ cross-encoder, cùng đầu vào"""
 import argparse
 import json
 import shutil
@@ -30,18 +31,21 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("root")
     parser.add_argument("name")
-    parser.add_argument("mode", choices=["gate", "rel", "br", "seed", "ml"])
+    parser.add_argument("mode", choices=["gate", "rel", "br", "seed", "ml", "ablate", "fullseed", "source", "fac"])
     parser.add_argument("--base", default="v510D")
     parser.add_argument("--cache", default="v510D")
+    parser.add_argument("--set", action="append", default=[], help="ghi đè CONFIG: TÊN=<giá trị JSON>")
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
     root = Path(args.root).resolve()
     run_dir, models = root / args.name, json.loads((root / "models.json").read_text(encoding="utf-8"))
     inputs, work = run_dir / "input", run_dir / "output"
     inputs.mkdir(parents=True)  # báo lỗi nếu tên lượt đã dùng, không ghi đè
-    for n in ("00", "01", "02", "03", "04", "05", "06"):
+    source_only = args.mode in ("source", "fac")
+    for n in ("00",) if source_only else ("00", "01", "02", "03", "04", "05", "06"):
         link_tree(root / args.base / "output" / n, inputs / f"nb-{n}")
-    shutil.copytree(root / args.cache / "output/08/cc27-cache", inputs / "nb-08/cc27-cache")
+    for part in ("v5_store", "submissions") if source_only else ("cc27-cache",):
+        shutil.copytree(root / args.cache / "output/08" / part, inputs / "nb-08" / part)
     second_translation(run_dir / "mt2.json", root / "data", "ar")
     second_translation(run_dir / "mt2_de.json", root / "data", "de")
     common = {"INPUT_ROOT": str(inputs), "WORK_DIR": str(work), "MT2_FILE": str(run_dir / "mt2.json")}
@@ -49,8 +53,11 @@ def main():
     if args.mode in ("gate", "rel"):
         gate_pairs(run_dir / "gate.json", root / "data")
         config |= {"REL_GATE_FILE": str(run_dir / "gate.json"), "REL_POOL": 10, "REL_REQUIRE_GATE": args.mode == "gate"} | ({"REL_GATE_MIN": 1.01} if args.mode == "gate" else {})
+    if source_only:
+        config = {k: v for k, v in config.items() if k in ("EXPECTED_CORPUS", "EXPECTED_TEST_PER_LANGUAGE", "PRIOR_KNN", "INPUT_ROOT", "WORK_DIR", "MT2_FILE", "MT2_DE_FILE")} | {"SOURCE_RUN_ID": ""}
+    config |= {k: json.loads(v) for k, v in (item.split("=", 1) for item in args.set)}
     retrieval = common | NO_LORA | {"DEPTH": 60, "LOCAL_MODELS": models, "BLOCK": 1000, "SPLADE_TERMS": 40}
-    path, = (REPO / "notebooks").glob({"br": "10_*.ipynb", "seed": "11_*.ipynb", "ml": "12_*.ipynb"}.get(args.mode, "09_*.ipynb"))
+    path, = (REPO / "notebooks").glob({"br": "10_*.ipynb", "seed": "11_*.ipynb", "ml": "12_*.ipynb", "ablate": "13_*.ipynb", "fullseed": "14_*.ipynb", "source": "15_*.ipynb", "fac": "16_*.ipynb"}.get(args.mode, "09_*.ipynb"))
     space = {"__name__": "__main__", "display": print}
     with tempfile.TemporaryDirectory(prefix="cc27-src-") as source:
         for cell in json.loads(path.read_text(encoding="utf-8"))["cells"]:

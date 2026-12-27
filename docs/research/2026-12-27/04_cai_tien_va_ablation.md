@@ -1,6 +1,6 @@
 # Thành phần nào còn giá trị sau reranker mạnh hoặc learned fusion, và cách thiết kế ablation khi có ít truy vấn
 
-Ngày ghi: 2026-12-27. Trạng thái: bản đang mở rộng (các mục đã ghi đều đã kiểm trong nguồn).
+Ngày ghi: 2026-12-27. Trạng thái: hoàn tất. Đã đối chiếu `PROGRESS.md` và `evidence.md` sau khi có kết quả notebook 08F–12 và sau khi đăng ký V23 (`ab_*`), V24 (`full_seed`), V25 (`src_*`).
 
 Quy ước mức đọc, ghi ngay sau mỗi nguồn: **[F]** đọc phần lớn hoặc toàn văn · **[P]** đọc các phần nêu rõ (bảng kết quả, ablation, phương pháp) · **[A]** chỉ đọc abstract hoặc trang mô tả · **[S]** chỉ thấy trong đoạn trích của máy tìm kiếm, không dùng làm căn cứ. "Không kiểm định" nghĩa là bài không báo cáo kiểm định hay khoảng tin cậy cho so sánh đó. Phần Cited Findings chỉ ghi điều bài báo nói; mọi suy luận về dự án nằm ở Inferences.
 
@@ -34,7 +34,7 @@ Cross-encoder giúp rõ khi tầng đầu yếu, nhưng trên bộ truy hồi đ
 | Thêm BGE-M3 zero-shot bằng RRF | E5 tinh chỉnh + BM25 | .5760/.5780/.4330 (giảm) | như trên | tập dev | như trên |
 | CE zero-shot | dense đã tinh chỉnh | +.011 (.5842 → .5948) | không kiểm định | dev EN | [KhyontekAI, arXiv 2610.15837](https://arxiv.org/abs/2610.15837) [P] |
 | **CE đã tinh chỉnh** (phản ví dụ) | dense đã tinh chỉnh | **+.038** (.5842 → .6222) | không kiểm định | dev EN | như trên |
-| Bỏ BGE reranker / bỏ field-aware / đổi sang SPLADE / đổi sang NLLB | hệ đầy đủ .4928 | .4760 / .4906 / .4839 / .4834 | không kiểm định | dev, trung bình ngôn ngữ | [Infraglyph](https://ceur-ws.org/Vol-4283/paper76.pdf) [P] |
+| **Không trích dòng này:** khi đọc lại PDF, hai mục đầu là biến thể *có dùng* thành phần đó, không phải phép bỏ. Bỏ BGE reranker / bỏ field-aware / đổi sang SPLADE / đổi sang NLLB | hệ đầy đủ .4928 | .4760 / .4906 / .4839 / .4834 | không kiểm định | dev, trung bình ngôn ngữ | [Infraglyph](https://ceur-ws.org/Vol-4283/paper76.pdf) [P] |
 | RRF toàn cục / fusion theo ngôn ngữ / + BGE rerank top 60 | E5 .4389 | .2869 / .4488 / .4832 | không kiểm định | tập dev | [SINAI-UGPLN](https://ceur-ws.org/Vol-4283/paper88.pdf) [P] |
 | Truy vấn do LLM sinh | hệ .4840 (dev EN) | .3727 (giảm) | trên test giảm có ý nghĩa (ANOVA/Tukey) | — | [SAGASU](https://ceur-ws.org/Vol-4283/paper60.pdf) [P] |
 
@@ -56,6 +56,9 @@ Cross-encoder giúp rõ khi tầng đầu yếu, nhưng trên bộ truy hồi đ
 | GPT-5 rerank | Cohere rerank .626 | .624 | không khác | 648 | như trên |
 | Đổi nguồn ứng viên (dense, sparse, RRF…) | bge-reranker-v2-m3 trên top 30 | các nguồn chênh nhau ≤ .011 nDCG@10, trừ khi sparse mạnh hơn rõ | — | 7 tập BEIR | ["The Fusion Tax", arXiv 2610.30612](https://arxiv.org/abs/2610.30612) [P] |
 | RRF của BM25 và dense | dense một mình | fusion xếp tài liệu đúng **thấp hơn** nhánh tốt hơn ở 13–48% truy vấn | — | 7 tập BEIR | như trên |
+| Cộng điểm bộ truy hồi vào cross-encoder đầy đủ | cross-encoder một mình | không tập con nào đạt tối ưu khi bỏ điểm truy hồi; trọng số tối ưu trung vị 0,80 cho CE; xếp chỉ bằng CE mất trung bình 1,5 điểm NDCG@5, nhiều nhất 4,3 | không thấy kiểm định cho bảng này | 24 tập con, tài liệu dạng ảnh | [RidgeRank, arXiv 2609.34192](https://arxiv.org/abs/2609.34192) [P, phụ lục B] |
+| Lớp phủ trích dẫn (số trích dẫn vào, tốc độ) | BM25 toàn văn + lớp phủ thời gian | nDCG@10 chính thức **giống hệt** (.285/.267/.180); trên dev của một hệ khác giảm .2680 → .2543 | không kiểm định; tác giả ghi chưa có ablation sạch cho riêng trích dẫn | LongEval-Sci 2026, 3 snapshot | [Vol-4283 paper384](https://ceur-ws.org/Vol-4283/paper384.pdf) [P] |
+| Phản hồi từ bộ kiểm chứng làm tín hiệu huấn luyện reranker (**bằng chứng dương**) | monoT5-3B, cùng cách học nhưng tắt tín hiệu kiểm chứng | SciFact R@1 57,89 → 62,20; R@3 73,21 → 75,60; R@5 78,95 → 82,30; R@10 85,65 → 87,08 | không kiểm định | SciFact; cũng tăng trên SciFact-Open, Check-COVID so với monoT5-3B ở phần lớn mức cắt | [+VeriRel, arXiv 2508.11122](https://arxiv.org/abs/2508.11122) [P] |
 
 **Bảng 1c. Truy hồi bằng chứng y sinh.**
 
@@ -63,7 +66,7 @@ Cross-encoder giúp rõ khi tầng đầu yếu, nhưng trên bộ truy hồi đ
 |---|---|---|---|---|---|
 | bge-reranker-v2-m3 | RRF lai .696 MRR | .649 (giảm) | "absence of strict control tests" | batch 1–4 của 13B | [BIT.UA, arXiv 2609.04999](https://arxiv.org/abs/2609.04999) [P] |
 | Cùng reranker | tổng có trọng số .622 | **.738** (tăng) | như trên | như trên | như trên |
-| Negative khó theo lộ trình | tinh chỉnh MiniLM-L6 cơ bản .5928 MAP@10 | +.0445 (.6373), lớn nhất trong 4 mô hình; bge-v2-m3 +.0335; bge-base .6312 → .6686; PubMedBERT .6239 → .6291 | không kiểm định | như trên | như trên |
+| Negative khó dần (ShifterSampler, cửa sổ co lại) thay negative ngẫu nhiên (BasicSampler), pairwise loss | tinh chỉnh MiniLM-L6 với negative ngẫu nhiên, .5928 MAP@10 | +.0445 (.6373), lớn nhất trong 4 mô hình; bge-v2-m3 +.0335; bge-base .6312 → .6686; PubMedBERT .6239 → .6291 | không kiểm định | như trên | như trên |
 | Lọc tài liệu bằng LLM | hệ UniTor đầy đủ | MAP 27,12/29,86/20,00/6,95 so với **bỏ lọc** 27,84/30,65/20,29/7,24: bộ lọc làm giảm ở cả 4 batch | không kiểm định | 4 batch | [UniTor, BioASQ 2025](https://ceur-ws.org/Vol-4038/paper_10.pdf) [P] |
 | Pseudo-relevance feedback | như trên | bỏ PRF: 30,04/29,21/20,11/6,26, **dấu đảo giữa các batch** | không kiểm định | 4 batch | như trên |
 | Tinh chỉnh reranker | cùng hệ, không tinh chỉnh MAP .1781 | .1791 | trong khoảng .001 | — | [BioASQ, Vol-4283 paper6](https://ceur-ws.org/Vol-4283/paper6.pdf) [P, đọc lướt] |
@@ -93,7 +96,7 @@ Các điểm bổ sung:
 
 ### Takeaway
 
-Bằng chứng tốt nhất nghiêng về dữ liệu huấn luyện khó hơn cho cross-encoder nhỏ, và ngay cả ở đó kết quả cũng lẫn lộn; tín hiệu sinh từ phía tài liệu (claim hoặc câu hỏi sinh sẵn) có bằng chứng âm khá mạnh khi đã có reranker.
+Không loại tín hiệu mới nào có bằng chứng vững, kèm kiểm định, rằng nó còn tăng điểm trên một tổ hợp mạnh. Cách lấy negative cho cross-encoder nhỏ là nơi tác dụng lớn nhất nhưng **trái chiều**: negative khó giúp khi nhãn đầy đủ hoặc loss pairwise, và làm sập kết quả với InfoNCE khi cửa sổ quá sát đầu danh sách; tín hiệu sinh phía tài liệu có bằng chứng âm khá mạnh khi đã có reranker.
 
 ### Cited Findings
 
@@ -101,6 +104,8 @@ Bằng chứng tốt nhất nghiêng về dữ liệu huấn luyện khó hơn c
 - doc2query trên bi-encoder đã tinh chỉnh: −.000/+.001/+.005, Holm p 1.00/1.00/.29 với 6.076/876/1.220 truy vấn — [SEUPD Cobalt](https://ceur-ws.org/Vol-4283/paper58.pdf) [F].
 - Làm giàu bằng LLM gồm cả câu hỏi giả định: tương đương 0 dưới hybrid + reranker, và không bổ sung nào thắng đối chứng không dùng LLM — [arXiv 2603.23533](https://arxiv.org/abs/2603.23533) [P].
 - Bài đăng do GPT-4o-mini sinh cho mỗi bài báo, đưa vào chỉ mục dense: có trong hệ hạng 10/37 nhưng **không có ablation riêng** — [Awakened X-IBIS](https://ceur-ws.org/Vol-4283/paper62.pdf) [P].
+- Phản ví dụ: CoRank dùng danh mục, đề mục và từ khoá do LLM rút từ bài báo để rerank thô trước khi đọc toàn văn, trên 5 tập khoa học: nDCG@10 trung bình 47,2 → 54,9 khi không dùng cửa sổ trượt, 54,1 → 56,2 khi có. Đây là LLM rerank listwise trên tầng đầu yếu (Contriever), và tác giả cho rằng lợi ích đến một phần từ việc xét được nhiều ứng viên hơn; không thấy kiểm định — [arXiv 2505.13757](https://arxiv.org/abs/2505.13757) [P].
+- Làm giàu vector bài báo bằng ngữ cảnh các bài trích dẫn nó: Recall@10 tốt nhất có thể khi không làm giàu → khi có: ACL-200 38,6 → 53,7; FTPR 43,6 → 57,2; Refseer 29,0 → 32,1; arXiv 28,9 → 33,4; ArSyTa 26,2 → 26,3. Đây là gợi ý trích dẫn, đo ở tầng đầu, cần văn bản của bài trích dẫn — [arXiv 2603.17361](https://arxiv.org/abs/2603.17361) [P].
 
 **Cặp huấn luyện tổng hợp cho mô hình nhỏ.** Lẫn lộn.
 - InPars-Light với MiniLM-L6-30M xuất phát từ MS MARCO rồi tinh chỉnh trên truy vấn sinh có lọc nhất quán: tỉ số trung bình so với BM25 1,21 → 1,24, thắng 5/7 → 7/7 tập; nhưng từng tập trái dấu: MS MARCO .3080 → .2944 và NQ .4646 → .4320 (giảm có ý nghĩa), Robust04 .3923 → .4730 và TREC-COVID .7476 → .7898 (tăng có ý nghĩa); với DeBERTa trung bình 1,42 → 1,36 (giảm). 3 seed — [arXiv 2301.02998](https://arxiv.org/abs/2301.02998) [P].
@@ -108,14 +113,19 @@ Bằng chứng tốt nhất nghiêng về dữ liệu huấn luyện khó hơn c
 - SemEval-2025 Task 7, bài đăng do LLM sinh cho fact-check chưa có cặp, bi-encoder MiniLM: S@10 đơn ngữ 89,54 → 90,09, xuyên ngữ 74,17 → 77,19 ở biến thể tốt nhất; năm biến thể khác từ −.84 đến +1.61; trên test chính thức 88,69 → 89,53 và 72,93 → 74,48; tác giả: "only marginally improves performance"; viết lại bài đăng có sẵn không giúp; không kiểm định — [CAIDAS](https://aclanthology.org/2025.semeval-1.214.pdf) [P].
 - MedQuAD nDCG@10 .905 → .952 nhưng đo trên test tổng hợp do LLM gán nhãn (500 truy vấn, vòng lặp); ngoài miền gần như phẳng (.603 → .602–.613) — [arXiv 2510.01229](https://arxiv.org/abs/2510.01229) [P].
 
-**Loss, negative khó và distillation cho cross-encoder nhỏ.**
-- 162 lần huấn luyện (9 backbone × 6 loss × 3 seed): InfoNCE và MarginMSE tốt nhất, BCE kém có ý nghĩa ở mọi nơi; negative khó quan trọng ít nhất bằng loss; Hinge với negative khó từ ColBERTv2 ngang hoặc hơn distillation từ LLM khi ngoài miền — [arXiv 2603.03010](https://arxiv.org/abs/2603.03010) [P].
+**Loss, negative khó và distillation cho cross-encoder nhỏ.** Trái chiều.
+- 162 lần huấn luyện (9 backbone × 6 loss × 3 seed): InfoNCE (hạng trung bình 1,57) và MarginMSE (2,80) tốt nhất và tương đương theo TOST, BCE kém nhất (5,59), Friedman p < 1e-12; negative khó quan trọng ít nhất bằng loss; Hinge với negative khó từ ColBERTv2 ngang hoặc hơn distillation từ LLM khi ngoài miền — [arXiv 2603.03010](https://arxiv.org/abs/2603.03010) [P].
+- **Cùng bài, bằng chứng chống negative quá khó:** InfoNCE lấy 7 negative ngẫu nhiên từ top 500 của ColBERTv2 thuộc nhóm tốt nhất, nhưng "its effectiveness collapses when restricted to the top-50 sampling pool", "yielding the lowest nDCG@10 scores across all evaluation settings"; tác giả quy cho mật độ false negative cao hơn. Với MiniLM-L12, đọc bằng mắt từ Hình 2 nên chỉ xấp xỉ: BEIR-13 khoảng .50 → .27. Mô hình ở đây học từ `MiniLM-L12-H384-uncased` trên MS MARCO, không phải học tiếp từ checkpoint MS MARCO — [arXiv 2603.03010](https://arxiv.org/abs/2603.03010) [P].
+- **Bằng chứng ủng hộ negative khó, khi nhãn đầy đủ:** xếp đoạn văn trong **một** bài báo đã biết nhãn, Qwen3-Reranker-8B; negative khó so với negative ngẫu nhiên: Hit@1 +26,26 điểm (5 negative) và +30,17 điểm (15 negative). Một seed, không kiểm định — [HNR-DAC, arXiv 2608.07204](https://arxiv.org/abs/2608.07204) [P].
+- **Tác vụ gần dự án nhất gần như không phân biệt được:** jina-reranker-v2, CheckThat! 2026, negative lấy từ top 200 trừ bài gold và các bài hạng cao nhất; MRR@5 dev EN/DE/FR/trung bình: lấy từ cả pool .674/.590/.729/.664, cụm gần nhất .672/.592/.732/.665, ngoài cụm gold .674/.593/.734/.667. Không kiểm định; "the absolute gains remain small" — [MeVer, arXiv 2605.24236](https://arxiv.org/abs/2605.24236) [P; dự án đã dùng bài này cho phần dịch, điểm mới là Bảng 6 về negative của reranker].
 - Distillation thắng contrastive khi teacher mạnh hơn; với teacher cùng cỡ thì không có lợi thế, nhất là ngoài miền — [arXiv 2507.08336](https://arxiv.org/abs/2507.08336) [A, thêm phần mở đầu].
 - Lộ trình negative khó cho MiniLM-L6: +.0445 MAP@10, không kiểm định — [arXiv 2609.04999](https://arxiv.org/abs/2609.04999) [P].
 
 **Tự huấn luyện và thích nghi trên truy vấn test.**
 - Reranker học trò vượt thầy .430 → .437 MRR@10 — [arXiv 2311.15563](https://arxiv.org/abs/2311.15563) [P, đọc lướt].
 - TTT-Embed: tinh chỉnh embedding truy vấn lúc test theo điểm thưởng của reranker, tới +8,36 nDCG@10 trên 15 tác vụ MTEB; đây là bộ truy hồi dense, không phải cross-encoder hay tổ hợp — [arXiv 2608.12569](https://arxiv.org/abs/2608.12569) [A].
+- DART: cập nhật một ma trận nhỏ lúc test từ 5 tài liệu đầu và 20 tài liệu cuối, dense BGE-small, 6 tập BEIR: trung bình +2,1% nDCG@10 tương đối, nhưng **SciFact −0,1%** và TREC-COVID +0,8%; optimizer chọn theo từng tập; PRF bằng vector chỉ +0,3% — [KnowFM 2026](https://aclanthology.org/2026.knowfm-1.8) [P].
+- GAR (mở rộng ứng viên theo đồ thị tài liệu trong lúc rerank): tăng có ý nghĩa chủ yếu khi pool yếu; SPLADE → MonoT5-base, 100 tài liệu, DL19 nDCG .750 → .762 — [arXiv 2208.08942](https://arxiv.org/abs/2208.08942) [P].
 
 **LLM graded relevance.**
 - Nhãn relevance của LLM dùng làm **nhãn huấn luyện** bổ sung cho LTR ở App Store: +0,24% chuyển đổi trong A/B, có ý nghĩa; đây là dùng làm nhãn, không phải đặc trưng, và không phải miền khoa học — [arXiv 2602.23234](https://arxiv.org/abs/2602.23234) [P].
@@ -131,11 +141,13 @@ Bằng chứng tốt nhất nghiêng về dữ liệu huấn luyện khó hơn c
 ### Inferences
 
 - (Suy luận) Với dự án, claim hoặc câu hỏi sinh phía tài liệu cho 394.269 abstract là đắt nhất và có bằng chứng âm mạnh nhất, nên không nên chạy.
-- (Suy luận) Số lượt trích dẫn đã là đặc trưng `meta_cites`, phân rã claim, HyDE, multi-query, ColBERT, SPLADE, RM3 và đồ thị đã là nhánh. Những loại tín hiệu chưa có trong hệ chỉ còn: nhãn mềm từ teacher, cặp tổng hợp, và pseudo-label trên claim chưa gán nhãn.
+- (Suy luận) Số lượt trích dẫn đã là đặc trưng `meta_cites`, phân rã claim, HyDE, multi-query, ColBERT, SPLADE, RM3 và đồ thị đã là nhánh. Những loại tín hiệu chưa có trong hệ chỉ còn: nhãn mềm từ teacher, cặp tổng hợp, và pseudo-label trên claim chưa gán nhãn. Nhãn mềm ít hứa hẹn vì các teacher của dự án (BGE tinh chỉnh, Qwen3-Reranker-4B) đứng riêng đều kém MiniLM tinh chỉnh theo độ đo này.
+- (Suy luận) Các kết quả về negative khớp với một giả thuyết chung: negative khó có lợi khi nhãn đầy đủ và có hại khi vùng đầu danh sách nhiều bài đúng chưa gán nhãn. Dự án nằm ở phía thứ hai: L23 thấy 70–86% abstract chưa nhãn trong top 10 được LLM chấm là có bằng chứng, so với 10–16% ở hạng BM25 300–600. Công thức `mlft` hiện lấy negative ở hạng cascade 20–200, chưa từng so với cửa sổ khác.
+- (Suy luận) +VeriRel là bằng chứng gần nhất cho feature NLI, thứ hệ đã có. Mức tăng R@1 4,31 điểm chỉ ứng với khoảng 9 abstract, nếu mẫu số là 209 (các tỷ lệ trong bảng đều là bội của 1/209).
 
 ### Gaps
 
-- Không tìm thấy bằng chứng 2025–2026 cho: điểm relevance phân bậc của LLM dùng làm **đặc trưng** LTR trong truy hồi khoa học; đồng thuận liên tài liệu trên nền reranker mạnh (chỉ có kết quả null cho mở rộng qua đồ thị trong 2606.28367); đặc trưng số trích dẫn; cặp tổng hợp xuyên ngữ cho cross-encoder nhỏ; pseudo-label kiểu transductive trên claim test cho cross-encoder.
+- Không tìm thấy bằng chứng 2025–2026 cho: điểm relevance phân bậc của LLM dùng làm **đặc trưng** LTR trong truy hồi khoa học; đồng thuận liên tài liệu trên nền reranker mạnh (chỉ có kết quả null cho mở rộng qua đồ thị trong 2606.28367); đặc trưng số trích dẫn có ablation sạch (paper384 chỉ cho kết quả null gộp); cặp tổng hợp xuyên ngữ cho cross-encoder nhỏ; pseudo-label kiểu transductive trên claim test cho cross-encoder.
 
 ## Câu hỏi 3: Thiết kế và báo cáo ablation khi nhóm đặc trưng tương quan mạnh, ít truy vấn, dùng lại cùng dữ liệu nhiều lần
 
@@ -149,7 +161,8 @@ Leave-one-out (LOO) một mình đánh giá thấp các nhóm trùng lặp, còn
 - "Ablation and Shapley-based methods fail when features are highly correlated": nhân bản một đặc trưng ba lần làm Shapley của nó giảm từ .65 xuống .15 trong khi các đặc trưng khác tăng .15 → .18; MCI (đóng góp biên lớn nhất trên mọi tập con) không đổi khi nhân bản và là chặn trên của cả Shapley lẫn ablation — [arXiv 2010.07910](https://arxiv.org/abs/2010.07910) [P].
 - Độ đo gia số có điều kiện (kiểu LOCO) hợp cho **chọn đặc trưng** và coi thông tin chung là dư thừa; quy công cho từng đặc trưng là một đại lượng khác — [arXiv 2507.00260](https://arxiv.org/abs/2507.00260) [A, thêm phần mở đầu].
 - Hướng dẫn thống kê 2026: LOO, add-one-in và hoán đổi thành phần là ba thiết kế khác nhau; dùng cùng seed, có CI và effect size cho mọi hàng; "Ablations are evidence about the contribution of components, not proof of design optimality" — [arXiv 2605.00428](https://arxiv.org/abs/2605.00428) [P, §11 và §13].
-- Ví dụ bỏ từng nhóm đặc trưng của gradient boosting trên 50 truy vấn Robust04, Friedman + Bonferroni — [LAAM, arXiv 2611.16488](https://arxiv.org/abs/2611.16488) [P].
+- Nếu hai đầu vào đóng vai trò quan trọng và giống hệt nhau nhưng chỉ cần một, "then leave-one-out would assign each a value of zero, despite both being important. In contrast, the Shapley Value of both players would be non-zero and identical" — [Ethayarajh & Jurafsky 2021, arXiv 2105.14652](https://arxiv.org/abs/2105.14652) [P, §5].
+- Ví dụ bỏ từng nhóm đặc trưng của gradient boosting trên 50 truy vấn Robust04, Friedman + Bonferroni; hồi quy P@10 theo việc có hay không có từng họ: embedding tài liệu .0168, trùng từ .0068, embedding truy vấn .0061, TF-IDF .0004, R² = .414 — [LAAM, arXiv 2611.16488](https://arxiv.org/abs/2611.16488) [P].
 
 **Thiết kế giai thừa và lưới thành phần.**
 - 2^4 đầy đủ (16 cấu hình × 24 truy vấn × 2 mô hình, 759 lượt): CC d = +.48; ToC d = +.22 (BH p .005); AS d = +.14 có p thô .050 nhưng BH .066; ToC cho +.30 khi đứng một mình nhưng chỉ +.06 khi CC bật: "One-at-a-time testing cannot see the overlap"; 1 trong 11 tương tác khác 0 là mức ngẫu nhiên cho phép, nên tương tác chỉ báo cáo dạng khám phá — [arXiv 2609.35774](https://arxiv.org/abs/2609.35774) [P].
@@ -162,6 +175,7 @@ Leave-one-out (LOO) một mình đánh giá thấp các nhóm trùng lặp, còn
 - 100 seed trên 3 tác vụ phân loại: độ lệch chuẩn F1 của transformer trên .075 ở 9/11 trường hợp (phân loại, không phải xếp hạng) — [Yuan & Zobel, arXiv 2509.20804](https://arxiv.org/abs/2509.20804) [P].
 - "With only three seeds, differences between close-performing objectives should be interpreted with caution" — [arXiv 2603.03010](https://arxiv.org/abs/2603.03010) [P].
 - Hai seed của cùng một MiniLM tinh chỉnh cho .363 và .340 trên FiQA, chênh lớn hơn tác dụng của tinh chỉnh — [arXiv 2612.23681](https://arxiv.org/abs/2612.23681) [P].
+- Chỉ đổi seed đã làm kết quả tinh chỉnh BERT trên GLUE dao động lớn — [Dodge et al. 2020, arXiv 2002.06305](https://arxiv.org/abs/2002.06305) [A, thêm phần mở đầu].
 
 **Lực kiểm định, kết quả null, tương đương.**
 - Kiểm định thiếu lực phóng đại những tác dụng tình cờ có ý nghĩa (sai số Type-M, Type-S); nên tính lực bằng mô phỏng — [Card et al. 2020, arXiv 2010.06595](https://arxiv.org/abs/2010.06595) [P].
@@ -174,6 +188,9 @@ Leave-one-out (LOO) một mình đánh giá thấp các nhóm trùng lặp, còn
 - Danh mục câu hỏi cần trả lời trước, phân biệt khám phá với xác nhận, cho phép lệch kế hoạch nếu ghi lại — [van Miltenburg et al., NAACL 2021, arXiv 2103.06944](https://arxiv.org/abs/2103.06944) [P].
 - Lợi và hại: chống HARKing và thiên lệch công bố, nhưng có thể đẩy nghiên cứu về phía an toàn; phải cho phép xếp lại kết quả thành khám phá — [Søgaard et al., EACL 2023](https://aclanthology.org/2023.eacl-main.6.pdf) [P].
 
+**Lỗi báo cáo cần tránh.**
+- Danh mục thực hành đáng ngờ trong ML gồm: module thừa không ai biết vì bỏ ablation ("superfluous cog"), chọn seed đẹp ("golden seed"), báo cáo một lần chạy không có thanh sai số, giấu kết quả âm. Câu hỏi kiểm tra: "Have any necessary ablations been omitted? This includes ablating every change from the baseline in isolation and in combination." — [arXiv 2407.12220](https://arxiv.org/abs/2407.12220) [P].
+
 **Người phản biện chờ gì ở system paper.**
 - SemEval: "focus more on results and analysis and less on discussing rankings; report results on several runs of the system (even beyond the official submissions); present ablation experiments showing usefulness of different features and techniques; show comparisons with baselines."; bài hay nhất "need not be the highest-scoring system in the task, but it must have a strong analysis component" — [SemEval paper requirements](https://semeval.github.io/paper-requirements.html) [F].
 - ARR: không bắt buộc ablation; "a paper only needs to present sufficient evidence for the claim that the authors are making" (H13); kết quả âm có giá trị (H6); kết quả chính nên có CI hoặc kiểm định, nêu cách tính và nguồn biến thiên (R5); cảnh báo "p-hacking, presenting the 'best' results out of an unknown number of trials" — [ARR reviewer guidelines](https://aclrollingreview.org/reviewerguidelines) [P].
@@ -181,11 +198,14 @@ Leave-one-out (LOO) một mình đánh giá thấp các nhóm trùng lặp, còn
 ### Inferences
 
 - (Suy luận) Bộ ablation tối thiểu cho paper: (1) bảng LOO theo nhóm trên cấu hình cuối, (2) add-one-in theo thứ tự xây dựng, (3) RRF so với learned fusion trên cùng đầu vào, (4) trước và sau khi tinh chỉnh MiniLM, (5) ablation nhãn Task 2, (6) một bảng "đã thử nhưng không vượt quy tắc". Mỗi hàng có Δ, CI ghép cặp theo claim, số claim, dấu ở AR và DE.
+- (Suy luận) V23 (`ab_*`) đã phủ mục (1) cho sáu nguồn. Điều còn thiếu là phần "in combination": một CI chứa 0 ở V23 không phân biệt được nhóm **trùng lặp** với nhóm **không có tác dụng**. Mục (2) có thể lấy miễn phí từ các manifest `E4` đã có, nhưng thang cộng dồn chỉ cho một thứ tự và không thay được giai thừa.
+- (Suy luận, đọc lại **sau khi đã thấy số**, phải ghi là hậu kiểm) Với biên ±0,005 mà V25 đã chọn trước, vài kết quả null cũ có trọn CI 95% trong biên nên được viết là "nhỏ hơn 0,005": gộp hai seed MiniLM [−0,0031; +0,0026], `ens5` [−0,0040; +0,0036], `nemo` [−0,0039; +0,0037]. Ngược lại, BGE tinh chỉnh trong LTR [−0,003; +0,011], `qwenft` [−0,0011; +0,0098] và `mlft_br` ở AR [−0,0048; +0,0062] là **chưa kết luận**.
 
 ### Gaps
 
 - Không tìm thấy hướng dẫn phản biện riêng cho NSLP/SDP 2027 về ablation; hai nguồn trên là của SemEval và ARR.
-- Không có số liệu công bố về độ lệch theo seed của MiniLM trên một tổ hợp LTR.
+- Không tìm thấy số liệu công bố về độ lệch theo seed của MiniLM trên một tổ hợp LTR. Notebook 11 của dự án lấp được chỗ này: ba seed đứng riêng cho T1 TB .3831/.3717/.3713 (khoảng .012), nhưng trong tổ hợp chỉ .4415/.4402/.4399 (khoảng .0016). Đây là số của dự án, tính từ `PROGRESS.md`.
+- Không truy cập được toàn văn, nên không trích số: Carterette (TOIS 2012), Boytsov et al. (SIGIR 2013), Zobel (SIGIR 1998), Webber & Park (2009), Ferro & Silvello (JASIST 2017), Ferro & Sanderson (SIGIR 2024).
 
 ## Câu hỏi 4: Khi pool chú giải được chọn bởi mô hình cùng họ với một thành phần
 
@@ -197,14 +217,18 @@ Pool do một họ mô hình chọn làm điểm của họ đó được lợi 
 
 - 8 reranker thuộc 3 họ dùng làm người chấm trên TREC-DL 2019–2023: mỗi người chấm xếp reranker của chính nó cao nhất, rồi tới cùng họ; đồng thời đánh giá BM25 quá cao; judged@10 của BM25 → Rank1-7B .847/.824/.757 so với BM25 → RankLLaMA-7B .958/.985/.972 — [arXiv 2601.04455](https://arxiv.org/abs/2601.04455) [P].
 - Người chấm LLM xếp mọi LLM ranker trên cả oracle ranker mà con người chấm cao hơn; "sufficient to completely reverse the relative ranking" — [arXiv 2503.19092](https://arxiv.org/abs/2503.19092) [P].
-- TREC-COVID trong BEIR: Hole@10 của BM25+CE 1,6%, docT5query 2,8%, BM25 6,4%, so với ANCE 14,4%, DPR 30,6%, TAS-B 31,8%. Sau khi chú giải bù 980 cặp: BM25+CE .757 → .760, BM25 .656 → .668, còn ANCE .654 → .735, DPR .332 → .445, ColBERT .677 → .735 — [BEIR §6, arXiv 2104.08663](https://arxiv.org/abs/2104.08663) [P].
+- TREC-COVID trong BEIR: Hole@10 của BM25+CE 1,6%, docT5query 2,8%, BM25 6,4%, so với ANCE 14,4%, DPR 30,6%, TAS-B 31,8%. Sau khi chú giải bù 980 cặp: BM25+CE .757 → .760, BM25 .656 → .668, còn ANCE .654 → .735, DPR .332 → .445, ColBERT .677 → .735. "CE" ở đây chính là một **MiniLM 6 lớp, 384 chiều học trên MS MARCO, rerank top 100 của BM25** — [BEIR §6, arXiv 2104.08663](https://arxiv.org/abs/2104.08663) [P; bài đã có trong dự án, điểm mới là phép đo này].
 - Pool chỉ từ hệ truyền thống làm lệch đánh giá hệ neural, kể cả khi so neural với neural — [Yilmaz et al. 2020, arXiv 2004.13486](https://arxiv.org/abs/2004.13486) [P].
 - NeuCLIR 2024 kiểm bằng leave-one-run-out và leave-one-team-out: nDCG@20 ổn định (τ .99/.97 trên tài liệu kỹ thuật), R@1000 dao động nhiều hơn — [arXiv 2509.14355](https://arxiv.org/abs/2509.14355) [P].
+- Chú giải lại DL'19: thứ tự hệ nhìn chung ổn định nhưng các hệ đứng đầu đã ngang người chấm (trần hợp lý khoảng nDCG@10 .81), nên điểm cao hơn "may already overfit to the relevance labels"; bỏ tài liệu chưa chấm khi tính điểm "is known to overestimate the retrieval effectiveness" — [arXiv 2502.20937](https://arxiv.org/abs/2502.20937) [P].
+- PRECISE: dùng 30–100 truy vấn có nhãn người để khử lệch của người chấm LLM khi ước lượng Precision@K — [arXiv 2601.18777](https://arxiv.org/abs/2601.18777) [P].
 - Nhãn gộp lệch chống lại hệ không góp vào pool — [Büttcher et al. 2007](https://www.nist.gov/publications/reliable-information-retrieval-evaluation-incomplete-and-biased-judgements) [A]; pool cỡ cố định trên kho lớn lệch về tài liệu chứa từ trong tiêu đề — [Buckley et al. 2007](https://www.nist.gov/publications/bias-and-limits-pooling-large-collections) [A].
 
 ### Inferences
 
 - (Suy luận) Hàng BM25+CE của BEIR gần đúng tình huống dự án nhất: hệ cùng dạng với hệ chọn pool gần như không có lỗ hổng nhãn và gần như không đổi điểm khi bù nhãn, còn hệ khác họ tăng tới +.11.
+- (Suy luận) Cách báo cáo cho mỗi hàng ablation: T1, Δ + CI, judged@10, và số abstract trong top 10 bị thay đổi. Nếu bỏ một họ làm T1 giảm **và** judged@10 giảm cùng lúc, không được quy toàn bộ phần giảm cho chất lượng. Không thay T1 bằng điểm bỏ tài liệu chưa nhãn, vì cách đó lệch theo hướng ngược lại; chỉ dùng làm phân tích độ nhạy.
+- (Suy luận) PRECISE không dùng thẳng được cho nhãn của ban tổ chức vì nhãn đó không phải mẫu ngẫu nhiên; muốn dùng phải rút ngẫu nhiên claim và chấm mới, như V14 và V20.
 
 ### Gaps
 
@@ -214,16 +238,71 @@ Pool do một họ mô hình chọn làm điểm của họ đó được lợi 
 
 ### Takeaway
 
-Với mức phát hiện được khoảng 0,008–0,011 T1 và tác dụng trong tài liệu gần 0 sau reranker mạnh, thời gian còn lại đáng dùng cho **ablation cấu hình cuối** hơn là thêm một lần cố nâng điểm. (Mục này sẽ được viết đầy đủ sau khi kiểm lại `PROGRESS.md` và `evidence.md`.)
+**Thời gian còn lại đáng dùng cho ablation của paper hơn là thêm một lần cố nâng điểm:** sau reranker mạnh, các mức tăng tìm thấy trong tài liệu phần lớn gần 0 hoặc không có kiểm định, còn dự án chỉ phát hiện chắc được khoảng 0,008–0,011 T1 TB. Hai thí nghiệm khuyến nghị: `fac_ce` (giai thừa bốn họ cross-encoder, chỉ CPU) và `mlft_neg` (cửa sổ negative của MiniLM, 2×T4).
 
 ### Cited Findings
 
-- Xem Câu hỏi 1–4.
+- Một thành phần cho +.30 khi đứng một mình nhưng chỉ +.06 khi thành phần kia bật; giai thừa 2^4 với 16 cấu hình thấy được, còn "One-at-a-time testing cannot see the overlap" — [arXiv 2609.35774](https://arxiv.org/abs/2609.35774) [P].
+- LOO gán 0 cho hai đầu vào trùng nhau dù cả hai quan trọng — [arXiv 2105.14652](https://arxiv.org/abs/2105.14652) [P]; Shapley cũng bị chia nhỏ khi đặc trưng trùng nhau — [arXiv 2010.07910](https://arxiv.org/abs/2010.07910) [P].
+- Cửa sổ negative: InfoNCE sập ở top 50 — [arXiv 2603.03010](https://arxiv.org/abs/2603.03010) [P]; negative khó dần giúp MiniLM-L6 +.0445 MAP@10 với pairwise loss — [arXiv 2609.04999](https://arxiv.org/abs/2609.04999) [P]; ba cách lấy negative chênh nhau tối đa .003 MRR@5 — [arXiv 2605.24236](https://arxiv.org/abs/2605.24236) [P].
+- Cặp tổng hợp: xuyên ngữ S@10 +3,02 ở biến thể tốt nhất, năm biến thể khác −.84 đến +1,61 — [CAIDAS](https://aclanthology.org/2025.semeval-1.214.pdf) [P]; InPars-Light với MiniLM 1,21 → 1,24 so với BM25, từng tập trái dấu — [arXiv 2301.02998](https://arxiv.org/abs/2301.02998) [P].
 
 ### Inferences
 
-- Đang viết.
+Toàn bộ phần này là suy luận và đề xuất. Mọi mục ở trạng thái **đề xuất, chưa đăng ký, chưa cài**.
+
+**Đã có phiên khác làm, không đề xuất lại:** 08F, 09, 10, 11, 12 (xong); V23 `ab_*` và V24 `full_seed` (notebook 13, 14, đang xếp hàng); V25 `src_*` (đã đăng ký, theo cách tìm và ngôn ngữ truy vấn). Khi đọc V23 nên thêm hai cột mô tả như V25: judged@10 và số abstract top 10 bị đổi.
+
+#### 1. `fac_ce`: giai thừa 2^4 trên bốn họ cross-encoder — KHUYẾN NGHỊ 1
+
+- **So sánh chính xác.** Nền cố định gồm mọi feature không phải cross-encoder của `mlft_full` (77 cột: truy hồi 21, nhánh 40, prior 12, meta 4). Bốn yếu tố bật/tắt: MiniLM (12 cột, gốc và tinh chỉnh), BGE (24), NLI (40), Qwen3-Reranker-4B (8). Tổng 16 tập con, cùng pool `E4`, 5 fold, nhãn A, 10 seed LightGBM cộng logreg. Với mỗi họ X: `Δ_in` = (nền + X) − nền; `Δ_out` = đủ − (đủ bỏ X); **độ trùng lặp O(X) = Δ_in − Δ_out**.
+- **Khác V23 và V25.** V23 chỉ có `Δ_out`. V25 bỏ **cả khối** cross-encoder để xem các nguồn truy hồi. Không lượt nào cho biết các cross-encoder thay thế nhau tới đâu.
+- **Tác dụng kỳ vọng.** `Δ_out` của BGE, NLI, Qwen nhiều khả năng dưới ngưỡng 0,008–0,011 (L3: BGE tinh chỉnh trong LTR +0,004 [−0,003; +0,011]). `Δ_in` dự kiến lớn hơn nhiều vì nền không có cross-encoder nào, nhưng chưa có số để ước lượng. Đây không phải thí nghiệm nâng điểm.
+- **Quy tắc chốt trước.** Bốn phép so chính O(X), Δ T1 TB, CI 98,75% (chia 4), bootstrap ghép cặp 10.000 lần theo claim. O(X) có CI trên 0: "tín hiệu của X trùng một phần với các cross-encoder khác". CI chứa 0: không được giải thích một `Δ_out` null bằng trùng lặp. Riêng `Δ_out`: cả CI trong ±0,005 thì viết "nhỏ hơn 0,005", như V25. Mô tả, không kiểm định: Shapley chính xác từng họ (tổng bằng T1 đủ trừ T1 nền), đóng góp biên lớn nhất, sáu tương tác cặp, từng ngôn ngữ, judged@10. Không đổi cấu hình chính.
+- **Điều bác bỏ.** Cả bốn O(X) đều có CI chứa 0: giả thuyết "các cross-encoder trùng nhau nên bỏ từng cái không thấy gì" sai hoặc không đo được, và paper không được viết câu đó.
+- **Chi phí.** Đọc `v5_store/features.parquet` như V25, không chấm lại mô hình nào, **không tốn quota GPU**. Đo được ở notebook 11: khoảng 700 s LightGBM và 185 s logreg mỗi cấu hình đủ cột. 16 cấu hình: tối đa khoảng 4 giờ CPU; ít hơn nếu dùng lại hàng của V23, với điều kiện `mlft_full` chạy lại khớp.
+- **Rủi ro.** (1) MiniLM và BGE dựng cascade chọn cặp cho scorer đắt, nên ô trống của BGE, NLI, Qwen vẫn mang thông tin của cascade dù bỏ cột MiniLM. (2) T1 lợi cho MiniLM vì pool gán nhãn cùng họ (L32). (3) Cùng 658 claim đã dùng nhiều lần.
+- **Lấp chỗ trống.** Cách viết L3, L29, L30 trên cấu hình cuối, và hạn chế "các nhóm trùng thông tin có thể bù nhau" mà V23 tự nêu.
+
+#### 2. `mlft_neg`: cửa sổ negative khi tinh chỉnh MiniLM — KHUYẾN NGHỊ 2
+
+- **So sánh chính xác.** Chỉ đổi `FT_NEG_RANKS` của `mlft`: `deep` = [100, 400), `top` = [0, 50), mốc = [20, 200). Giữ nguyên loss softmax, nhóm 1 + 5, tối đa 2 NEI, 1 epoch, lr 1e-5, bản dịch, fold. Seed 127 và 227 cho mỗi nhánh; mốc đứng riêng cùng hai seed đã có từ notebook 11, mốc trong tổ hợp phải chờ notebook 14.
+- **Vì sao đáng chạy.** Tài liệu cho dự đoán trái ngược: 2603.03010 nói `top` sẽ hỏng, BIT.UA nói negative khó hơn sẽ tốt hơn. Dự án có đúng điều kiện để phân xử: loss kiểu InfoNCE và vùng đầu danh sách phần lớn chưa có nhãn.
+- **Quy tắc chốt trước.**
+  - *Câu hỏi khoa học:* MiniLM đứng riêng, trung bình hai seed, `deep` − `top`, Δ T1 TB, CI 95% hai phía. Trên 0: ủng hộ giải thích bằng false negative. Dưới 0: negative khó giúp cả khi nhãn thiếu. Chứa 0: chưa kết luận.
+  - *Nhận vào cấu hình chính:* chỉ `deep` được xét. Thay 4 cột `mlft` trong `mlft_full` bằng của `deep`, so trung bình hai seed với trung bình `mlft_full_s127` và `mlft_full_s227`. ĐẠT khi Δ T1 TB có CI 95% trên 0 và không ngôn ngữ nào giảm quá 0,003. Nếu đạt, bản dùng để nộp là seed 127, chốt trước.
+- **Tác dụng kỳ vọng so với ngưỡng.** Trên pool A, 32–43% mức tăng đứng riêng của MiniLM còn lại trong tổ hợp. Muốn có +0,008 trong tổ hợp cần khoảng +0,02 đứng riêng, lớn hơn cả mức tăng của tinh chỉnh đo trên pool A (+0,0145 và +0,0177). Vì vậy **khả năng cao không đạt quy tắc nhận**; giá trị chính là phát hiện về negative.
+- **Điều bác bỏ.** `top` không kém `deep`: giả thuyết false negative không giải thích được hành vi của `mlft`.
+- **Chi phí.** Notebook 11 đo 6.719 s cho hai seed, tức khoảng 56 phút mỗi lần học và chấm đủ 5 fold. Bốn lần: 3,7 giờ; ranker khoảng 1 giờ; khởi động và truy hồi khoảng 0,9 giờ; các thí nghiệm đối chiếu tới 1,5 giờ. Tổng ước lượng 6–7 giờ trên 2×T4, chưa đo.
+- **Rủi ro.** CI theo claim không tính dao động theo seed, mà ba seed đứng riêng đã lệch nhau tới 0,012 TB; phải in từng seed và không kết luận nếu hai seed trái dấu. `deep` có thể quá dễ. Thêm phép so trên cùng claim.
+- **Lấp chỗ trống.** L30 mới có một công thức học; bổ sung cho L33.
+
+#### 3. `mlft_syn`: học trước MiniLM trên claim tổng hợp
+
+- **So sánh.** LLM sinh claim kiểu tweet, cả ủng hộ lẫn bác bỏ, từ abstract trong pool; học trước MiniLM trên các cặp này rồi tinh chỉnh như `mlft`; so với `mlft` cùng seed.
+- **Kỳ vọng.** Nếu đứng riêng tăng khoảng 0,01 thì trong tổ hợp còn khoảng 0,003–0,004, dưới ngưỡng. Bằng chứng ở trên lẫn lộn. Đây là hướng duy nhất trong danh sách thêm dữ liệu huấn luyện mới.
+- **Chi phí, quy tắc.** Sinh claim 1–2 giờ (chưa đo), học và chấm khoảng 1 giờ, ranker 0,25 giờ. Cổng: đứng riêng phải ≥ +0,01 TB ở cả hai seed mới ghép vào tổ hợp; sau đó dùng quy tắc nhận của mục 2.
+- **Bác bỏ và rủi ro.** Không qua cổng thì dừng. Phải kiểm quy định trước: LLM có thể sinh lại câu gần giống claim tiếng Anh gốc. Lấp L30.
+
+#### 4. `judged_bias` (V20, đã đăng ký) kèm judged@10 theo từng scorer
+
+- **So sánh và quy tắc.** Giữ đúng mục đăng ký ngày 2026-12-25: chấm mù 680 cặp chưa nhãn mà MiniLM và Qwen xếp trái ngược. Phần judged@10 chỉ là mô tả.
+- **Vì sao.** BEIR §6: hệ BM25 + MiniLM chỉ tăng .003 khi bù nhãn, hệ khác họ tăng tới .11. Cần cho việc viết về L32 và cho cách đọc V23 cùng `fac_ce`.
+- **Chi phí.** Không cần GPU; cần LLM chấm và người kiểm khoảng 60 cặp, nên không phải ứng viên cho Kaggle. Không tăng T1.
+
+#### 5. Pseudo-label trên claim chưa gán nhãn cho MiniLM
+
+- **So sánh.** Coi fold giữ lại là claim chưa nhãn, lấy đầu và cuối thứ hạng của tổ hợp học trên các fold khác làm nhãn giả, học thêm, so với `mlft`.
+- **Kỳ vọng.** Thấp nhất danh sách: DART −0,1% trên SciFact; không có bằng chứng cho cross-encoder. L33 cũng không ủng hộ: positive là abstract chưa nhãn hạng cao cho +0,0004 [−0,0040; +0,0048].
+- **Chi phí, quy tắc.** Khoảng 1–2 giờ 2×T4, ước lượng; cùng cổng và quy tắc như mục 3. Phải kiểm quy định về dùng claim test. Chỉ làm khi mục 1–2 xong.
+
+**Tính độc lập.** `fac_ce` không học mô hình nào và không chọn cấu hình; `mlft_neg` không đổi tập feature. Kết quả của thí nghiệm này không quyết định thí nghiệm kia có chạy hay không. Cả hai vẫn dùng chung claim và pool, nên không phải bằng chứng độc lập về mặt thống kê.
+
+**Không khuyến nghị.** Claim hoặc câu hỏi sinh phía tài liệu cho 394.269 abstract; chấm relevance phân bậc bằng LLM mở (hai mô hình không qua cổng); distillation từ BGE hoặc Qwen; thêm nguồn vào RRF; phân rã claim; lớp phủ trích dẫn.
 
 ### Gaps
 
-- Đang viết.
+- Không tìm thấy bài nào dự đoán được cỡ của O(X) hoặc của cửa sổ negative trên một tổ hợp LTR cho claim → bài báo; mọi con số kỳ vọng ở trên là ngoại suy.
+- Thời gian là suy từ stage của notebook 11, chưa đo cho hai thí nghiệm này. Chưa kiểm tra phiên Kaggle chỉ CPU.
+- Hình 2 của 2603.03010 chỉ đọc bằng mắt; phần trích lời là nguyên văn.
+- Quy định về claim tổng hợp và về dùng claim test để học chưa được kiểm trong lượt này.

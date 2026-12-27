@@ -220,6 +220,50 @@ NOTEBOOKS = {
               "Lượt này chỉ để viết paper: không đổi cấu hình chính.",
         config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 9.0, "")],
         preflight=True, show="conclusion"),
+    "13_exp_ablate": dict(
+        title="13 · Thí nghiệm ablate", module="climatecheck.rerank.run_ablate", gpu=True,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        inputs=RERANK_INPUTS,
+        purpose="Bỏ lần lượt từng nguồn feature (prior, nhánh truy hồi, MiniLM, BGE, NLI, Qwen) khỏi thứ hạng của cấu hình chính `mlft_full`, để có bảng ablation cho paper.",
+        outputs=[("submissions-<RUN_ID>.zip", "manifest, dự đoán OOF, log và ZIP của `mlft_full` để đối chiếu; các bản bỏ nhóm không có ZIP"),
+                 ("cc27-cache/", "điểm đã chấm, để lượt sau dùng lại")],
+        time="≈ 4 giờ (không tinh chỉnh mô hình nào; chủ yếu là học ranker, suy từ phiên D)",
+        notes="Kết luận ở sáu dòng **QUY TẮC ABLATE**, CI 99,17%. Chưa phát hiện đóng góp riêng không có nghĩa là nhóm vô ích. Lượt này không đổi cấu hình chính.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 9.0, "")],
+        preflight=True, show="conclusion"),
+    "14_exp_full_seed": dict(
+        title="14 · Thí nghiệm full_seed", module="climatecheck.rerank.run_full_seed", gpu=True,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        inputs=RERANK_INPUTS,
+        purpose="Lặp lại mức tăng của `mlft_full` so với `mlft` với hai seed tinh chỉnh MiniLM khác (127 và 227), để biết nó có phụ thuộc seed không.",
+        outputs=[("submissions-<RUN_ID>.zip", "manifest, dự đoán OOF, log và ZIP của `mlft_full` để đối chiếu; các bản seed mới không có ZIP"),
+                 ("cc27-cache/", "trọng số và điểm của hai seed mới")],
+        time="≈ 5–5,5 giờ (suy từ notebook 11, 4,5 giờ, cộng thêm phần học ranker của `mlft_full`)",
+        notes="Kết luận ở dòng **QUY TẮC FULL_SEED**. Dòng QUY TẮC MLFT_SEED phải ra như notebook 11. Lượt này không chọn seed, không đổi cấu hình chính.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 9.0, "")],
+        preflight=True, show="conclusion"),
+    "15_exp_source_ablation": dict(
+        title="15 · Thí nghiệm source_ablation", module="climatecheck.rerank.run_source_ablation", gpu=False,
+        requires=[SK, "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        inputs=["Output notebook 00, đúng bản đã gắn cho notebook 08",
+                "Output notebook 08 của **phiên D** (v5.10.0): cần `v5_store/features.parquet` và `submissions/manifest-*.json`"],
+        purpose="Bỏ lần lượt tín hiệu từ vựng, dense, claim gốc và bản dịch khỏi thứ hạng của cấu hình chính `mlft_full`, khi có và khi không có cross-encoder.",
+        outputs=[("submissions-<RUN_ID>.zip", "manifest, top 10 OOF và log; không có ZIP nộp bài")],
+        time="≈ 2,5–4 giờ CPU (12 cấu hình; suy từ thời gian học ranker của phiên F)",
+        notes="Kết luận ở bốn dòng **QUY TẮC SOURCE**, CI 98,75%. Dòng MỐC mlft_full phải ghi KHỚP. Không dùng GPU, không đổi cấu hình chính.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 10.0, "hết giờ thì bỏ các cấu hình mô tả cuối danh sách")],
+        show="from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.run_source_ablation import summary\nsummary(work)\nsubmission_table(work)"),
+    "16_exp_factorial": dict(
+        title="16 · Thí nghiệm factorial", module="climatecheck.rerank.run_factorial", gpu=False,
+        requires=[SK, "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        inputs=["Output notebook 00, đúng bản đã gắn cho notebook 08",
+                "Output notebook 08 của **phiên D** (v5.10.0): cần `v5_store/features.parquet` và `submissions/manifest-*.json`"],
+        purpose="Bật tắt đủ 16 tổ hợp của bốn họ cross-encoder (MiniLM, BGE, NLI, Qwen3-Reranker) trong `mlft_full`, để biết chúng trùng thông tin nhau tới đâu.",
+        outputs=[("submissions-<RUN_ID>.zip", "manifest, top 10 OOF và log; không có ZIP nộp bài")],
+        time="≈ 3–4 giờ CPU (16 cấu hình; suy từ thời gian học ranker của notebook 11)",
+        notes="Kết luận ở bốn dòng **QUY TẮC FAC**, CI 98,75%. Dòng MỐC mlft_full phải ghi KHỚP. Không dùng GPU, không đổi cấu hình chính.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 10.0, "hết giờ thì bỏ các cấu hình bật hai họ")],
+        show="from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.run_factorial import summary\nsummary(work)\nsubmission_table(work)"),
 }
 SHOW = {"branches": "from climatecheck.common.launch import branch_table\nbranch_table(work)",
         "verdict": "from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.session import verdict\nverdict(work)\nsubmission_table(work)",
@@ -254,7 +298,7 @@ def needed_files(entry, *others):
     if entry.startswith("climatecheck.rerank.run"):
         sys.path.insert(0, str(SOURCE))
         runner = importlib.import_module(entry)
-        found |= {SOURCE / "climatecheck/rerank/stages" / f"{s}.py" for s in runner.STAGES}
+        found |= {SOURCE / "climatecheck/rerank/stages" / f"{s}.py" for s in (*runner.STAGES, *getattr(runner, "BORROWED", ()))}
         found.add(SOURCE / "climatecheck/rerank/session.py")
         found |= {SOURCE / "climatecheck/rerank/data" / name for name in runner.DATA_FILES}
     return sorted(found)

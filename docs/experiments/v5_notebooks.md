@@ -168,6 +168,16 @@ Notebook 08 v5.4.0 với `COMBO_BASE=""` cho kết quả như v5.3.1, nên dùng
 1. Dùng `notebooks/12_exp_ml_only.ipynb`, GPU T4 x2, bật Internet; Input như notebook 09, 10 và 11. Khoảng 2,5–3 giờ.
 2. Đọc dòng `QUY TẮC ML_ONLY`; `MỐC mt2` và `MỐC mlft` phải `KHỚP`. Không nộp Codabench, không đổi cấu hình chính.
 
+**Lượt v5.15.0 và v5.16.0: `ab_*` và `full_seed` trên `E4`**
+
+1. Dùng `notebooks/13_exp_ablate.ipynb` (4–4,5 giờ) và `notebooks/14_exp_full_seed.ipynb` (5–5,5 giờ), GPU T4 x2, bật Internet; Input như notebook 12, cache phải là output 08 của **phiên D** (có điểm `mt2_full`). Hai notebook độc lập.
+2. `MỐC mt2` và `MỐC mlft` phải `KHỚP`, rồi đọc sáu dòng `QUY TẮC ABLATE` hoặc dòng `QUY TẮC FULL_SEED`. Không nộp Codabench, không đổi cấu hình chính.
+
+**Lượt v5.17.0 và v5.18.0: `src_*` và `fac_*` trên `E4`** (chỉ CPU)
+
+1. Dùng `notebooks/15_exp_source_ablation.ipynb` (2,5–4 giờ) và `notebooks/16_exp_factorial.ipynb` (3–4 giờ), không bật GPU. Input chỉ cần output notebook 00 và output 08 của **phiên D** (`v5_store/features.parquet` và manifest). Hai notebook độc lập.
+2. `MỐC mlft_full` phải `KHỚP lượt gốc`, rồi đọc bốn dòng `QUY TẮC SOURCE` hoặc `QUY TẮC FAC`; các dòng `MÔ TẢ` không phải kiểm định. Không nộp Codabench, không đổi cấu hình chính.
+
 Trừ chỗ ghi "đo được", mọi thời gian ở mục này là ước lượng, chưa đo.
 
 ## 3. Đọc kết quả
