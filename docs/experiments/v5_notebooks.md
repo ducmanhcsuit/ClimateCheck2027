@@ -155,12 +155,12 @@ Notebook 08 v5.4.0 với `COMBO_BASE=""` cho kết quả như v5.3.1, nên dùng
 1. Tải `notebooks/09_exp_llm_rel.ipynb` hoặc `notebooks/10_exp_mt2_br.ipynb` lên Kaggle, GPU **T4 x2**, bật Internet. Hai notebook độc lập, chạy song song trên hai tài khoản được.
 2. Gắn Input cho cả hai: output 00, 01, 02, 03, 04, 05, 06 và **một** output 08 của phiên D hoặc phiên A (có trọng số `mlft` trong `cc27-cache`; thiếu thì notebook báo lỗi ở đầu phiên). Không cần sửa `CONFIG`.
 3. Notebook 09: cổng 400 cặp chạy trước, khoảng 15–25 phút. Không đạt thì notebook tự dừng, không có ZIP; đó là kết quả hợp lệ, xem `submissions/rel_gate-*.json`. Đạt thì cả lượt khoảng 9–12 giờ; hết ngân sách thì gắn output vừa lưu rồi chạy lại.
-4. Notebook 10: khoảng 3–4 giờ. Báo lỗi ở bước tái lập nhánh cũ thì là sai Input hoặc sai phiên bản, không dùng kết quả.
+4. Notebook 10: đo được 2,3 giờ (đã chạy 2026-12-27, không đạt). Báo lỗi ở bước tái lập nhánh cũ thì là sai Input hoặc sai phiên bản, không dùng kết quả.
 5. Cả hai: dòng `MỐC mt2` và `MỐC mlft` đều phải là `KHỚP`, rồi mới đọc **QUY TẮC MLFT_REL** hoặc **QUY TẮC MLFT_BR**.
 
 **Lượt v5.13.0: `mlft_seed` trên `E4`** (lặp lại `mlft` với seed tinh chỉnh 127 và 227)
 
-1. Dùng `notebooks/11_exp_mlft_seed.ipynb`, GPU T4 x2, bật Internet; Input như notebook 09 và 10. Khoảng 4–5 giờ.
+1. Dùng `notebooks/11_exp_mlft_seed.ipynb`, GPU T4 x2, bật Internet; Input như notebook 09 và 10. Đo được 4,5 giờ (đã chạy 2026-12-27, lặp lại được).
 2. `MỐC mt2` và `MỐC mlft` phải là `KHỚP`, rồi đọc **QUY TẮC MLFT_SEED**. Báo đủ cả ba seed; không chọn seed, không nộp hai bản mới.
 
 **Lượt v5.14.0: `ml_only` trên `E4`** (lặp lại ablation 4 cột MiniLM của bản dịch thứ hai)
@@ -168,7 +168,7 @@ Notebook 08 v5.4.0 với `COMBO_BASE=""` cho kết quả như v5.3.1, nên dùng
 1. Dùng `notebooks/12_exp_ml_only.ipynb`, GPU T4 x2, bật Internet; Input như notebook 09, 10 và 11. Khoảng 2,5–3 giờ.
 2. Đọc dòng `QUY TẮC ML_ONLY`; `MỐC mt2` và `MỐC mlft` phải `KHỚP`. Không nộp Codabench, không đổi cấu hình chính.
 
-Mọi thời gian ở mục này là ước lượng, chưa đo.
+Trừ chỗ ghi "đo được", mọi thời gian ở mục này là ước lượng, chưa đo.
 
 ## 3. Đọc kết quả
 

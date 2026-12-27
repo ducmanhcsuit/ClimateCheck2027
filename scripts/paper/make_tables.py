@@ -39,6 +39,10 @@ RUNS = {  # nhãn -> (file manifest, mô tả)
     "v5.9C-E4": ("manifest-cc27-v5.9.0-E4-20261226T035413066268Z.json", "như v5.3-E4, nhãn Task 2 từ Qwen3-14B NF4 trên thứ hạng `mt2` (`t2_strong`)"),
     "v5.9B-E4": ("manifest-cc27-v5.9.0-E4-20261226T061538083679Z.json", "như v5.3-E4, thêm `qwenft` và rerank hai lượt trên nền `mt2` (`mt2_combo`)"),
     "v5.10-E4": ("manifest-cc27-v5.10.0-E4-20261226T112518166953Z.json", "như v5.9-E4; `final` là thứ hạng `mlft` với nhãn Task 2 từ Qwen3.5-9B; `mlft_full` thêm bốn scorer trên bản dịch AR thứ hai"),
+    "v5.12-E4": ("manifest-cc27-v5.12.0-E4-20261226T210230152232Z.json", "như v5.10-E4, thêm `final_full`: thứ hạng `mlft_full` với nhãn Task 2 từ Qwen3.5-9B"),
+    "v5.11-E4": ("manifest-cc27-v5.11.1-E4-20261226T220300111488Z.json", "như v5.9-E4, thêm feature của 5 nhánh chạy trên bản dịch AR thứ hai vào `mlft` (`mlft_br`)"),
+    "v5.13-E4": ("manifest-cc27-v5.13.0-E4-20261226T220128897774Z.json", "như v5.9-E4, lặp lại `mlft` với seed tinh chỉnh 127 và 227 (`mlft_s127`, `mlft_s227`)"),
+    "v5.14-E4": ("manifest-cc27-v5.14.0-E4-20261226T222037204532Z.json", "như v5.6-E4, ablation 4 cột MiniLM của bản dịch thứ hai (`ml_only`: chỉ thêm 4 cột đó vào `br_s10`; `ml_rest`: `mt2_de` bỏ 4 cột đó); nhãn Task 2 của hai bản này từ NLI, không dùng LLM"),
 }
 # (nhãn so sánh, run mới, thí nghiệm mới, run mốc, thí nghiệm mốc)
 PAIRS = [
@@ -147,6 +151,16 @@ PAIRS = [
     ("Thêm scorer trên bản dịch AR thứ hai vào `mlft`, `ltr`", "v5.10-E4", "ltr_mlft_full", "v5.10-E4", "ltr_mlft"),
     ("Thêm scorer trên bản dịch AR thứ hai vào `mlft`, `logreg`", "v5.10-E4", "logreg_mlft_full", "v5.10-E4", "logreg_mlft"),
     ("`mlft_full` so với `mt2`", "v5.10-E4", "mlft_full", "v5.10-E4", "mt2"),
+    ("Ghép thứ hạng `mlft_full` với nhãn của `final`, `final_full` so với `final`", "v5.12-E4", "final_full", "v5.12-E4", "final"),
+    ("`final_full` so với `mlft_full` (cùng thứ hạng)", "v5.12-E4", "final_full", "v5.12-E4", "mlft_full"),
+    ("Thêm 5 nhánh trên bản dịch AR thứ hai vào `mlft`, `mlft_br` (phép so chính)", "v5.11-E4", "mlft_br", "v5.11-E4", "mlft"),
+    ("Thêm 5 nhánh trên bản dịch AR thứ hai vào `mlft`, `ltr`", "v5.11-E4", "ltr_mlft_br", "v5.11-E4", "ltr_mlft"),
+    ("Thêm 5 nhánh trên bản dịch AR thứ hai vào `mlft`, `logreg`", "v5.11-E4", "logreg_mlft_br", "v5.11-E4", "logreg_mlft"),
+    ("Lặp lại `mlft` với seed 127, `mlft_s127` so với `mt2_de`", "v5.13-E4", "mlft_s127", "v5.13-E4", "mt2_de"),
+    ("Lặp lại `mlft` với seed 227, `mlft_s227` so với `mt2_de`", "v5.13-E4", "mlft_s227", "v5.13-E4", "mt2_de"),
+    ("Chỉ thêm 4 cột MiniLM của bản dịch thứ hai, `ml_only` so với `br_s10` (P1)", "v5.14-E4", "ml_only", "v5.14-E4", "br_s10"),
+    ("4 cột MiniLM khi đã có các cột khác, `mt2_de` so với `ml_rest` (P2)", "v5.14-E4", "mt2_de", "v5.14-E4", "ml_rest"),
+    ("Bản dịch thứ hai không có MiniLM, `ml_rest` so với `br_s10`", "v5.14-E4", "ml_rest", "v5.14-E4", "br_s10"),
 ]
 SAMPLES, SEED = 10_000, 27
 SUB = ["t1", "r2", "r5", "r10", "bpref", "t2", "macro_f1", "weighted_f1"]

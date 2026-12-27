@@ -3263,3 +3263,100 @@ Quy ước: mỗi lần có kết quả submission hoặc người dùng báo k�
 - **Phải kiểm tra khi có kết quả:** `MỐC mt2` và `MỐC mlft` đều `KHỚP`; `br_s10` và `mt2_de` trùng các lượt trước ở T1.
 - **Ghi nhận thêm:** trên cùng tài khoản đang có kernel `climatecheck-2027-10` xếp hàng, là notebook 10 bản mã v5.10.0/v5.11.1, trùng thí nghiệm `mlft_br` đã đẩy ở `bchhong113`. Không động vào.
 - **Trạng thái:** đang xếp hàng, chưa có kết quả.
+
+## 2026-12-27 — v5.12.0 phiên F trên `E4`: `final_full` ĐẠT, thành cấu hình chính mới (chưa nộp)
+
+- **Nguồn kết quả:** notebook 08 trên Kaggle, kernel riêng tư `climatecheck-2027-08-v5-12-0-phien-f`, RUN_ID `cc27-v5.12.0-E4-20261226T210230152232Z`, gói kết quả sha256 `a9406783…`. Phiên Claude khác tải về; phiên này kiểm tra lại từ manifest, ZIP và log. OOF trên train, không phải submission.
+- **Phương pháp:** phiên D (v5.10.0) thêm `final_full`: thứ hạng `mlft_full`, nhãn từ stack dùng Qwen3.5-9B (`stack_llm3`) như `final`. Cùng pool `E4`, 5 fold theo claim, 10 seed LightGBM cộng logreg, seed 27; cache từ phiên D.
+- **Kết quả (AR / DE):**
+
+| Cấu hình | T1 OOF | T2 e2e OOF |
+|---|---|---|
+| `final` | 0.4227 / 0.4602 | 0.5554 / 0.5661 |
+| `mlft_full` | 0.4306 / 0.4614 | 0.5344 / 0.5506 |
+| `final_full` | 0.4306 / 0.4614 | 0.5559 / 0.5648 |
+
+- **Quy tắc `FINAL_FULL`: ĐẠT.** (1) Quy tắc `mlft_full` tái lập: Δ T1 AR so với `mlft` +0.0079, CI 95% [+0.0013, +0.0144], DE +0.0012. (2) Δ T2 e2e so với `final`: AR +0.0004, DE −0.0013 (cần ≥ −0.003); TB −0.0004, CI 95% [−0.0046, +0.0040], chỉ mô tả.
+- **Mô tả:** Δ T2 so với `mlft_full` (cùng thứ hạng): AR +0.0215 [+0.0115, +0.0324], DE +0.0142 [+0.0038, +0.0249].
+- **Đối chiếu:** 25 thí nghiệm chung có mọi chỉ số trùng phiên D, gồm T1 từng claim; dự đoán của `final` và `mlft_full` trùng phiên D; T1 của `final_full` trùng `mlft_full` ở từng claim.
+- **Phải nêu khi báo cáo:** bản ghép được đặt ra sau khi thấy điểm test của `mlft_full` và `final`. Đây là lựa chọn bài nộp, không phải kiểm định T1 mới. Điều kiện (2) dùng ước lượng điểm, không chứng minh hai bộ nhãn tương đương.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật; **chưa nộp Codabench**. ZIP: `outputs/submissions-cc27-v5.12.0-E4-20261226T210230152232Z/exp_E4_final_full.zip`.
+
+## 2026-12-27 — Notebook 09 (`mlft_rel`): cổng `llm_rel` KHÔNG ĐẠT, dừng theo đăng ký
+
+- **Nguồn kết quả:** kernel riêng tư `climatecheck-2027-09-th-nghi-m-llm-rel` bản 2 (v5.11.1), đã chạy xong. Phiên này tải điểm thô của 400 cặp từ cache và tính lại cổng tại máy bằng chính hàm `gate_result`; số trùng với số phiên Claude khác báo.
+- **Phương pháp:** Qwen3-14B NF4 chấm mức bằng chứng 0–9 (kỳ vọng của chữ số) cho cùng 400 cặp mù, cùng prompt như lượt Opus 5.6 và Qwen3.5-9B.
+- **Kết quả:** xác suất cặp S/R thắng 0.5800, CI 90% [0.520, 0.640]; AR 0.600, DE 0.560. Cần ≥ 0.60 và cận dưới > 0.55. Cả 400 cặp đều có tổng xác suất trên 10 chữ số từ 0.9 trở lên.
+- **Hệ quả:** không chấm bản đủ, **không có số T1** của `mlft_rel`. Không viết rằng feature này không làm tăng T1. Không thử mô hình hay prompt khác trên cùng 400 cặp trong lượt này.
+- **Chưa làm:** chưa tải log và tệp `submissions/rel_gate-*.json` gốc vì tài khoản CLI bị đổi giữa chừng. Điểm thô và kết quả tính lại lưu ở `outputs/manifests/rel_gate-cc27-v5.11.1-E4-qwen3-14b.json`.
+- **Trạng thái:** đã chạy trên dữ liệu thật, kết quả âm; V15 đóng.
+
+## 2026-12-27 — Notebook 10 (`mlft_br`) trên `E4`: KHÔNG ĐẠT
+
+- **Nguồn kết quả:** kernel riêng tư `bchhong113/climatecheck-2027-10-v5-12-0-mlft-br` bản 1, RUN_ID `cc27-v5.11.1-E4-20261226T220300111488Z`, sha256 gói `7536cc8e…`. Phiên Claude khác tải về; phiên này kiểm tra lại từ manifest, ZIP và log. OOF trên train, không phải submission.
+- **Về nhãn phiên bản:** RUN_ID ghi v5.11.1 vì `mt2br_config.py` đặt số đó; mã dùng chung là v5.12.0. Bản notebook 10 trên `hutinnguyn113` cũng có thể mang tag này, nên phân biệt bằng kernel và RUN_ID đầy đủ.
+- **Phương pháp:** `mlft` thêm feature của 5 nhánh (BM25+PRF, SPLADE, ColBERTv2, jina, Qwen embedding) chạy trên bản dịch AR thứ hai; claim Đức chép giá trị nhánh cũ. Pool `E4` giữ nguyên, 5 fold theo claim, 10 seed LightGBM cộng logreg, seed 27; cache từ phiên D. T4 x2, 2,3 giờ.
+
+| Cấu hình | T1 OOF (AR / DE) | T2 e2e OOF (AR / DE) |
+|---|---|---|
+| `mlft` | 0.4227 / 0.4602 | 0.5328 / 0.5497 |
+| `mlft_br` | 0.4234 / 0.4608 | 0.5356 / 0.5504 |
+
+- **Quy tắc `MLFT_BR`: KHÔNG ĐẠT.** Δ T1 AR so với `mlft` +0.0006, CI 95% [−0.0048, +0.0062], cần cận dưới > 0; Δ T1 DE +0.0006.
+- **Mô tả:** theo ranker, Δ T1 AR của LightGBM −0.0014, của logreg +0.0012, CI 90% đều chứa 0. Δ T2 e2e: AR +0.0028 [−0.002, +0.008], DE +0.0007 [−0.004, +0.006].
+- **Đối chiếu:** 18 thí nghiệm chung trùng phiên D ở T1 từng claim và ở chỉ số T2; dự đoán trong ZIP `mlft` trùng từng dòng. Tính lại Δ và CI bằng mã riêng: khớp, cận CI lệch 0.0001 do seed bootstrap khác.
+- **Đọc kết quả:** không phát hiện được mức tăng; CI còn chứa mức tăng tới khoảng 0.006 nên không viết là "không có tác dụng".
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật, kết quả âm; V17 đóng. Không nộp Codabench, không đổi cấu hình chính.
+
+## 2026-12-27 — Notebook 11 (`mlft_seed`) trên `E4`: mức tăng của `mlft` LẶP LẠI ĐƯỢC với hai seed tinh chỉnh khác
+
+- **Nguồn kết quả:** kernel riêng tư `bchhong113/climatecheck-2027-11-v5-13-0-mlft-seed` bản 1, RUN_ID `cc27-v5.13.0-E4-20261226T220128897774Z`, sha256 gói `2d49fe4a…`; cách tải và kiểm tra như mục trên. OOF trên train, không phải submission.
+- **Phương pháp:** như mục đăng ký trước cùng ngày: `mlft_s127` và `mlft_s227` giống `mlft`, chỉ đổi seed tinh chỉnh MiniLM. Đủ 5 fold mỗi seed; seed 27 lấy từ cache. T4 x2, 4,5 giờ.
+
+| Cấu hình | T1 OOF (AR / DE) | T2 e2e OOF (AR / DE) | Δ T1 TB so với `mt2_de`, CI 95% | MiniLM đứng riêng, T1 (AR / DE) |
+|---|---|---|---|---|
+| `mt2_de` | 0.4164 / 0.4479 | 0.5301 / 0.5465 | – | – |
+| `mlft` (seed 27) | 0.4227 / 0.4602 | 0.5328 / 0.5497 | +0.0093 [+0.0037, +0.0150] | 0.3709 / 0.3952 |
+| `mlft_s127` | 0.4233 / 0.4571 | 0.5365 / 0.5522 | +0.0080 [+0.0027, +0.0134] | 0.3654 / 0.3780 |
+| `mlft_s227` | 0.4235 / 0.4562 | 0.5335 / 0.5524 | +0.0077 [+0.0024, +0.0130] | 0.3649 / 0.3777 |
+
+- **Quy tắc `MLFT_SEED`: LẶP LẠI ĐƯỢC.** Trung bình hai seed mới so với `mt2_de`: Δ T1 TB +0.0078, CI 95% [+0.0031, +0.0127]; AR +0.0070, DE +0.0087.
+- **Mô tả, CI 95%:** trung bình ba seed so với `mt2_de` +0.0083 [+0.0037, +0.0131]. So với `mt2`: seed 127 +0.0146 [+0.0077, +0.0218], seed 227 +0.0142 [+0.0075, +0.0211], hai seed mới +0.0144 [+0.0080, +0.0210], ba seed +0.0149 [+0.0087, +0.0213].
+- **Theo ranker:** với cả hai seed mới, Δ TB của logreg có CI 90% trên 0 (+0.0062 và +0.0072), của LightGBM thì chứa 0 (+0.0039 và +0.0041), cùng kiểu với seed 27.
+- **Đối chiếu:** 18 thí nghiệm chung trùng phiên D ở T1 từng claim và ở chỉ số T2; dự đoán trong ZIP `mlft` trùng từng dòng. Tính lại Δ và CI bằng mã riêng: khớp, cận CI lệch tối đa 0.0003 do seed bootstrap khác.
+- **Đọc kết quả:** mức tăng trên `E4` không phụ thuộc vào riêng seed 27. Seed 27 có T1 DE cao nhất trong ba seed, nên khi báo cáo phải nêu cả ba.
+- **Giới hạn:** cùng claim và cùng pool nên không phải bằng chứng độc lập; CI theo claim không tính dao động theo seed; lượt này lặp lại `mlft`, chưa lặp lại `mlft_full` (thứ hạng của `final_full`).
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật; V21 đóng. Không chọn seed, không nộp hai bản mới, không đổi cấu hình chính.
+
+## 2026-12-27 — v5.14.0 trên `E4`: ablation MiniLM (L29) LẶP LẠI ĐƯỢC, 4 cột MiniLM tạo ra gần hết mức tăng của bản dịch thứ hai
+
+- **Nguồn kết quả:** kernel riêng tư `hutinnguyn113/climatecheck-2027-12-v5-14-0-ml-only` bản 1, RUN_ID `cc27-v5.14.0-E4-20261226T222037204532Z`, sha256 gói `d4ba78cd…`; một phiên Claude khác tải gói về. OOF trên train, không phải submission.
+- **Phương pháp:** như mục đăng ký trước `ml_only` cùng ngày: pool `E4`, 5 fold, nhãn A, 10 seed LightGBM cộng logreg. `ml_only` là `br_s10` thêm 4 cột MiniLM của bản dịch thứ hai; `ml_rest` là `mt2_de` bỏ đúng 4 cột đó. Không tinh chỉnh mô hình nào. T4 x2, 2,4 giờ.
+
+| Cấu hình | T1 OOF (AR / DE) |
+|---|---|
+| `br_s10` (chỉ bản NLLB) | 0.4079 / 0.4329 |
+| `ml_rest` | 0.4075 / 0.4356 |
+| `ml_only` | 0.4147 / 0.4477 |
+| `mt2_de` | 0.4164 / 0.4479 |
+
+| Δ T1 | AR | DE | TB |
+|---|---|---|---|
+| **P1** `ml_only` − `br_s10`, CI 97,5% | +0.0068 [−0.0036, +0.0173] | +0.0148 [+0.0036, +0.0261] | **+0.0108 [+0.0034, +0.0185]** |
+| **P2** `mt2_de` − `ml_rest`, CI 97,5% | +0.0089 [−0.0015, +0.0196] | +0.0124 [+0.0032, +0.0219] | **+0.0107 [+0.0034, +0.0181]** |
+| Mô tả: `mt2_de` − `br_s10`, CI 95% | +0.0085 [−0.0015, +0.0186] | +0.0150 [+0.0055, +0.0247] | +0.0118 [+0.0049, +0.0188] |
+| Mô tả: `ml_rest` − `br_s10`, CI 95% | −0.0005 [−0.0087, +0.0079] | +0.0027 [−0.0049, +0.0103] | +0.0011 [−0.0048, +0.0070] |
+| Mô tả: `mt2_de` − `ml_only`, CI 95% | +0.0017 [−0.0031, +0.0065] | +0.0002 [−0.0055, +0.0058] | +0.0009 [−0.0026, +0.0045] |
+
+- **Áp cách đọc đã chốt:** P1 và P2 đều có CI trên 0: L29 **LẶP LẠI ĐƯỢC** trên `E4`.
+- **Kiểm tra:** 18 thí nghiệm chung, gồm `br_s10`, `mt2`, `mt2_de`, `mlft`, trùng phiên D ở T1 từng claim và T2; thêm và bỏ đúng 4 cột ở cả hai loại ranker; Δ và CI tính lại từ manifest khớp log.
+- **Được viết:** trên cả pool A và `E4`, 4 cột MiniLM đủ để tạo ra mức tăng T1 trung bình và vẫn có đóng góp riêng khi đã có các cột khác; chưa phát hiện 15 cột còn lại thêm gì. **Không được viết** rằng 15 cột đó vô ích, hay rằng kết luận đúng riêng cho AR: ở AR cả hai CI đều chứa 0.
+- **Không so Task 2 của hai bản mới với `mt2_de`:** `ml_only` và `ml_rest` dùng nhãn từ NLI tinh chỉnh, còn `br_s10` và `mt2_de` dùng stack có LLM.
+- **Giới hạn:** cùng claim train với pool A nên không phải bằng chứng độc lập; pool cố định nên không đo được lợi ích của bản dịch khi tìm thêm ứng viên.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật; V22 đóng. Không nộp, không đổi cấu hình chính.
+
+## 2026-12-27 — Notebook 10 (`mlft_br`) chạy trùng trên `hutinnguyn113`: cùng kết quả, không phải phép kiểm định thứ hai
+
+- **Nguồn:** một phiên Claude khác tải và đối chiếu; phiên ghi mục này chưa tự kiểm tra lại. Kernel `hutinnguyn113/climatecheck-2027-10`, RUN_ID `cc27-v5.11.1-E4-20261226T211640178086Z`, sha256 gói bắt đầu `b761f8af`.
+- **So với bản đã ghi** (`bchhong113`, RUN_ID kết thúc `T220300111488Z`): 21 thí nghiệm chung giống hệt ở T1 từng claim, T1 và T2 e2e. `mlft_br` vẫn **KHÔNG ĐẠT**.
+- **Cách dùng:** chỉ cho thấy lượt chạy tái lập được; không tính là bằng chứng thêm. Gói không chép vào `outputs/`.
