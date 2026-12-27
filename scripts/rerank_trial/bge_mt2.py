@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "outputs/ceiling/retrans"))
+sys.path.insert(0, str(ROOT / "scripts/pool_a"))
 from common import *  # noqa: E402,F403
 
 sys.stdout.reconfigure(encoding="utf-8")

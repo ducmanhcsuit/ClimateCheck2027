@@ -11,7 +11,7 @@ Thư mục này gom tư liệu viết paper song song với nghiên cứu. `PROG
 | [analysis_poolJ.md](analysis_poolJ.md) | Như trên, pool jina (v4.4), chưa có `v4_ens_llm` và ablation prior | Sinh tự động bởi cùng script |
 | [analysis_poolV44.md](analysis_poolV44.md) | Như trên, pool `V44` của V5 (cùng 6 nhánh với v4.4), có `v4_ens_llm` và qwenft | Sinh tự động bởi cùng script |
 | [analysis_poolE4.md](analysis_poolE4.md) | Như trên, pool `E4` của V5 (16 nhánh), không có qwenft | Sinh tự động bởi cùng script |
-| [analysis_poolE4_final.md](analysis_poolE4_final.md) | Như trên, cấu hình chính `final` trên pool `E4` (v5.10.0) | Sinh bởi cùng script, thêm tham số `final` |
+| [analysis_poolE4_final.md](analysis_poolE4_final.md) | Như trên, cấu hình `final` (cấu hình chính tới 2026-12-27) trên pool `E4` (v5.10.0) | Sinh bởi cùng script, thêm tham số `final` |
 | [data/codabench.csv](data/codabench.csv) | Điểm test của từng submission | Thêm dòng khi có điểm mới |
 | [data/blind_ratings.csv](data/blind_ratings.csv) | 420 lượt chấm mù bằng LLM cho cặp có nhãn và chưa nhãn (L23) | Đọc bằng `scripts/paper/blind_ratings.py` |
 | [data/llm_gate_ratings.csv](data/llm_gate_ratings.csv) | 400 cặp hạng 11–30 do Claude Opus 5.6 chấm mù, thang 0–9 (L28) | Tạo và chấm bằng `scripts/llm_gate/` |

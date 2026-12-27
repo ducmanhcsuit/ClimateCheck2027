@@ -189,7 +189,7 @@ def gate():
 
 def score():
     from sklearn.linear_model import LogisticRegression
-    sys.path.insert(0, str(ROOT / "outputs/ceiling/retrans"))
+    sys.path.insert(0, str(ROOT / "scripts/pool_a"))
     from common import Data
     P, y = pairs()
     y, ar = np.asarray(y), np.asarray([p[0] == "ar" for p in P])

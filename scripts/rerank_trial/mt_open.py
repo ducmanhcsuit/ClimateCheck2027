@@ -126,7 +126,7 @@ def verify():
 
 
 def load_common():
-    sys.path.insert(0, str(CEIL / "retrans"))
+    sys.path.insert(0, str(ROOT / "scripts/pool_a"))
     import common
     return common
 

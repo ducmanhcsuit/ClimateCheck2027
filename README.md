@@ -8,28 +8,56 @@ Hệ thống tham gia ClimateCheck 2027 trên Codabench.
 - **Task 2 — Claim Verification:** với các cặp claim–abstract, dự đoán `Supports`, `Refutes` hoặc `Not Enough Information`.
 - Có thể tham gia một hoặc cả hai task, bằng một hoặc cả hai ngôn ngữ. Cấu hình ban đầu đặt `de` và `ar` để dễ bật/tắt từng ngôn ngữ.
 
-## Bắt đầu
+## Hệ thống đã nộp
 
-1. Xem [pipeline](PIPELINE.md) để nắm các bước và [hướng dẫn chạy](docs/experiments/v5_notebooks.md) để biết gắn Input nào, chạy theo thứ tự nào.
-2. Tải notebook trong [`notebooks/`](notebooks/README.md) lên Kaggle. Mỗi notebook tự chứa mã, không cần clone repo.
-3. Kết quả và tiến trình ghi ở [`PROGRESS.md`](PROGRESS.md).
+Cấu hình chính là `final_full`, bản v5.12.0, RUN_ID `cc27-v5.12.0-E4-20261226T210230152232Z`.
+
+1. **Truy hồi:** 16 nhánh (BM25, SPLADE, dense, ColBERT, đồ thị, truy vấn sinh) gộp thành pool `E4`.
+2. **Xếp hạng (`mlft_full`):** học cách gộp điểm của các nhánh và cross-encoder, có MiniLM tinh chỉnh và bản dịch claim thứ hai.
+3. **Gán nhãn:** hồi quy logistic trên điểm NLI, reranker và xác suất nhãn của Qwen3.5-9B.
+
+| | T1 AR | T1 DE | T2 AR | T2 DE |
+|---|---|---|---|---|
+| Train, OOF 5 fold | 0.4306 | 0.4614 | 0.5559 | 0.5648 |
+| Test, Codabench | 0.4952 | 0.5386 | 0.5447 | 0.5649 |
+
+T1 là trung bình của Recall@2, Recall@5, Recall@10 và B-Pref. T2 là end-to-end macro-F1. Cấu hình được chọn trên train; điểm Codabench không dùng để chọn tham số.
+
+## Chạy lại
+
+Mỗi notebook tự chứa mã, tải lên Kaggle là chạy, không cần clone repo.
+
+1. Chạy notebook 00–06 theo [hướng dẫn chạy](docs/experiments/v5_notebooks.md), trên GPU T4 x2 hoặc CPU tùy bước.
+2. Chạy [`08_rerank_verify_submit`](notebooks/08_rerank_verify_submit.ipynb) với `PHIEN = "D"`, rồi chạy lại với `PHIEN = "F"` và gắn output của phiên D. Hai phiên mất khoảng 2,5–3 giờ mỗi phiên khi có đủ cache.
+3. Kiểm tra log cuối có dòng `MỐC mt2: KHỚP`. ZIP để nộp là `exp_E4_final_full.zip`.
+
+Điều cần biết trước khi chạy lại:
+
+- Thời gian trên tính với cache điểm của các lượt trước (output V4.4 và 08 v5.6.0), không nằm trong repo. Không có cache thì phải chấm lại từ đầu, lâu hơn nhiều; **chưa thử chạy lại toàn bộ từ đầu**.
+- Bản dịch claim do Claude tạo và xác suất nhãn do Qwen3.5-9B chấm ngoài Kaggle đã đi kèm trong `src/climatecheck/rerank/data/`.
+- Notebook 09–16 là thí nghiệm cho paper, không thuộc hệ thống đã nộp.
+
+Xem thêm [pipeline](PIPELINE.md), [danh sách notebook](notebooks/README.md) và nhật ký kết quả [`PROGRESS.md`](PROGRESS.md).
 
 ## Cấu trúc
 
 ```text
-notebooks/00…08_*.ipynb  Chín notebook chạy trên Kaggle (sinh tự động, không sửa tay)
+notebooks/00…08_*.ipynb  Chín notebook của pipeline (sinh tự động, không sửa tay)
+notebooks/09…16_*.ipynb  Tám thí nghiệm riêng cho paper (sinh tự động)
 notebooks/archive/       Notebook và mã nguồn V2–V4, giữ nguyên làm mốc
 src/climatecheck/
   common/                Cấu hình, dữ liệu dùng chung, hợp đồng Parquet, encoder, LLM
   preprocessing/         Notebook 00
   retrieval/             Notebook 01–05
   fusion/                Notebook 06 (fuse) và 07 (agent)
-  rerank/                Notebook 08: phần rerank và gán nhãn của V4.4.1
+  rerank/                Notebook 08–16: rerank, gán nhãn và các thí nghiệm
   pipeline/              Profiler
 scripts/build_notebooks.py   Sinh notebook từ src/
 scripts/package_vectors.py   Đóng gói vector corpus có sẵn thành Kaggle Dataset
-scripts/paper/, dense_trial/, pool_recall/   Phân tích cho paper và các phép thử trước
-tests/mock/              Chạy thử cả 9 notebook trên CPU bằng dữ liệu giả
+scripts/paper/           Bảng và phân tích cho paper
+scripts/llm_gate/, rerank_trial/, dense_trial/, pool_recall/   Phép thử tại máy
+scripts/pool_a/          Mã dùng chung của các phép thử tại máy
+tests/mock/              Chạy thử notebook trên CPU bằng dữ liệu giả
 docs/                    Thể lệ, hướng dẫn, nghiên cứu, tư liệu paper
 data/, outputs/          Dữ liệu và kết quả chạy cục bộ (không commit)
 ```
@@ -53,3 +81,7 @@ Xem `docs/competition.md` để biết các nguồn dữ liệu và mốc thời
 ## Tài liệu kế hoạch ban đầu
 
 [`docs/pipeline/2027/execution_plan.md`](docs/pipeline/2027/execution_plan.md) và [`configs/pipeline_2027.yaml`](configs/pipeline_2027.yaml) là kế hoạch stage trước V2, giữ làm lịch sử. Notebook V5 không đọc các tệp cấu hình này; cấu hình nằm ở ô `CONFIG` của từng notebook.
+
+## Giấy phép
+
+Mã nguồn: [MIT](LICENSE). Dữ liệu phái sinh từ ClimateCheck-CL và phần dữ liệu nhúng trong notebook: CC BY-NC 4.0, xem [`DATA_LICENSE.md`](DATA_LICENSE.md), gồm cả giấy phép của các mô hình.
