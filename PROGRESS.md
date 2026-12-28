@@ -3585,3 +3585,495 @@ Quy ước: mỗi lần có kết quả submission hoặc người dùng báo k�
 - **Được viết:** với mô hình và prompt này, câu hỏi đủ/không đủ tách riêng không giúp nhận NEI tốt hơn prompt ba đáp án. **Không được viết** rằng tách bước đủ bằng chứng là vô ích nói chung: mới thử một mô hình, một cách hỏi, zero-shot. Việc Refutes kém đi vì prompt không nhắc "bác bỏ" chỉ là giả thuyết, chưa kiểm.
 - **Giới hạn:** nhãn NEI mơ hồ nên trần AUC không rõ; các dòng ngoài dòng cổng là mô tả, không hiệu chỉnh nhiều phép so; chưa đo Δ T2 e2e.
 - **Trạng thái:** đã kiểm chứng cổng trên dữ liệu thật, không đạt, đóng. Cả ba ý tưởng Task 2 của đợt khảo cứu 2026-12-27 (`KC3`, `KC2`, `KC4`) đã đóng mà không đổi cấu hình.
+
+## 2026-12-27 — Min-max theo ngôn ngữ thay RRF khi gộp BM25 với dense: thăm dò, không thấy lợi so với cách gộp đang dùng
+
+- **Nguồn:** ý tưởng Exp1 của bản tin nghiên cứu #03 người dùng gửi (dẫn Sinhala Hybrid RAG, arXiv 2612.01982). **Không đăng ký trước**, không đo T1; chỉ dùng để quyết định có đáng đưa vào pipeline không. Mã: `scripts/pool_recall/minmax_fusion.py`, số đầy đủ: `scripts/pool_recall/results/minmax_fusion.json`.
+- **Phương pháp:** 658 claim có nhãn S/R ở mỗi ngôn ngữ (3.700 cặp), fold của notebook 00. Điểm = α·BM25 + (1−α)·dense sau khi chuẩn hóa min-max theo từng claim trên top 600 (bài gốc dùng top 100). α "riêng" chọn theo từng ngôn ngữ, α "chung" chọn cho cả hai, đều chọn lồng theo fold. Mốc: RRF (k=60) và hồi quy logistic ngoài fold, là cách gộp dự án đang dùng. Bootstrap theo claim 4.000 lần, seed 27, CI 95%.
+
+| BM25 (claim dịch) + jina (claim dịch) | R@100 AR / DE | R@400 AR / DE | nDCG@10 AR / DE |
+|---|---|---|---|
+| min-max α = 0.3 | 0.6523 / 0.6847 | 0.8013 / 0.8338 | 0.2291 / 0.2533 |
+| min-max α = 0.4 | 0.6577 / 0.6905 | 0.7990 / 0.8365 | 0.2278 / 0.2536 |
+| min-max α = 0.5 | 0.6483 / 0.6929 | 0.8003 / 0.8391 | 0.2207 / 0.2459 |
+| RRF 60 | 0.6454 / 0.6866 | 0.8001 / 0.8390 | 0.2138 / 0.2457 |
+| hồi quy logistic (đang dùng) | 0.6635 / 0.7009 | 0.8103 / 0.8409 | 0.2289 / 0.2603 |
+
+| Δ R@400, trung bình hai ngôn ngữ | jina trên claim dịch | jina trên claim gốc |
+|---|---|---|
+| α riêng − α chung | +0.0004 [−0.0032, +0.0041] | −0.0015 [−0.0055, +0.0024] |
+| α riêng − RRF | −0.0023 [−0.0085, +0.0038] | −0.0075 [−0.0136, −0.0016] |
+| α riêng − hồi quy logistic | −0.0083 [−0.0160, −0.0007] | −0.0102 [−0.0168, −0.0042] |
+
+- **Đọc kết quả:** chọn α riêng cho từng ngôn ngữ không hơn α chung, và min-max kém hồi quy logistic ở R@400. So với RRF, nDCG@10 +0.0092 [−0.0006, +0.0193], chưa tách khỏi 0. Pool `E4` hiện dùng gộp 16 nhánh bằng hồi quy logistic, R@400 0.8843 / 0.9093 khi xếp tự do.
+- **Quyết định:** không đưa vào pipeline. Bài gốc không so với RRF và không có reranker, nên kết quả của bài không mâu thuẫn với số ở đây.
+- **Trạng thái:** đo trên train tại máy, kết quả âm, đóng.
+
+## 2026-12-27 — v5.17.0, `src_*` (V25) trên `E4`: chỉ bản dịch có đóng góp riêng tách được khỏi 0
+
+- **Nguồn kết quả:** notebook 15, kernel riêng tư `bchhong113/climatecheck-2027-15-v5-17-0-source-ablation` bản 1, chỉ CPU, RUN_ID `cc27-v5.17.0-E4-20261227T062124228834Z`, sha256 gói `951de3d9…`, bước thí nghiệm 9.283 giây. Đăng ký trước cùng ngày. OOF trên train, không phải submission.
+- **Hợp lệ:** MỐC `mlft_full` KHỚP (0.4304 / 0.4613, đăng ký 0.4306 / 0.4614, cho lệch ≤ 0,002). Δ và CI tính lại độc lập từ điểm từng claim với seed bootstrap khác, cận lệch ≤ 0,0004.
+
+| Bỏ khỏi `src_all` | Δ T1 TB (đầy đủ − bỏ), CI 98,75% | Kết luận theo quy tắc |
+|---|---|---|
+| tín hiệu từ vựng | +0.0070 [−0.0019, +0.0159] | chưa kết luận |
+| dense | −0.0019 [−0.0078, +0.0038] | chưa kết luận |
+| claim gốc | +0.0028 [−0.0022, +0.0079] | chưa kết luận |
+| **bản dịch** | **+0.1222 [+0.1012, +0.1439]** | **có đóng góp riêng** |
+
+| Mô tả, Δ T1 TB, CI 95% | Đã có cross-encoder | Chưa có cross-encoder | Hiệu (chưa có − đã có) |
+|---|---|---|---|
+| từ vựng | +0.0070 [−0.0001, +0.0140] | +0.0251 [+0.0146, +0.0354] | +0.0182 [+0.0077, +0.0286] |
+| dense | −0.0019 | +0.0589 [+0.0452, +0.0731] | +0.0608 [+0.0471, +0.0749] |
+| claim gốc | +0.0028 | −0.0000 [−0.0040, +0.0039] | −0.0029 [−0.0086, +0.0027] |
+| bản dịch | +0.1222 | +0.1309 [+0.1126, +0.1495] | +0.0086 [−0.0101, +0.0277] |
+
+- **T1 AR / DE:** `src_all` 0.4306 / 0.4569; bỏ từ vựng 0.4254 / 0.4482; bỏ dense 0.4329 / 0.4583; bỏ claim gốc 0.4275 / 0.4544; bỏ bản dịch 0.3105 / 0.3325; bỏ mọi điểm truy hồi 0.4243 / 0.4526; bỏ mọi cross-encoder 0.3425 / 0.3601.
+- **Đọc kết quả:** dense góp nhiều khi chưa có cross-encoder, và phần góp đó gần như mất khi đã có. Tín hiệu từ vựng cũng co lại nhưng còn dương, sát ngưỡng ở CI 95%. Đây là tác dụng của feature trong ranker trên pool cố định, **không** nói gì về việc các nhánh này có cần để tạo pool hay không.
+- **Giới hạn:** bỏ bản dịch cũng bỏ toàn bộ MiniLM và NLI (còn 31 cột), nên +0.1222 không phải tác dụng riêng của truy hồi trên bản dịch. "Chưa kết luận" không có nghĩa là vô ích. Tỷ lệ abstract có nhãn trong top 10: 18,1% ở `src_all`, 14,3% khi bỏ mọi cross-encoder.
+- **Lưu trữ:** manifest đã chép vào `outputs/manifests/`. Manifest này không có phần Task 2 nên không thêm vào danh sách lượt chạy của `make_tables.py`.
+- **Quyết định:** không đổi cấu hình, không nộp. Chỉ dùng cho paper.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật (OOF), V25 đóng.
+
+## 2026-12-27 — Đăng ký trước: `q27c` (V30), Qwen3.6-27B thay Qwen3.5-9B trong bộ gán nhãn Task 2
+
+- **Nguồn:** người dùng yêu cầu thêm hai thí nghiệm trên Kaggle với mục tiêu tăng điểm. Ghi **trước khi viết mã và trước mọi số**.
+- **Lý do:** mức tăng Task 2 rõ nhất tới nay đến từ LLM gán nhãn mạnh hơn (L31: 4B lên 9B, TB +0.0119). Đã biết và bất lợi: `t2_strong` (Qwen3-14B NF4) không đạt, +0.0037; ba ý tưởng đổi prompt hoặc thêm điểm (`KC2`, `KC3`, `KC4`) đều không đạt. Lần này đổi thế hệ và cỡ mô hình, cùng dòng, cùng kiểu lượng tử hóa.
+- **Thay đổi duy nhất:** mô hình `unsloth/Qwen3.6-27B-GGUF`, revision `82d411ac…`, tệp `Qwen3.6-27B-Q4_K_M.gguf`, sha256 `5ed60d0a…`. Giữ nguyên như `q9c`: prompt, bản dịch Claude, tắt suy luận, giới hạn 1.024 token, llama.cpp b13707, đọc xác suất A/B/C ở token đầu.
+- **Dữ liệu:** đúng 10.525 cặp của `t2_q9.json`: 6.046 cặp train có nhãn, rồi 4.479 cặp test (test chỉ suy luận, không có nhãn).
+- **Hợp lệ, kiểm trong notebook trước khi chấm:** chấm lại 40 cặp bằng Qwen3.5-9B trên Kaggle; đáp án trùng `q9c` đã lưu ở ≥ 38/40 cặp và lệch tuyệt đối trung bình ≤ 0,02, không đạt thì dừng. Sau khi chấm: thiếu A, B hoặc C trong top 60 token ở không quá 1% số cặp.
+- **Phép so chính:** Δ T2 e2e TB của stack tại máy dùng `q27c` thay `q9c`, trừ stack dùng `q9c`, trên thứ hạng `final_full` (phiên F). Cùng feature, fold và cách học như `t2_two_views.py`; mốc `q9c` phải khớp 0.5402 / 0.5477 trên thứ hạng `mt2`. Bootstrap theo claim 10.000 lần, seed 27, **CI 97,5%** (chia 2 cho V30 và V31).
+- **ĐẠT khi** cận dưới của Δ TB trên 0 và không ngôn ngữ nào giảm quá 0,003.
+- **Mô tả, không quyết định:** zero-shot macro-F1; Δ của `q9c+q27c`; tỷ lệ gán đúng S/R/NEI trong top 10; số cặp đổi nhãn.
+- **Nếu đạt:** đóng gói điểm như `t2_q9.json` rồi chạy pipeline đầy đủ để có số OOF chính thức; nộp Codabench thì hỏi người dùng. Không đạt thì giữ `final_full`, không thử mô hình khác trên cùng phép so.
+- **Giới hạn biết trước:** đổi cùng lúc cỡ và thế hệ mô hình nên không tách được hai yếu tố; các cặp này đã dùng cho nhiều phép so Task 2; stack tại máy thiếu NLI và reranker ở khoảng 40% số cặp.
+- **Trạng thái:** đề xuất, chưa cài.
+
+## 2026-12-27 — Đăng ký trước: `dlft` (V31), DeBERTa-v3-large tinh chỉnh trên bản dịch Claude, làm feature cho bộ gán nhãn Task 2
+
+- **Nguồn:** như V30. Ghi **trước khi viết mã và trước mọi số**.
+- **Lý do:** cột NLI tinh chỉnh hiện có (`nliFT`) dùng DeBERTa-v3-**base**, chỉ học 2 layer cuối, trên bản dịch NLLB. Ở ClimateCheck 2025, DeBERTa-large tinh chỉnh có kết quả tốt trong khi zero-shot rất thấp; L26 và L29 cho thấy bản dịch tốt giúp cross-encoder. Đã biết và bất lợi: tinh chỉnh Qwen3-4B (`q4ft`) không đạt khi thêm vào stack.
+- **Mô hình:** `MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli`, revision `b3546ea6…`.
+- **Huấn luyện, chốt trước, không dò tham số:** tiền đề là abstract, giả thuyết là bản dịch Claude của claim, tối đa 512 token (chỉ cắt abstract); học toàn bộ layer; 3 epoch; batch 8; AdamW lr 1e-5, weight decay 0,01, warmup 10% rồi giảm tuyến tính; cross-entropy có trọng số lớp như `nliFT`; seed 27. Không chọn epoch theo dev.
+- **OOF:** 5 fold của notebook 00 (chia theo claim, claim AR và DE song song luôn cùng fold). Mỗi cặp train được chấm bởi mô hình không học claim đó; cặp test lấy trung bình 5 mô hình. Chỉ dùng nhãn train của ClimateCheck 2027, không thêm dữ liệu ngoài.
+- **Phép so chính:** Δ T2 e2e TB của stack `q9c + dlft` trừ stack `q9c`, trên thứ hạng `final_full`; cách tính, mốc, bootstrap và **CI 97,5%** như V30. **ĐẠT khi** cận dưới trên 0 và không ngôn ngữ nào giảm quá 0,003.
+- **Hợp lệ:** đủ 6.046 cặp train và 4.479 cặp test, mọi xác suất hữu hạn, loss hữu hạn ở cả 5 fold.
+- **Mô tả, không quyết định:** macro-F1 của `dlft` khi đứng riêng, so với `nliFT` trên các cặp cùng có điểm; Δ của `q27c + dlft` nếu cả hai có số.
+- **Nếu cả V30 và V31 cùng đạt:** dùng bản ghép `q27c + dlft` khi điểm OOF TB của nó không thấp hơn bản tốt hơn trong hai bản đơn; nếu thấp hơn thì dùng bản đơn tốt hơn.
+- **Giới hạn biết trước:** một seed; điểm test là trung bình 5 mô hình nên phân bố hơi khác điểm OOF; đổi cùng lúc cỡ mô hình, số layer học và bản dịch, nên không tách được yếu tố nào có ích.
+- **Trạng thái:** đề xuất, chưa cài.
+
+## 2026-12-27 — v5.19.0 và v5.20.0: cài notebook 17 (`q27c`, V30) và 18 (`dlft`, V31), đẩy lên Kaggle
+
+- **Nguồn:** theo hai mục đăng ký trước cùng ngày. Hai kernel riêng tư mới trên `uyentruong921`, bản 1, đẩy bằng Kaggle CLI lúc 18:40, T4 x2, Input chỉ gồm output notebook 00: `climatecheck-2027-17-v5-19-0-t2-llm-large` (sha256 notebook `fdec966c…`) và `climatecheck-2027-18-v5-20-0-t2-nli-large` (`a24f4c41…`). Không đụng tới kernel 08 đang công khai.
+- **Đính chính số cặp trong hai mục đăng ký (ghi trước khi có số nào):** `t2_q9.json` có **11.098** cặp, gồm 6.046 cặp train và **5.052** cặp test, không phải 10.525 và 4.479. Con số cũ chưa tính 573 cặp test bổ sung ngày 2026-12-26. Tập train dùng cho phép so không đổi; quy tắc không đổi.
+- **Mã:** `src/climatecheck/labeling/` (`inputs.py`, `t2_llm_large.py`, `t2_nli_large.py`); đánh giá: `scripts/llm_gate/t2_new_scores.py`, viết xong trước khi có số. Notebook sinh bằng `scripts/build_notebooks.py`, `--check` khớp.
+- **Chi tiết cài đặt không có trong đăng ký:** notebook 17 build llama.cpp b13707 từ nguồn trên Kaggle, vì bản dựng sẵn cần glibc 2.38; chấm 4 cặp song song thay vì 2. Notebook 18 chia nhỏ batch 8 cho vừa bộ nhớ GPU, loss vẫn chuẩn hóa trên cả batch.
+- **Kiểm tra tại máy, dữ liệu thật, mô hình nhỏ hơn:**
+  - Notebook 17 với Qwen3.5-9B thay chỗ 27B, 24 cặp: chạy hết; bước kiểm máy cho cùng đáp án với `q9c` ở 39/40 cặp, lệch trung bình 0,0043, lớn nhất 0,0312.
+  - Notebook 18 với DeBERTa-v3-base, 60 cặp, 2 fold: chạy hết; chạy lại thì bỏ qua các fold đã xong.
+  - Script đánh giá: mốc `q9c` khớp 0.5402 / 0.5477 trên `mt2`; dùng điểm `q9` đã có thì cho lại đúng số của `KC2` (−0.0005 [−0.0029, +0.0018]).
+- **Số thấy tình cờ khi thử script, không đăng ký trước:** mình dùng điểm đảo thứ tự đáp án `q9p` (chấm ngày 2026-12-26) làm số thế chỗ cho `dlft`. Stack `q9c + q9p` hơn `q9c` ở T2 e2e TB +0.0041, CI 97,5% [+0.0002, +0.0084], AR +0.0038, DE +0.0043, thứ hạng `final_full`. **Không tính là đạt:** không có đăng ký, sát ngưỡng, là một trong nhiều phép so trên cùng dữ liệu, và cách gộp đã đăng ký trước đó cho cùng hai lượt chấm (`q9sym`, lấy trung bình) chỉ được +0.0002. Không đổi cấu hình vì số này. Nếu muốn dùng thì phải ghi rõ là lựa chọn sau khi đã thấy số.
+- **Chưa kiểm chứng:** bước build trên Kaggle, bộ nhớ khi chạy 27B và DeBERTa-large trên T4, mọi ước lượng thời gian.
+- **V23, V24, V26:** chưa đọc được. Các kernel đó ở `hutinnguyn113` và `bchhong113`, tài khoản CLI hiện tại không có quyền.
+- **Trạng thái:** đã cài, đã thử tại máy, đã đẩy (đang xếp hàng); chưa có kết quả, chưa nộp.
+
+## 2026-12-27 — v5.19.1: notebook 17 bản 5.19.0 lỗi khi cấu hình build, đã sửa và đẩy lại; notebook 18 đang chạy
+
+- **Nguồn:** log Kaggle của hai kernel ở mục trước, đọc lúc 20:56.
+- **Notebook 17, v5.19.0: lỗi sau khoảng 1 phút, chưa chấm cặp nào.** CMake báo thiếu target `CUDA::cuda_driver`: CMake cần `libcuda.so`, mà trên máy Kaggle không tìm thấy tệp này.
+- **Sửa:** lấy đường dẫn `libcuda` mà trình nạp của hệ thống đang dùng rồi chỉ thẳng cho CMake (`driver_library()` trong `src/climatecheck/labeling/t2_llm_large.py`). Không đổi mô hình, prompt, dữ liệu hay quy tắc của V30.
+- **Kiểm tra tại máy:** trong container CUDA 12.4 đã bỏ `libcuda.so`, mã cũ cho đúng lỗi trên, mã mới cấu hình xong. Build đầy đủ chưa xong lúc ghi mục này. Bổ sung 21:25: build đầy đủ xong sau 17,9 phút với 4 CPU, `llama-server` chạy được và nhận GPU của máy.
+- **Đính chính mục trước:** image Kaggle có glibc 2.39, nên lý do "bản dựng sẵn cần glibc 2.38" không đúng. Vẫn build từ nguồn vì mã đã viết xong.
+- **Đẩy lại lúc 21:07:** kernel riêng tư mới `uyentruong921/climatecheck-2027-17-v5-19-1-t2-llm-large`, bản 1, sha256 notebook `5422fd9f…`, cùng Input và cấu hình máy.
+- **Notebook 18, v5.20.0:** đang chạy lúc 21:07, chưa có số.
+- **Trạng thái:** V30 đang xếp hàng, V31 đang chạy; chưa có kết quả, chưa nộp.
+
+## 2026-12-27 — v5.15.0, `ab_*` (V23) trên `E4`: MiniLM, NLI và Qwen3-Reranker có đóng góp riêng trong `mlft_full`
+
+- **Nguồn kết quả:** notebook 13, kernel riêng tư `hutinnguyn113/climatecheck-2027-13-v5-15-0-ablate` bản 1, đọc tối 2026-12-27 sau khi người dùng chuyển CLI sang tài khoản này. RUN_ID `cc27-v5.15.0-E4-20261227T073730663699Z`, sha256 gói `16969a2d…`, T4 x2, 3,9 giờ. Đăng ký trước cùng ngày. OOF trên train, không phải submission.
+- **Hợp lệ:** MỐC `mt2` và `mlft` KHỚP; cả 21 thí nghiệm chung, gồm `mlft_full`, trùng phiên D ở T1 từng claim và ở T2. Δ và CI tính lại bằng mã riêng với seed bootstrap khác: cùng kết luận, cận lệch tối đa 0,0005.
+
+| Bỏ khỏi `mlft_full` | T1 còn lại (AR / DE) | Δ T1 TB (đầy đủ − bỏ), CI 99,17% | Kết luận theo quy tắc |
+|---|---|---|---|
+| **MiniLM** (gốc và tinh chỉnh) | 0.3980 / 0.4225 | **+0.0358 [+0.0227, +0.0492]** | **có đóng góp riêng** |
+| **NLI** (gốc và tinh chỉnh) | 0.4121 / 0.4479 | **+0.0160 [+0.0071, +0.0253]** | **có đóng góp riêng** |
+| **Qwen3-Reranker-4B** | 0.4232 / 0.4560 | **+0.0064 [+0.0008, +0.0121]** | **có đóng góp riêng** |
+| 12 nhánh truy hồi | 0.4260 / 0.4532 | +0.0064 [−0.0026, +0.0153] | chưa phát hiện |
+| prior | 0.4265 / 0.4557 | +0.0049 [−0.0018, +0.0115] | chưa phát hiện |
+| BGE (gốc và tinh chỉnh) | 0.4262 / 0.4596 | +0.0031 [−0.0028, +0.0089] | chưa phát hiện |
+
+- **Mô tả, CI 95%, Δ AR / DE:** MiniLM +0.0326 [+0.0215, +0.0439] / +0.0389 [+0.0263, +0.0522]; NLI +0.0184 [+0.0099, +0.0272] / +0.0135 [+0.0050, +0.0218]; Qwen +0.0074 [+0.0020, +0.0128] / +0.0054 [−0.0006, +0.0116]; nhánh truy hồi +0.0046 / +0.0082, prior +0.0041 / +0.0057, BGE +0.0043 / +0.0018, cả sáu CI đều chứa 0. `mlft_full` − `br_s10` (toàn bộ phần của bản dịch thứ hai): TB +0.0256 [+0.0169, +0.0347].
+- **Đọc kết quả:** Qwen và nhóm nhánh truy hồi có cùng Δ nhưng khác kết luận vì độ rộng CI, nên không được viết là Qwen quan trọng hơn. "Chưa phát hiện" không có nghĩa là vô ích: các nhóm trùng thông tin có thể bù nhau (V26 đo việc này).
+- **Giới hạn:** chỉ bỏ feature của ranker; MiniLM và BGE vẫn dựng cascade. Phần góp của MiniLM có thể một phần là khớp với cách ban tổ chức chọn ứng viên gán nhãn (L32). T2 của các bản `ab_*` dùng nhãn từ NLI, không dùng LLM, nên **không so** với T2 của `mlft_full`.
+- **Quyết định:** không đổi cấu hình, không nộp. Dùng làm bảng ablation chính của paper.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật (OOF), V23 đóng.
+
+## 2026-12-27 — v5.16.0, `full_seed` (V24) trên `E4`: mức tăng của `mlft_full` so với `mlft` KHÔNG LẶP LẠI ĐƯỢC
+
+- **Nguồn kết quả:** notebook 14, kernel riêng tư `hutinnguyn113/climatecheck-2027-14-v5-16-0-full-seed` bản 1, RUN_ID `cc27-v5.16.0-E4-20261227T073807429310Z`, sha256 gói `0936fae3…`, T4 x2, 5,3 giờ. Đăng ký trước cùng ngày. OOF trên train, không phải submission.
+- **Hợp lệ:** như mục trên (21 thí nghiệm chung trùng phiên D; CI tính lại khớp).
+- **Quy tắc `FULL_SEED`: KHÔNG LẶP LẠI ĐƯỢC.** Trung bình hai seed mới, `mlft_full` − `mlft`: T1 AR +0.0031, CI 95% [−0.0023, +0.0086], cần cận dưới > 0; DE +0.0011.
+
+| Seed tinh chỉnh | T1 `mlft` (AR / DE) | T1 `mlft_full` (AR / DE) | Δ T1 AR, CI 95% | Δ T1 TB, CI 95% |
+|---|---|---|---|---|
+| 27 (đang dùng) | 0.4227 / 0.4602 | 0.4306 / 0.4614 | +0.0079 [+0.0013, +0.0144] | +0.0045 [+0.0005, +0.0086] |
+| 127 | 0.4237 / 0.4549 | 0.4294 / 0.4567 | +0.0057 [−0.0009, +0.0119] | +0.0037 [−0.0003, +0.0079] |
+| 227 | 0.4242 / 0.4552 | 0.4248 / 0.4555 | +0.0006 [−0.0058, +0.0070] | +0.0005 [−0.0035, +0.0046] |
+| trung bình ba seed | – | – | +0.0047 [−0.0004, +0.0099] | +0.0029 [−0.0001, +0.0061] |
+
+- **Mô tả, CI 95%:** `mlft_full` (hai seed mới) so với `mt2` vẫn tăng rõ, TB +0.0160 [+0.0091, +0.0230]. Trong cùng lượt, `mlft` (hai seed mới, học lại từ đầu) so với `mt2_de` lại lặp lại được: TB +0.0073 [+0.0025, +0.0122].
+- **Độ lệch khi học lại trên máy khác:** so với notebook 11, `mlft_s127` và `mlft_s227` khác ở 124 và 146 trong 1.316 cặp claim–ngôn ngữ; T1 trung bình lệch tối đa 0,0022.
+- **Đọc kết quả:** cả ba seed đều cho Δ dương, nhưng phần tăng thêm nhỏ và phụ thuộc seed; seed đang dùng cho Δ lớn nhất. Trong paper phải hạ mức khẳng định: **không viết là thêm bốn scorer trên bản dịch thứ hai làm tăng T1**, chỉ nêu là chưa tách được khỏi 0. Mức tăng của `mlft` (L30) không bị ảnh hưởng.
+- **Giới hạn:** cùng claim, cùng pool; CI theo claim không tính dao động theo seed.
+- **Quyết định:** theo đăng ký, cấu hình chính không tự đổi, giữ `final_full`. Không chọn seed, không nộp hai bản mới.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật (OOF), V24 đóng.
+- **Lưu trữ cho cả hai mục:** manifest ở `outputs/manifests/`, hai lượt `v5.15-E4` và `v5.16-E4` đã thêm vào `make_tables.py`.
+
+## 2026-12-27 — v5.18.0, `fac_*` (V26) trên `E4`: cả bốn họ cross-encoder đều trùng một phần đóng góp với nhau
+
+- **Nguồn kết quả:** notebook 16, kernel riêng tư `bchhong113/climatecheck-2027-16-v5-18-0-factorial` bản 1, chỉ CPU, RUN_ID `cc27-v5.18.0-E4-20261227T081447098846Z`, sha256 gói `d46430d6…`, 4,1 giờ, đủ 16 cấu hình. Đăng ký trước cùng ngày. OOF trên train, không phải submission.
+- **Hợp lệ:** MỐC `mlft_full` KHỚP (0.4304 / 0.4613; 14 cặp claim–ngôn ngữ khác lượt gốc). O(X), Shapley và CI tính lại bằng mã riêng với seed bootstrap khác: khớp, cận lệch tối đa 0,0006. Bốn cấu hình bỏ một họ khác `ab_*` của notebook 13 ở 13–37 cặp, T1 TB lệch tối đa 0,0006.
+
+| Họ | Δ_in: thêm vào nền, CI 95% | Δ_out: bỏ khỏi `mlft_full`, CI 95% | Độ trùng O = Δ_in − Δ_out, CI 98,75% | Shapley, CI 95% |
+|---|---|---|---|---|
+| MiniLM | +0.0697 [+0.0552, +0.0843] | +0.0360 [+0.0259, +0.0464] | **+0.0336 [+0.0191, +0.0484]** | +0.0481 [+0.0379, +0.0586] |
+| BGE | +0.0296 [+0.0196, +0.0399] | +0.0029 [−0.0016, +0.0074] | **+0.0267 [+0.0139, +0.0399]** | +0.0131 [+0.0080, +0.0181] |
+| NLI | +0.0396 [+0.0293, +0.0503] | +0.0155 [+0.0089, +0.0223] | **+0.0241 [+0.0117, +0.0365]** | +0.0228 [+0.0164, +0.0293] |
+| Qwen3-Reranker-4B | +0.0236 [+0.0151, +0.0325] | +0.0057 [+0.0015, +0.0099] | **+0.0180 [+0.0066, +0.0294]** | +0.0107 [+0.0071, +0.0145] |
+
+- **Theo quy tắc: cả bốn họ TRÙNG một phần với các họ kia** (mọi CI 98,75% của O trên 0).
+- **Mô tả:** cả bốn họ cộng lại cho T1 TB +0.0947, CI 95% [+0.0794, +0.1110] (`fac_none` 0.3414 / 0.3609). Chỉ nền và MiniLM đã đạt 0.4056 / 0.4361; MiniLM và NLI 0.4231 / 0.4561. Không tập con nào có T1 cao hơn `mlft_full`.
+- **Đọc kết quả:** BGE là trường hợp rõ nhất: thêm riêng thì tăng +0.0296, nhưng bỏ khỏi hệ thống đủ thì gần như không đổi. Vậy Δ gần 0 của BGE ở V23 không có nghĩa là BGE không mang thông tin.
+- **Độ chắc của Qwen ở V23:** đo lại ở lượt này, Δ_out với CI 99,17% là +0.0057 [+0.0001, +0.0115] (tính thêm, không đăng ký). Kết luận V23 giữ nguyên theo đăng ký, nhưng cận dưới rất sát 0, nên viết mức khẳng định vừa phải.
+- **Giới hạn:** một phần O có thể do T1 có trần, không hẳn do trùng thông tin; ô trống của BGE, NLI, Qwen còn mang thông tin cascade; nhãn được chọn bằng mô hình cùng họ với MiniLM (L32). Phép này không đo nhánh truy hồi và prior.
+- **Lưu trữ:** manifest đã chép vào `outputs/manifests/`; không có phần Task 2 nên không thêm vào danh sách lượt chạy của `make_tables.py`, như V25.
+- **Quyết định:** không đổi cấu hình, không nộp. Dùng cho paper.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật (OOF), V26 đóng.
+
+## 2026-12-28 — v5.20.0, `dlft` (V31): ĐẠT, DeBERTa-v3-large tinh chỉnh thêm vào bộ gán nhãn làm tăng Task 2 (Δ T2 e2e TB +0.0100, CI 97,5% [+0.0011, +0.0191])
+
+- **Nguồn kết quả:** notebook 18, kernel riêng tư `uyentruong921/climatecheck-2027-18-v5-20-0-t2-nli-large` bản 1, RUN_ID `20261227T135514Z`, T4 x2, 2,4 giờ; sha256 `dlft.jsonl` `b4df6e2b…`. Đăng ký trước 2026-12-27. Đánh giá bằng `scripts/llm_gate/t2_new_scores.py`, viết xong trước khi có số. OOF trên train, không phải submission.
+- **Hợp lệ:** đủ 11.098 cặp (6.046 train, 5.052 test), xác suất và loss hữu hạn ở cả 5 fold; mốc `q9c` KHỚP 0.5402 / 0.5477 trên `mt2`. Mỗi fold bỏ qua 3–5 bước đầu do tràn số fp16. Đỉnh bộ nhớ 12,3/14,6 GB.
+
+| Stack tại máy, thứ hạng `final_full` | T2 e2e AR / DE / TB | Δ so với `q9c`, CI 97,5% (AR · DE · TB) |
+|---|---|---|
+| `q9c` (mốc) | 0.5511 / 0.5624 / 0.5567 | – |
+| **`q9c + dlft`** (phép so chính) | **0.5597 / 0.5738 / 0.5668** | +0.0087 [−0.0018, +0.0191] · +0.0114 [+0.0006, +0.0225] · **+0.0100 [+0.0011, +0.0191]** |
+| chỉ `dlft` (mô tả) | 0.5468 / 0.5641 / 0.5554 | −0.0042 · +0.0017 · −0.0013 [−0.0150, +0.0127] |
+
+- **Quy tắc V31: ĐẠT** (cận dưới TB trên 0, không ngôn ngữ nào giảm).
+- **Mô tả:** macro-F1 khi đứng riêng 0.6701 / 0.6733 (`q9c` 0.6641 / 0.6563). Trên 2.784 cặp có `nliFT`: `dlft` 0.6862 / 0.6786, `nliFT` 0.5979 / 0.6123. Trong top 10, tỷ lệ gán đúng NEI từ 0.396 / 0.395 lên 0.434 / 0.418, Supports từ 0.836 / 0.824 lên 0.864 / 0.865, Refutes giảm từ 0.853 / 0.842 xuống 0.838 / 0.833. Đổi nhãn 271/2.572 cặp: 152 thành đúng, 86 thành sai.
+- **Kiểm tra riêng, sau khi có số:** mọi cặp train chỉ được chấm bởi mô hình không học claim đó (0 cặp sai fold). Viết lại stack bằng scikit-learn và bootstrap với seed khác: TB +0.0099, CI 97,5% [+0.0007, +0.0188].
+- **Phải nêu kèm:** cận dưới sát 0; Δ TB theo fold không đều (+0.011, −0.003, +0.023, +0.027, −0.009); AR chưa tách khỏi 0; một seed huấn luyện; các cặp này đã dùng cho nhiều phép so Task 2; stack tại máy thiếu NLI và reranker ở khoảng 40% số cặp nên Δ trong pipeline đầy đủ có thể khác. Không tách được lợi ích do cỡ mô hình, số layer học hay bản dịch.
+- **Bước tiếp theo theo đăng ký:** chờ V30 (`q27c`, đang chạy) để chọn giữa `q9c + dlft`, `q27c` và `q27c + dlft`, rồi đóng gói điểm và chạy pipeline đầy đủ. Nộp Codabench phải hỏi người dùng.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật (OOF, stack tại máy); chưa vào pipeline chính, chưa nộp. Cấu hình chính vẫn là `final_full`.
+
+## 2026-12-28 — Đăng ký trước: `KC1`, nhãn Task 2 đoán được tới đâu nếu chỉ đọc claim
+
+- **Nguồn:** người dùng đồng ý ngày 2026-12-28. Ghi **trước khi viết mã và trước mọi số của các mô hình chỉ đọc claim**. Đã biết trước: quy tắc "lặp lại nhãn phổ biến nhất của các cặp khác cùng claim" đạt macro-F1 0.608; hướng S/R gần như do claim quyết định ([ghi chú 03](docs/research/2026-12-27/03_kiem_chung_bang_chung.md), mục 7–8).
+- **Câu hỏi:** (1) có tín hiệu tắt từ claim mà mô hình học được và mang sang claim mới không; (2) chia dữ liệu theo cặp thổi phồng kết quả bao nhiêu so với chia theo claim.
+- **Dữ liệu:** 6.046 cặp train có nhãn (3.023 mỗi ngôn ngữ). Đầu vào chỉ là bản dịch Claude của claim, không có abstract. Không dùng claim tiếng Anh gốc.
+- **Hai mô hình, không dò tham số:** (a) TF-IDF từ 1–2 gram, `min_df=2`, `sublinear_tf`, rồi hồi quy logistic C = 1, `class_weight=balanced`; (b) vector jina-v5-small có sẵn của claim gốc, chuẩn hóa, cùng hồi quy logistic. Học chung hai ngôn ngữ.
+- **Hai cách chia:** theo claim (5 fold của dự án); theo cặp (5 fold ngẫu nhiên trên `(claim_id, abstract_id)`, bản AR và DE của một cặp luôn cùng fold, trung bình 5 seed 27–31).
+- **Chỉ số:** macro-F1 ba lớp trên mọi cặp, TB hai ngôn ngữ; CI 95%, bootstrap 10.000 lần theo claim, seed 27.
+- **Quy tắc:**
+  - Nếu một trong hai mô hình đạt macro-F1 TB **≥ 0.55** khi chia theo claim: ghi là có tín hiệu tắt đáng kể và phải công khai trong paper. Dưới 0.55: chỉ báo số, không viết là "không có tín hiệu tắt".
+  - Nếu hiệu (chia theo cặp − chia theo claim) của mô hình (a) có CI trên 0: chia theo cặp **thổi phồng** kết quả. CI chứa 0: giải thích bằng rò rỉ ở ghi chú 03 không được ủng hộ.
+- **Mô tả:** mốc đoán lớp phổ biến nhất; quy tắc lặp nhãn cùng claim; mô hình có abstract (`q9c`, `dlft`) trên cùng các cặp; macro-F1 hai lớp S/R trên các cặp S/R.
+- **Giới hạn:** hai mô hình đều đơn giản, mô hình mạnh hơn có thể khai thác được nhiều hơn.
+- **Mã:** `scripts/paper/claim_only.py`. **Trạng thái:** đề xuất, chưa đo.
+
+## 2026-12-28 — Đăng ký trước: `view_gap`, claim gốc và bản dịch cho ra hai danh sách khác nhau tới đâu
+
+- **Nguồn:** như trên. Ghi **trước khi viết mã và trước mọi số có CI**. Đã biết trước: recall@100 không có CI của ba mô hình trong [ghi chú 01](docs/research/2026-12-27/01_truy_hoi_lai_xuyen_ngu.md), mục 3 (ví dụ Qwen3-Embedding-0.6B AR 0.319 → 0.548), và L25. Vì đã biết ước lượng điểm của recall, phần recall chỉ là thêm CI, không phải kiểm định mới.
+- **Dữ liệu:** `branches/{e5,jina,qwen}_{orig,en}.parquet` trong output notebook 02, 600 abstract mỗi claim. `en` là bản dịch NLLB. 780 claim train; recall chỉ tính trên claim có S/R.
+- **Phép so chính 1:** độ trùng top 100 giữa claim gốc và bản dịch (số abstract chung chia 100), trung bình ba mô hình, hiệu AR − DE ghép theo claim. **Phép so chính 2:** độ trùng đó ở AR, phần tư claim có hai bản dịch NLLB lệch nhau nhất trừ phần tư giống nhau nhất (cosine jina giữa bản dịch từ AR và từ DE, như L25). CI 97,5% (chia 2), bootstrap 10.000 lần theo claim, seed 27.
+- **Cách đọc:** cả hai CI dưới 0: ý "mô hình đa ngữ cũng góp phần" trong L25 **được ủng hộ**. Có CI chứa 0: không được ủng hộ, và phải sửa L25 theo.
+- **Mô tả, CI 95%:** từng mô hình; độ trùng top 10; recall@100 của claim gốc, bản dịch, hiệu của chúng, và RRF hai danh sách (k = 60, lấy lại 100 abstract để so cùng số lượng); chia phần tư theo tỷ lệ trùng từ thay cho cosine.
+- **Giới hạn:** cosine jina dùng chung mô hình với một trong ba nhánh, nên phép so 2 được lặp lại không có jina. Chỉ là tương quan. Đo ở tầng truy hồi, không suy ra Task 1.
+- **Mã:** `scripts/paper/view_gap.py`. **Trạng thái:** đề xuất, chưa đo.
+
+## 2026-12-28 — `judged_bias`: đã rút mẫu, ghi trước khi chấm
+
+- **Nguồn:** người dùng đồng ý bắt đầu ngày 2026-12-28. Theo đúng đăng ký ngày 2026-12-25.
+- **Mẫu:** `scripts/judged_bias/sample.py`, seed 2512: 300 claim (150 AR, 150 DE), mỗi claim một cặp `M` và một cặp `Q`; 40 gold S/R và 40 gold NEI (mỗi loại 20 AR, 20 DE) lấy từ các claim khác. Tổng 680 cặp, 18 lô. Cặp `M` và `Q` của một claim nằm ở hai nửa khác nhau của đề.
+- **sha256 khóa:** `5696135257e5db3919c372ca5bda9f4b269ee3578a83825f6dce7e90dc5b7c4d`. **sha256 đề:** `b3abbae5e7ffbb95d7bd4ace3157440b513ace2ef2adc8243480d71006bf6d7b`.
+- **Chi tiết đăng ký chưa nêu, chốt tại đây:** đề chỉ có claim gốc, không kèm bản dịch; abstract dài hơn 1.400 ký tự giữ 600 ký tự đầu và 800 ký tự cuối, như cổng `llm_rel`; gold cũng loại các cặp đã chấm cũ. Người chấm là Claude Opus 5.6 trong phiên làm việc này, một lượt; S khi abstract cho bằng chứng ủng hộ claim hoặc một ý chính của claim, R khi trái với claim, N khi chỉ cùng chủ đề.
+- **Lần chạy đầu của mã dừng ở bước kiểm tra** (lô 9 chứa cả hai nửa đề) trước khi ghi khóa. Đã sửa cách chia lô, không đổi cách rút, và chưa đọc đề nào trước khi sửa.
+- **Trạng thái:** chưa chấm. Khóa chỉ mở sau khi tệp điểm đã có sha256.
+
+## 2026-12-28 — `judged_bias`: đã chấm xong 680 cặp, khóa tệp điểm trước khi mở khóa nhóm
+
+- **Người chấm:** Claude Opus 5.6, một lượt, theo tiêu chí ở mục trên. Tệp điểm `outputs/judged_bias/ratings.txt`, đủ item 1–680.
+- **sha256 tệp điểm:** `e765c39dd341faff4ad698406389fd8c1f81d3d02e21374f1cb7149a37a1096f`.
+- **Sửa một lỗi chép trước khi khóa:** lần ghi đầu của lô 10–12 sai năm nhãn so với bản chấm lúc đọc đề (item 379, 381, 424, 431, 451). Đã sửa về đúng bản chấm, khi chưa mở khóa.
+- **Điểm yếu của cách chấm:** một người chấm LLM, chấm nối tiếp trong một phiên dài, có một lần ngắt giữa lô 12 và lô 13; không chấm lại để đo độ ổn định.
+- **Trạng thái:** đã chấm, chưa mở khóa, chưa có kết quả.
+
+## 2026-12-28 — `judged_bias` (V20): ĐẠT, abstract chưa nhãn mà Qwen thích được chấm liên quan nhiều hơn abstract MiniLM thích (+20,7 điểm %, CI 90% [+15,3, +26,0])
+
+- **Nguồn:** chạy tại máy, `scripts/judged_bias/analyze.py`, theo đăng ký 2026-12-25. Script tự kiểm sha256 của khóa và tệp điểm. Điểm từng cặp: `docs/paper/data/judged_bias_ratings.csv`; số: `scripts/judged_bias/results.json`.
+- **Kiểm soát chất lượng: đạt.** Tỷ lệ chấm S/R ở gold S/R 0,775, gold NEI 0,375, hiệu 40 điểm % (ngưỡng 15).
+
+| Nhóm (chưa có nhãn) | Số cặp | Tỷ lệ chấm S/R [CI 95%] | Tỷ lệ đã được gán nhãn trong nhóm |
+|---|---:|---|---:|
+| `M`: MiniLM ≤ 10, Qwen > 20 | 300 | 0,340 [0,287, 0,393] | 9,5% |
+| `Q`: Qwen ≤ 10, MiniLM > 20 | 300 | **0,547** [0,490, 0,603] | 2,0% |
+
+- **Phép so chính:** `Q` − `M` = **+0,207, CI 90% [+0,153, +0,260]**. Cận dưới trên 0, nên theo quy tắc được viết "`Q` liên quan hơn". AR +0,187 [+0,113, +0,260], DE +0,227 [+0,153, +0,300]. Trong 106 claim mà hai cặp khác nhau, `Q` thắng 84, `M` thắng 22.
+- **Kiểm tra thêm, không đăng ký trước:** tính lại bằng mã riêng ra cùng số. Bỏ các claim có item bị chép sai: +0,202. Trường hợp bất lợi nhất về việc đã loại cặp có nhãn (mọi cặp `M` bị loại đều là S/R, mọi cặp `Q` bị loại đều là N): hiệu vẫn +0,133.
+- **Giới hạn:**
+  - Người chấm là một LLM, một lượt. LLM và reranker LLM có thể thích cùng một kiểu abstract, làm lợi cho `Q`. **Chưa được viết thành kết luận trong paper** cho tới khi có người kiểm khoảng 60 cặp, chia đều hai nhóm (V14).
+  - MiniLM đọc bản dịch NLLB, Qwen đọc claim gốc, nên hiệu này gộp cả khác biệt mô hình lẫn lỗi dịch.
+  - Mức chấm không đều giữa hai nửa đề (gold NEI 0,55 rồi 0,20). Hiệu `Q` − `M` dương ở cả hai nửa (0,583 so với 0,295; 0,513 so với 0,389).
+  - Chỉ nói về các abstract hai mô hình xếp trái ngược, không nói về toàn bộ thứ hạng.
+- **Quyết định:** không đổi hệ thống. Gold của cuộc thi được chọn theo cách có lợi cho MiniLM, nên bỏ MiniLM sẽ làm giảm điểm (L35) dù abstract Qwen chọn có thể tốt hơn. Kết quả dành cho paper (L32).
+
+## 2026-12-28 — `KC1`: chỉ đọc claim đạt macro-F1 0.465 trên claim mới; chia dữ liệu theo cặp thổi phồng thêm +0.141
+
+- **Nguồn:** chạy tại máy, `scripts/paper/claim_only.py`, theo đăng ký cùng ngày. 6.046 cặp train.
+
+| Mô hình | Chia dữ liệu | AR | DE | TB [CI 95%] | Hai lớp S/R |
+|---|---|---:|---:|---|---:|
+| (a) TF-IDF, bản dịch | theo claim | 0.4651 | 0.4642 | **0.4647** [0.4371, 0.4914] | 0.5947 |
+| (a) TF-IDF, bản dịch | theo cặp | 0.6026 | 0.6084 | 0.6055 [0.5796, 0.6304] | 0.7818 |
+| (b) jina, claim gốc | theo claim | 0.4320 | 0.4845 | 0.4583 [0.4338, 0.4824] | 0.5852 |
+| (b) jina, claim gốc | theo cặp | 0.5319 | 0.5643 | 0.5481 [0.5240, 0.5706] | 0.7129 |
+| Lớp phổ biến nhất | – | 0.2109 | 0.2109 | 0.2109 | 0.4306 |
+| Lặp nhãn các cặp khác cùng claim | – | 0.6246 | 0.6246 | 0.6246 [0.5938, 0.6530] | 0.8268 |
+| `q9c` (có abstract) | – | 0.6641 | 0.6563 | 0.6602 [0.6394, 0.6796] | 0.7676 |
+| `dlft` (có abstract) | – | 0.6701 | 0.6733 | 0.6717 [0.6497, 0.6926] | 0.7820 |
+
+- **Theo quy tắc:** (1) cao nhất 0.4647 < 0.55, nên chỉ báo số. Có tín hiệu từ claim (trên mốc 0.211), **không viết** là không có tín hiệu tắt. (2) Theo cặp − theo claim: (a) +0.1408 [+0.1094, +0.1731], (b) +0.0899 [+0.0693, +0.1113]. Chia theo cặp **thổi phồng** kết quả.
+- **Kiểm tra:** sklearn chạy riêng khớp 0.4651 / 0.4642; bộ fold theo claim khác cho 0.4586 / 0.4606.
+- **Chưa đối chiếu:** quy tắc lặp nhãn ra 0.6246 ở đây, còn ghi chú 03 ghi 0.608. Có thể do cách xử lý khi hòa và khi claim chỉ có một nhãn. Trước khi đưa vào paper, dùng số có mã kèm theo (0.6246).
+- **Giới hạn:** hai mô hình đơn giản; mô hình mạnh hơn có thể khai thác được nhiều hơn.
+
+## 2026-12-28 — `view_gap`: ĐƯỢC ủng hộ theo quy tắc; claim gốc và bản dịch cho danh sách lệch nhau nhiều hơn ở AR
+
+- **Nguồn:** chạy tại máy, `scripts/paper/view_gap.py`, theo đăng ký cùng ngày. 780 claim train; recall trên 658 claim có S/R.
+- **Phép so chính 1**, độ trùng top 100 giữa claim gốc và bản dịch, TB ba mô hình: AR 0.392, DE 0.554, hiệu **−0.1614, CI 97,5% [−0.1725, −0.1503]**.
+- **Phép so chính 2**, ở AR, phần tư có hai bản dịch lệch nhất trừ phần tư giống nhất: **−0.0387 [−0.0697, −0.0072]**. Bỏ jina: −0.0313, CI 95% [−0.0605, −0.0019]. Cả hai dưới 0.
+- **Độ trùng top 100 theo mô hình, AR / DE:** e5 0.226 / 0.379, jina 0.591 / 0.724, Qwen3-Embedding 0.359 / 0.558. Top 10, TB: 0.316 / 0.484.
+
+| Recall@100 | AR: gốc → dịch | AR: RRF | DE: gốc → dịch | DE: RRF |
+|---|---|---:|---|---:|
+| e5 | 0.129 → 0.429 | 0.359 | 0.279 → 0.446 | 0.401 |
+| jina | 0.507 → 0.601 | 0.583 | 0.602 → 0.628 | 0.628 |
+| Qwen3-Embedding-0.6B | 0.319 → 0.548 | 0.504 | 0.478 → 0.585 | 0.566 |
+
+- **Mô tả, CI 95%:** bản dịch hơn claim gốc ở cả sáu trường hợp (CI trên 0). RRF hai danh sách không hơn bản dịch ở trường hợp nào: kém rõ ở năm, ngang ở jina DE (−0.0002). DE hơn AR với claim gốc +0.09 đến +0.16; với bản dịch chỉ còn +0.02 đến +0.04.
+- **Phải đọc kèm:** hiệu theo phần tư ở DE (−0.0666) lớn hơn ở AR (−0.0387), và khoảng cách AR − DE không rộng hơn ở phần tư lệch nhất (+0.0279 [−0.0016, +0.0577]). Vì vậy kết quả này **không giải thích** vì sao chênh lệch T1 giữa DE và AR dồn vào phần tư đó. Chia theo tỷ lệ trùng từ thì hiệu ở AR yếu hơn (−0.0276 [−0.0553, +0.0000]).
+- **Giới hạn:** tương quan, ở tầng truy hồi, không suy ra Task 1.
+- **Quyết định:** giữ ý "mô hình đa ngữ cũng góp phần" trong L25, kèm lưu ý trên. Không đổi hệ thống.
+
+## 2026-12-28 — Đăng ký trước: `KC5`, viết lý do ngắn rồi mới đọc xác suất nhãn Task 2
+
+- **Nguồn:** người dùng yêu cầu chạy các thí nghiệm GPU còn lại. Ghi **trước khi viết mã và trước mọi số**. Thiết kế gốc: `docs/research/2026-12-27/03_kiem_chung_bang_chung.md`, mục KC5. Chỉ phục vụ paper (L31), không đổi hệ thống.
+- **Câu hỏi:** cùng Qwen3.5-9B, viết lý do trước có làm nhãn đúng hơn so với đọc thẳng xác suất nhãn (`q9c`) không.
+- **Dữ liệu:** 400 cặp train có nhãn trong top 10 OOF của `final_full`: mỗi ngôn ngữ 50 Supports, 50 Refutes, 100 NEI, rút bằng seed 27.
+- **Cách chấm `cot`:** mô hình, bản dịch, prompt hệ thống và số token abstract như `q9c`. Câu cuối của prompt đổi thành: `Before answering, write at most three short sentences: what the abstract reports about this exact claim, and whether that is enough to decide. Do not give the letter yet.` Sinh tham lam, tối đa 150 token. Lượt hỏi thứ hai: `Answer with a single letter: A, B or C.`, rồi đọc xác suất A/B/C như `q9c`. Tắt chế độ suy luận ở cả hai lượt. Một prompt, không sửa để thử lại.
+- **Điều kiện hợp lệ:** chấm lại 40 cặp bằng `q9c`, lệch tối đa ≤ 0,05; thiếu A/B/C hoặc khối lượng xác suất < 0,5 ở không quá 1% số cặp. 50 cặp đầu chỉ dùng để đo tốc độ; dự kiến quá 3 giờ thì dừng.
+- **Phép so chính:** Δ macro-F1 ba lớp (argmax) `cot` − `q9c`, tính riêng AR và DE rồi lấy trung bình; bootstrap theo claim 10.000 lần, seed 27, CI 95%.
+- **Cách đọc chốt trước:** *có ích* khi cận dưới của Δ TB trên 0 và recall NEI không giảm. *Bác bỏ* khi Δ TB ≤ 0 hoặc recall NEI giảm. Còn lại: *chưa kết luận*.
+- **Mô tả:** recall từng lớp, AUC S/R với NEI, tỷ lệ lý do bị cắt ở 150 token, tỷ lệ đổi nhãn đúng→sai và sai→đúng, từng ngôn ngữ.
+- **Giới hạn biết trước:** 400 cặp chỉ phát hiện được khác biệt khoảng 4–5 điểm; tỷ lệ lớp đã cân bằng lại nên macro-F1 không so được với các bảng khác; đo LLM đứng riêng, không qua stack.
+- **Trạng thái:** đề xuất, chưa cài.
+
+## 2026-12-28 — Đăng ký trước: `mlft_neg` (notebook 19), lấy negative ở đâu khi tinh chỉnh MiniLM
+
+- **Nguồn:** như mục trên. Ghi **trước khi viết mã và trước mọi số**. Thiết kế gốc: `docs/research/2026-12-27/04_cai_tien_va_ablation.md`, mục 2.
+- **Thay đổi duy nhất:** cửa sổ hạng của cascade zero-shot dùng để rút negative chưa annotation. Mốc `mlft` là [20, 200). Hai nhánh: `deep` = [100, 280), `top` = [0, 50). Mỗi nhánh hai seed tinh chỉnh 127 và 227. Loss, cỡ nhóm, số NEI, epoch, learning rate, bản dịch, fold giữ nguyên.
+- **Khác ghi chú thiết kế:** ghi chú viết `deep` = [100, 400), nhưng cascade chỉ có 280 ứng viên mỗi claim, nên cận trên là 280.
+- **Phép so chính (câu hỏi khoa học):** MiniLM đứng riêng xếp cả pool `E4`, T1 từng claim lấy trung bình hai seed, `deep` − `top`, Δ T1 TB, bootstrap theo claim 10.000 lần, seed 27, CI 95%.
+  - Cả CI trên 0: negative ở đầu danh sách làm hại, khớp cách giải thích bằng false negative.
+  - Cả CI dưới 0: negative khó có ích, kể cả khi nhãn còn thiếu.
+  - CI chứa 0, hoặc hai seed trái dấu: chưa kết luận.
+- **Quy tắc nhận vào cấu hình chính (chỉ xét `deep`):** thay 4 cột `mlft` trong `mlft_full` bằng 4 cột của `deep`, trung bình hai seed, so với trung bình `mlft_full_s127` và `mlft_full_s227` của notebook 14 (T1 từng claim trong manifest `cc27-v5.16.0…`). ĐẠT khi Δ T1 TB có CI 95% trên 0 và không ngôn ngữ nào giảm quá 0,003. Nếu đạt, bản dùng để nộp là seed 127.
+- **Dự đoán ghi trước:** khả năng cao **không đạt** quy tắc nhận, vì chỉ khoảng một phần ba mức tăng đứng riêng của MiniLM còn lại trong tổ hợp. Giá trị chính là phép so khoa học.
+- **Mô tả:** từng seed, từng ngôn ngữ; số đứng riêng của mốc cùng hai seed lấy từ notebook 11 (127: 0.3654/0.3780; 227: 0.3649/0.3777); tỷ lệ negative rút được là abstract mà các claim khác có nhãn.
+- **Giới hạn biết trước:** phép so nhận vào dùng mốc học ở lượt khác, học lại trên máy khác từng lệch T1 tới 0,0022; CI theo claim không gồm dao động theo seed.
+- **Trạng thái:** đề xuất, chưa cài.
+
+## 2026-12-28 — Đăng ký trước: `open_mt` (notebook 20), bản dịch của mô hình mở có thay được bản dịch Claude cho MiniLM không
+
+- **Nguồn:** như mục trên. Ghi **trước khi dịch và trước mọi số**. Thiết kế gốc: `docs/research/2026-12-27/02_bm25_dense_va_dich.md`, mục A. Phục vụ L26, L29 và phần tái lập; không đổi hệ thống nộp.
+- **Bước 1, dịch tại máy:** 956 claim mỗi ngôn ngữ (780 train, 176 test) bằng `IndexTeam/Index-Translate-9B-GGUF`, Q4_K_M, sha256 `9cc6758b…`, revision `645939fb…`, llama.cpp b13707, giải mã tham lam, tối đa 400 token, tắt suy luận. Prompt gốc của mô hình, mỗi claim một lượt: `请将以下{阿拉伯语|德语}文本翻译为英语，直接输出翻译结果，不要进行任何解释。` rồi một dòng trống và câu gốc. Mô hình chỉ thấy câu gốc, không thấy nhãn, abstract hay bản dịch khác.
+- **Làm sạch, chốt trước khi xem bất kỳ bản dịch nào:** (1) gộp mọi khoảng trắng và xuống dòng thành một dấu cách; (2) câu gốc không có `#` thì xóa hashtag trong bản dịch; (3) dùng lại bản NLLB khi bản dịch rỗng, bị cắt ở 400 token, còn chữ Ả Rập hoặc chữ Hán, hoặc dài hơn 2,5 lần câu gốc (câu gốc từ 40 ký tự). Chỉ báo số claim lệch tập chữ số so với câu gốc, không sửa.
+- **Bước 2, trên `E4`:** giống `ml_only`: `br_s10` thêm đúng 4 cột điểm MiniLM gốc (không tinh chỉnh) chấm trên bản dịch này, gọi là `ml_open`. 5 fold, nhãn A, 10 seed LightGBM cộng logreg.
+- **Phép so chính:** `ml_open` − `br_s10`, Δ T1 TB, bootstrap theo claim 10.000 lần, seed 27, **CI 97,5%** (chừa một phép so cho mô hình dịch thứ hai).
+  - CI trên 0: được viết là bản dịch của một mô hình mở cũng cho mức tăng này, nên kết quả không cần Claude.
+  - CI chứa 0: được viết là chưa thấy mức tăng với mô hình mở cỡ 9B; không viết là không có.
+- **Mô tả, CI 95%:** `ml_open` − `ml_only` (Claude), từng ngôn ngữ, T1 của MiniLM đứng riêng theo từng bản dịch. Cỡ mẫu không đủ để kết luận "tương đương".
+- **Khác ghi chú thiết kế:** TranslateGemma-12B **chưa** chạy: bản chính thức cần người dùng chấp nhận điều khoản của Google, và bản Q4_K_M không vừa GPU 8 GB.
+- **Trạng thái:** đề xuất, chưa cài.
+
+## 2026-12-28 — `KC5` (viết lý do ngắn rồi đọc xác suất nhãn): CHƯA KẾT LUẬN
+
+- **Nguồn:** chạy tại máy (RTX 5050 8 GB), `scripts/llm_gate/t2_cot.sh`, theo đăng ký cùng ngày. Không phải submission.
+- **Hợp lệ:** chấm lại 40 cặp `q9c` trùng số cũ (lệch tối đa 0,0000); không cặp nào thiếu A/B/C, khối lượng xác suất thấp nhất 0,998. Tốc độ 0,63 cặp/giây ở 50 cặp đầu, đo trước theo đăng ký.
+
+| 400 cặp, 273 claim | macro-F1 AR | macro-F1 DE | TB | Recall S / R / NEI | AUC S/R với NEI, AR / DE |
+|---|---:|---:|---:|---|---|
+| `q9c` (đọc thẳng xác suất) | 0.6509 | 0.6666 | 0.6588 | 0.680 / 0.820 / 0.565 | 0.7666 / 0.7734 |
+| `cot` (viết lý do trước) | 0.6823 | 0.6694 | 0.6759 | 0.660 / 0.830 / 0.610 | 0.7616 / 0.7482 |
+
+- **Phép so chính:** Δ macro-F1 TB **+0.0171, CI 95% [−0.0216, +0.0567]**; AR +0.0313 [−0.0257, +0.0894], DE +0.0029 [−0.0479, +0.0540]. Recall NEI +0,045.
+- **Theo quy tắc:** Δ dương và recall NEI không giảm nên không bác bỏ; CI chứa 0 nên cũng không được viết là có ích.
+- **Mô tả:** 75 cặp đổi nhãn, trong đó 39 sai→đúng, 31 đúng→sai, 5 sai cả hai. Lý do dài TB 80 token, 0,2% bị cắt. Sau khi viết lý do, mô hình tự tin hơn (xác suất lớn nhất TB 0,939 so với 0,759), còn AUC tách S/R với NEI thấp hơn ở cả hai ngôn ngữ (chưa kiểm định). Vì vậy điểm này chưa chắc tốt hơn khi làm feature cho stack.
+- **Lệch khỏi ý định của prompt:** được dặn chưa ghi chữ cái, nhưng 315/400 lý do vẫn kết thúc bằng chữ cái. Xác suất đọc ra vì thế phần lớn chỉ xác nhận chữ đã viết (trùng ở 302/315). Kết quả nên đọc là "viết lý do rồi trả lời", không phải là "lý do không kèm nhãn".
+- **Kiểm tra:** tính lại macro-F1 bằng sklearn ra cùng số.
+- **Quyết định:** không đổi hệ thống, không chấm bản đủ 9.566 cặp.
+
+## 2026-12-28 — v5.21.0: cài notebook 19 (`mlft_neg`) và đẩy lên Kaggle (đang xếp hàng)
+
+- **Nguồn:** theo đăng ký `mlft_neg` cùng ngày. Kernel riêng tư mới `uyentruong921/climatecheck-2027-19-v5-21-0-mlft-neg`, bản 1, đẩy bằng Kaggle CLI lúc 03:12, T4 x2, sha256 notebook `94b0cfb3…`; Input như notebook 11–14 (cache của phiên D). Lần đẩy đầu lúc 03:11 báo lỗi và không tạo kernel nào; đẩy lại với `PYTHONUTF8=1` thì được.
+- **Mã:** `run_mlft_neg.py`, stage `neg_config`, `neg_scores`, `neg_features`, `neg_rule`. `FT_NEG_RANKS` được đọc trong `bge_steps` chứ không phải trong `train_mlft`, nên phải thay ở cả hai; stage tự dừng nếu có negative nằm ngoài vùng đã khai.
+- **Kiểm tra (dữ liệu giả):** `tests/mock/test_mlft_neg.py` đạt trên lượt GPU: 18 thí nghiệm chung trùng lượt mock GPU `x513_seed`, thay đúng 4 cột, trọng số các bản khác nhau, quy tắc khớp phép tính lại. Lượt CPU cũng đạt: 21 thí nghiệm chung, gồm `mlft_full`, trùng lượt mock phiên D.
+- **Trạng thái:** đã cài, đã mock-test, đang chờ chạy trên dữ liệu thật.
+
+## 2026-12-28 — `open_mt`, bước 1: đã dịch xong 1.912 claim bằng Index-Translate-9B
+
+- **Nguồn:** chạy tại máy, `scripts/rerank_trial/mt_index.sh`, theo đăng ký cùng ngày. 504 giây (≈ 95 token/giây).
+- **Theo quy tắc làm sạch:** không câu nào phải dùng lại NLLB, không câu nào bị xóa hashtag, không câu nào nhiều dòng. Lệch tập chữ số so với câu gốc (sau chuẩn hóa ở dòng dưới): AR 23, DE 15 claim (chỉ báo, không sửa). Trùng hệt bản Claude: AR 37, DE 70 claim.
+- **Bổ sung ngoài đăng ký, chỉ về định dạng, làm trước khi có số nào:** chuẩn hóa Unicode NFKC (ví dụ `CO₂` thành `CO2`), vì pipeline từ chối văn bản chưa chuẩn hóa. Ảnh hưởng 8 claim DE.
+- **Tệp:** `src/climatecheck/rerank/data/claims_ar_open.json`, `claims_de_open.json`; bản thô ở `outputs/ceiling/retrans_index/raw.jsonl`. sha256:
+  - `claims_ar_open.json`: `556889fdc7dc53f0fe624e5f43d89934958b4b226f598999a0e783fce4b6c39e`
+  - `claims_de_open.json`: `6e3874c89661de413010b3c99743f5a0a31bf8879b06045c553b602960a44dda`
+
+## 2026-12-28 — v5.22.0: cài notebook 20 (`open_mt`), chưa đẩy được vì đủ hai phiên GPU
+
+- **Mã:** `run_open_mt.py`, stage `open_config`, `open_scores`, `open_rule`. sha256 notebook `965917f5…`, 904 KB.
+- **Kiểm tra:** trên dữ liệu giả (CPU), `tests/mock/test_open_mt.py` đạt: 18 thí nghiệm chung trùng lượt mock phiên D, thêm đúng 4 cột, quy tắc khớp phép tính lại. Hai tệp dịch thật qua hàm kiểm tra của pipeline với claim thật.
+- **Trạng thái:** đã cài, đã mock-test. Đẩy lên `uyentruong921` lúc 03:36 bị từ chối vì tài khoản đang có hai phiên GPU (notebook 17 đang chạy, 19 đang xếp hàng); không kernel nào được tạo. Đẩy lại khi notebook 17 xong.
+
+## 2026-12-28 — v5.19.1, `q27c` (V30): ĐẠT, Qwen3.6-27B thay Qwen3.5-9B làm tăng Task 2 (Δ T2 e2e TB +0.0148, CI 97,5% [+0.0042, +0.0255])
+
+- **Nguồn kết quả:** notebook 17, kernel riêng tư `uyentruong921/climatecheck-2027-17-v5-19-1-t2-llm-large`, RUN_ID `20261227T163828Z`, T4 x2, 5,2 giờ; sha256 `q27c.jsonl` `b6e5acf2…`. Đăng ký trước 2026-12-27. Đánh giá bằng `scripts/llm_gate/t2_new_scores.py`, viết xong trước khi có số. OOF trên train, không phải submission.
+- **Hợp lệ:** chấm lại 40 cặp bằng Qwen3.5-9B trên Kaggle: 39/40 cùng đáp án, lệch trung bình 0,0062 (cần ≥ 38 và ≤ 0,02). Không cặp nào trong 11.098 cặp thiếu A/B/C. Mốc `q9c` KHỚP 0.5402 / 0.5477 trên `mt2`.
+
+| Stack tại máy, thứ hạng `final_full` | T2 e2e AR / DE / TB | Δ so với `q9c`, CI 97,5% (AR · DE · TB) |
+|---|---|---|
+| `q9c` (mốc) | 0.5511 / 0.5624 / 0.5567 | – |
+| **`q27c`** (phép so chính V30) | **0.5652 / 0.5777 / 0.5715** | +0.0142 [+0.0024, +0.0263] · +0.0154 [+0.0019, +0.0285] · **+0.0148 [+0.0042, +0.0255]** |
+| `q9c + dlft` (phép so chính V31, đã báo) | 0.5597 / 0.5738 / 0.5668 | +0.0087 · +0.0114 · +0.0100 [+0.0011, +0.0191] |
+| `q9c + q27c` (mô tả) | 0.5642 / 0.5782 / 0.5712 | +0.0131 · +0.0159 · +0.0145 [+0.0048, +0.0245] |
+| **`q27c + dlft`** (được chọn theo đăng ký) | **0.5678 / 0.5794 / 0.5736** | +0.0167 · +0.0170 · +0.0169 [+0.0064, +0.0276] |
+
+- **Quy tắc V30: ĐẠT** (cận dưới TB trên 0, không ngôn ngữ nào giảm; cả AR và DE đều có cận dưới trên 0).
+- **Chọn bộ gán nhãn theo quy tắc đã đăng ký:** cả V30 và V31 đạt, `q27c + dlft` (0.5736) không thấp hơn bản đơn tốt hơn (`q27c`, 0.5715), nên dùng **`q27c + dlft`**.
+- **Mô tả:** đứng riêng, `q27c` đạt macro-F1 0.7174 / 0.7146, `q9c` 0.6641 / 0.6563. Phần tăng chủ yếu ở NEI: trong top 10, tỷ lệ gán đúng NEI từ 0.396 / 0.395 lên 0.519 / 0.513; Supports 0.836 / 0.824 → 0.847 / 0.844; Refutes 0.853 / 0.842 → 0.853 / 0.837. Đổi nhãn 405/2.572 cặp: 227 thành đúng, 125 thành sai.
+- **Kiểm tra riêng, sau khi có số:** viết lại stack bằng pipeline scikit-learn, bootstrap seed khác: `q27c` − `q9c` TB CI 97,5% [+0.0046, +0.0251]; Δ TB dương ở cả 5 fold (+0.017, +0.005, +0.022, +0.019, +0.011).
+- **Phải nêu kèm:**
+  - Khi đã có `q27c`, chưa thấy `dlft` thêm được gì: `q27c + dlft` − `q27c` TB CI 97,5% [−0.0034, +0.0080] (tính thêm, không đăng ký). `dlft` vào cấu hình là do quy tắc đặt trước, không phải vì có bằng chứng riêng.
+  - Đổi cùng lúc thế hệ và cỡ mô hình, không tách được hai yếu tố. Các cặp này đã dùng cho nhiều phép so Task 2. Stack tại máy thiếu NLI và reranker ở khoảng 40% số cặp.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật (OOF, stack tại máy); chưa vào pipeline chính, chưa nộp.
+
+## 2026-12-28 — Đẩy notebook 20 (`open_mt`) lên Kaggle
+
+- **Nguồn:** kernel riêng tư mới `uyentruong921/climatecheck-2027-20-v5-22-0-open-mt`, bản 1, đẩy bằng Kaggle CLI lúc 04:56, T4 x2, sha256 `965917f5…` (đúng bản đã mock-test). Lúc đó notebook 17 đã xong và notebook 19 đang chạy.
+- **Trạng thái:** đang xếp hàng, chưa có kết quả.
+
+## 2026-12-28 — Đăng ký trước: `final_t2`, thứ hạng `final_full` với bộ gán nhãn `q27c + dlft`, trong pipeline đầy đủ
+
+- **Nguồn:** bước tiếp theo đã ghi trong đăng ký V30 và V31. Ghi **trước khi viết mã và trước mọi số của pipeline đầy đủ**. Đã biết: số của stack tại máy ở mục V30 bên trên.
+- **`final_t2`:** đúng thứ hạng của `final_full` (tức `mlft_full`); chỉ đổi nhãn Task 2. Stack như `stack_llm3` nhưng 5 cột của `q9c` được thay bằng 5 cột của `q27c` và 5 cột của `dlft`. Cùng fold, siêu tham số, seed 27. T1 vì vậy không đổi.
+- **Cách chạy:** notebook riêng 21, chạy lại đúng các thí nghiệm của phiên F rồi thêm `final_t2`; cache từ phiên D; điểm `q27c` và `dlft` đọc thẳng từ output của notebook 17 và 18.
+- **Hợp lệ:** `final_full` trong lượt này khớp phiên F (T1 0.4306 / 0.4614, T2 0.5559 / 0.5648, lệch ≤ 0,002); đủ điểm cho mọi cặp train có nhãn và top 10 test.
+- **Phép so chính, một phép:** Δ T2 e2e TB `final_t2` − `final_full`, bootstrap theo claim 10.000 lần, seed 27, CI 95%. **ĐẠT khi** cận dưới trên 0 và không ngôn ngữ nào giảm quá 0,003. Đạt thì `final_t2` thành cấu hình chính; không đạt thì giữ `final_full`, không thử tổ hợp điểm khác.
+- **Mô tả, không quyết định:** `final_q27` (chỉ `q27c`), cùng thứ hạng.
+- **Giới hạn biết trước:** bộ gán nhãn được chọn trên chính các cặp OOF này, nên đây là kiểm tra tích hợp, không phải bằng chứng độc lập. Nộp Codabench phải hỏi người dùng.
+- **Trạng thái:** đề xuất, chưa cài.
+
+## 2026-12-28 — v5.23.0: cài notebook 21 (`final_t2`), đang chờ phiên GPU trống để đẩy
+
+- **Mã:** `run_final_t2.py`, stage `t2new_config`, `t2new_inputs`, `t2new_labels`; không sửa stage nào của notebook 08. sha256 notebook `68eefc35…`, 816 KB. Điểm `q27c` và `dlft` đọc từ output của kernel 17 và 18, không đóng gói trong notebook như `t2_q9.json`; ai chạy lại từ repo phải gắn hai output đó.
+- **Kiểm tra (dữ liệu giả, CPU):** `tests/mock/test_final_t2.py` đạt: 25 thí nghiệm chung trùng phiên D cả chỉ số lẫn dự đoán trong ZIP; `final_t2` cùng thứ hạng và T1 với `final_full`, chỉ khác nhãn; tính lại `final_full` bằng điểm cũ ra trùng mọi nhãn; T2 e2e và quy tắc khớp phép tính lại bằng scikit-learn. Quy tắc trên dữ liệu giả không có ý nghĩa gì về kết quả thật.
+- **Kiểm tra trên dữ liệu thật:** hai tệp điểm đủ cả 3.520 cặp top 10 test của `final_full` phiên F và 6.046 cặp train.
+- **Trạng thái:** đã cài, đã mock-test. Lần đẩy lúc 05:08 bị từ chối vì notebook 19 và 20 đang giữ hai phiên GPU; sẽ đẩy khi có chỗ.
+
+## 2026-12-28 — v5.22.0, `open_mt` (V34): bản dịch của một mô hình mở CŨNG cho mức tăng Task 1 (Δ T1 TB +0.0111, CI 97,5% [+0.0031, +0.0193])
+
+- **Nguồn kết quả:** notebook 20, kernel riêng tư `uyentruong921/climatecheck-2027-20-v5-22-0-open-mt`, RUN_ID `cc27-v5.22.0-E4-20261227T223235145802Z`, T4 x2, 2,8 giờ; sha256 manifest `87394ab6…`, chép vào `outputs/manifests/`. Đăng ký trước cùng ngày. OOF trên train, không phải submission.
+- **Phương pháp:** pool `E4`, 5 fold theo claim, nhãn A, 10 seed LightGBM cộng logreg. `ml_open` là `br_s10` thêm đúng 4 cột MiniLM gốc chấm trên bản dịch của Index-Translate-9B (Q4_K_M, dịch tại máy). So với `ml_only` ở notebook 12, thay đổi duy nhất là bản dịch.
+- **Hợp lệ:** `br_s10` và `ml_only` trùng notebook 12 ở từng claim (lệch 0); sha256 hai tệp bản dịch đúng bản đã đăng ký; không claim nào phải dùng lại NLLB.
+
+| OOF T1 | AR | DE | Δ so với `br_s10`: AR · DE · TB |
+|---|---:|---:|---|
+| `br_s10` (chỉ NLLB) | 0.4079 | 0.4329 | – |
+| **`ml_open`** (Index-Translate-9B) | 0.4191 | 0.4439 | CI 97,5%: +0.0112 [+0.0008, +0.0219] · +0.0110 [−0.0005, +0.0227] · **+0.0111 [+0.0031, +0.0193]** |
+| `ml_only` (Claude) | 0.4147 | 0.4477 | CI 95%: +0.0068 [−0.0023, +0.0160] · +0.0148 [+0.0051, +0.0247] · +0.0108 [+0.0043, +0.0174] |
+
+- **Theo quy tắc:** CI của TB trên 0, nên được viết là bản dịch của một mô hình mở cũng cho mức tăng này. Từng ngôn ngữ chỉ là mô tả; DE riêng có CI chạm 0.
+- **Mô tả, CI 95%:** `ml_open` − `ml_only` TB +0.0003 [−0.0060, +0.0064] (AR +0.0044 [−0.0050, +0.0136], DE −0.0038 [−0.0125, +0.0048]). MiniLM đứng riêng, AR / DE: NLLB 0.3268 / 0.3567, bản mở 0.3500 / 0.3690, Claude 0.3445 / 0.3790; bản mở − NLLB TB +0.0178 [+0.0070, +0.0289], bản mở − Claude TB −0.0022 [−0.0118, +0.0074].
+- **Kiểm tra riêng:** bootstrap viết lại, 20.000 mẫu, seed khác: `ml_open` − `br_s10` TB CI 97,5% [+0.0030, +0.0194].
+- **Giới hạn phải nêu:** không đủ mẫu để nói "tương đương Claude". Mới thử một mô hình mở, chỉ với 4 cột MiniLM; phép thử trước với Qwen3.5-9B làm bản dịch (19 cột, pool A, 2026-12-25) không có mức tăng. Các claim train này đã dùng cho nhiều phép so. Chưa có điểm test.
+- **Quyết định:** không đổi cấu hình chính, theo đăng ký.
+
+## 2026-12-28 — Đẩy notebook 21 (`final_t2`) lên Kaggle; viết sẵn phép tính quy tắc nhận của `mlft_neg`
+
+- **Notebook 21:** kernel riêng tư mới `uyentruong921/climatecheck-2027-21-v5-23-0-final-t2`, bản 1, đẩy lúc 08:28, T4 x2, sha256 `68eefc35…` (đúng bản đã mock-test), có gắn output của kernel 17 và 18. Trước đó phiên đăng nhập CLI hết hạn, rồi hai phiên GPU bị giữ. Trạng thái lúc 08:28: đang xếp hàng, chưa có kết quả. GPU còn 15,4 giờ trong tuần.
+- **`scripts/paper/mlft_neg_accept.py`:** quy tắc nhận `deep` theo đăng ký `mlft_neg`, viết **khi notebook 19 còn đang chạy, chưa có số**. Kiểm bằng cách tính lại phép so V24 của notebook 14: ra đúng số đã báo.
+
+## 2026-12-28 — v5.21.0, `mlft_neg` (V33): `deep` KHÔNG ĐẠT quy tắc nhận; phép so chính nghiêng về negative khó, nhưng bằng chứng yếu
+
+- **Nguồn kết quả:** notebook 19, kernel riêng tư `uyentruong921/climatecheck-2027-19-v5-21-0-mlft-neg`, RUN_ID `cc27-v5.21.0-E4-20261227T212658907935Z`, T4 x2, 6,5 giờ; sha256 manifest `e44b3fe8…`, chép vào `outputs/manifests/`. Đăng ký trước cùng ngày. OOF trên train, không phải submission.
+- **Phương pháp:** MiniLM tinh chỉnh như `mlft`, chỉ đổi vùng hạng để rút negative chưa annotation: `deep` = [100, 280), `top` = [0, 50); mốc là [20, 200). Mỗi vùng hai seed 127 và 227. Pool `E4`, 5 fold theo claim, nhãn A.
+- **Hợp lệ:** 21 thí nghiệm chung, gồm `mlft_full`, trùng notebook 14 ở từng claim (lệch 0). Hạng trung bình của negative 189–190 (`deep`) và 25 (`top`).
+
+| MiniLM đứng riêng, T1 OOF AR / DE | seed 127 | seed 227 |
+|---|---|---|
+| `deep` | 0.3463 / 0.3666 | 0.3286 / 0.3381 |
+| `top` | 0.3508 / 0.3648 | 0.3507 / 0.3706 |
+| mốc [20, 200), notebook 11 | 0.3654 / 0.3780 | 0.3649 / 0.3777 |
+
+(MiniLM gốc không tinh chỉnh: 0.3268 / 0.3567.)
+
+- **Phép so chính, `deep` − `top`, TB hai seed, CI 95%:** AR −0.0133 [−0.0266, −0.0002], DE −0.0154 [−0.0295, −0.0013], **TB −0.0143 [−0.0268, −0.0021]**; hai seed cùng dấu. Theo quy tắc đặt trước: "negative khó có ích, kể cả khi nhãn còn thiếu".
+- **Vì sao vẫn xếp là yếu** (kiểm sau khi có số, `scripts/paper/mlft_neg_folds.py`):
+  - Seed 127 gần như không có hiệu, −0.0014 [−0.0152, +0.0125]; seed 227 là −0.0273 [−0.0430, −0.0119].
+  - Mức giảm dồn vào fold 2 (−0.0437 và −0.0899). Bỏ fold 2 còn −0.0013 [−0.0141, +0.0112].
+  - Tính trên 10 cặp lượt học (5 fold × 2 seed): TB −0.0146, sai số chuẩn 0.0106. CI theo claim không gồm dao động này.
+- **Quy tắc nhận `deep` vào cấu hình chính: KHÔNG ĐẠT** (`mlft_neg_accept.py`, viết trước khi có số). `mlft_full_deep127/227` so với `mlft_full_s127/s227`, TB hai seed: AR −0.0014 [−0.0061, +0.0031], DE −0.0014 [−0.0061, +0.0036], TB −0.0014 [−0.0051, +0.0022]. Đúng dự đoán ghi trước.
+- **Mô tả:** negative là bài mà claim khác có nhãn: 5,4% ở `deep`, 17,5–17,8% ở `top`; là bài S/R của claim khác: 3,9% và 13,4–13,6%. Cả hai vùng có T1 thấp hơn mốc [20, 200) cùng seed khoảng 0.010–0.038 (chưa có CI, notebook 11 không lưu T1 từng claim của scorer đứng riêng).
+- **Quyết định:** giữ vùng [20, 200) và cấu hình chính; không thử thêm vùng khác. Trong paper chỉ viết: chưa thấy bằng chứng rằng negative ở đầu danh sách làm hại.
+
+## 2026-12-28 — v5.23.0, `final_t2` (V35): ĐẠT, thành cấu hình chính (T2 e2e OOF 0.5708 / 0.5825, Δ TB +0.0163, CI 95% [+0.0079, +0.0248])
+
+- **Nguồn kết quả:** notebook 21, kernel riêng tư `uyentruong921/climatecheck-2027-21-v5-23-0-final-t2`, RUN_ID `cc27-v5.23.0-E4-20261228T013313024274Z`, T4 x2, 2,6 giờ; sha256 manifest `e9d0b018…`. Gói ở `outputs/submissions-cc27-v5.23.0-E4-20261228T013313024274Z/`. Đăng ký trước cùng ngày. OOF trên train, **chưa nộp Codabench**.
+- **Thay đổi so với `final_full` (v5.12.0):** chỉ bộ gán nhãn Task 2. Trong stack, 5 cột của Qwen3.5-9B được thay bằng 5 cột của Qwen3.6-27B (`q27c`, notebook 17) và 5 cột của DeBERTa-v3-large tinh chỉnh (`dlft`, notebook 18). Pool `E4`, thứ hạng, fold, siêu tham số và seed 27 giữ nguyên.
+- **Hợp lệ:** `final_full` KHỚP phiên F, và CSV test của nó trùng từng byte với bản đã nộp; tính lại `final_full` bằng điểm cũ trùng mọi nhãn; không thiếu cặp nào.
+
+| Cùng thứ hạng, T1 0.4306 / 0.4614 | T2 e2e AR / DE | Δ so với `final_full`, CI 95% (AR · DE · TB) |
+|---|---|---|
+| `final_full` (mốc) | 0.5559 / 0.5648 | – |
+| **`final_t2`** (phép so chính) | **0.5708 / 0.5825** | +0.0149 [+0.0047, +0.0255] · +0.0177 [+0.0078, +0.0276] · **+0.0163 [+0.0079, +0.0248]** |
+| `final_q27` (mô tả) | 0.5680 / 0.5796 | +0.0122 [+0.0020, +0.0228] · +0.0148 [+0.0045, +0.0255] · +0.0135 [+0.0049, +0.0222] |
+
+- **Quy tắc FINAL_T2: ĐẠT.** `final_t2` thay `final_full` làm cấu hình chính.
+- **Mô tả:** Δ dương ở cả 5 fold (+0.010 đến +0.022). Tỷ lệ gán đúng trong top 10, AR / DE: Supports 0.853 / 0.846 → 0.863 / 0.861; Refutes 0.863 / 0.837 → 0.882 / 0.869; NEI 0.381 / 0.378 → 0.481 / 0.473. Trên test, 584/3.520 nhãn đổi; NEI tăng từ 514 / 510 lên 589 / 604.
+- **Kiểm tra riêng:** tính lại từ `oof_gold` bằng scikit-learn, bootstrap viết lại, seed khác: cùng điểm, TB CI 95% [+0.0079, +0.0248]. ZIP `exp_E4_final_t2.zip` (sha256 `c95192de…`): 1.760 dòng mỗi ngôn ngữ, 176 claim, đủ hạng 1–10, không trùng abstract, nhãn hợp lệ, thứ hạng trùng `final_full`.
+- **Phải nêu kèm:**
+  - Bộ gán nhãn được chọn trên chính các cặp OOF này, nên mức tăng trên test có thể nhỏ hơn.
+  - Chưa thấy `dlft` thêm lợi ích khi đã có `q27c`: `final_t2` − `final_q27` TB +0.0028 [−0.0012, +0.0071] (tính sau khi có số).
+  - Chạy lại từ repo cần gắn output của notebook 17 và 18.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật (OOF), chưa nộp. Bước tiếp theo: xin người dùng duyệt việc nộp.
+
+## 2026-12-28 — Điểm test của `final_t2` (v5.23.0): T2 0.5535 / 0.5717, cao nhất tới nay ở cả hai ngôn ngữ
+
+- **Nguồn kết quả:** người dùng tự nộp `exp_E4_final_t2.zip` và gửi ảnh mục Scoring output của Codabench.
+- **Phương pháp:** như mục `final_t2` ngay trên (RUN_ID `cc27-v5.23.0-E4-20261228T013313024274Z`). So với bài `final_full`, chỉ đổi 584/3.520 nhãn Task 2.
+
+| Test | T1 | R@2 | R@5 | R@10 | B-pref | T2 e2e | Macro-F1 | Weighted-F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| AR `final_t2` | 0.495151 | 0.530120 | 0.474699 | 0.529353 | 0.446433 | **0.553526** | 0.704743 | 0.730334 |
+| AR `final_full` | 0.495151 | 0.530120 | 0.474699 | 0.529353 | 0.446433 | 0.544747 | 0.680581 | 0.713049 |
+| DE `final_t2` | 0.538552 | 0.602410 | 0.516064 | 0.579140 | 0.456593 | **0.571671** | 0.704149 | 0.721343 |
+| DE `final_full` | 0.538552 | 0.602410 | 0.516064 | 0.579140 | 0.456593 | 0.564932 | 0.679105 | 0.701479 |
+
+- **So với `final_full`:** T2 AR +0.0088, DE +0.0067, TB +0.0078; Macro-F1 +0.0242 / +0.0250. Task 1 trùng cả bốn chỉ số, đúng như dự kiến vì cùng thứ hạng.
+- **So với OOF:** cùng chiều ở cả hai ngôn ngữ nhưng nhỏ hơn: +0.0078 TB trên test so với +0.0163 trên OOF. Có thể vì bộ gán nhãn được chọn trên chính các cặp OOF, hoặc do test chỉ có 176 claim; không tách được hai nguyên nhân. Test không có CI.
+- **Cấu hình chính:** vẫn là `final_t2`, đã chọn bằng OOF trước khi có điểm này.
+- **Chưa biết:** ID bài nộp, giờ nộp, và bài nào đang được đánh dấu trên bảng xếp hạng.
+- **Trạng thái:** đã nộp.

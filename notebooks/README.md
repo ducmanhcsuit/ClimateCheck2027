@@ -1,6 +1,6 @@
 # Notebook V5
 
-Mười bảy notebook độc lập (chín của pipeline, tám thí nghiệm riêng 09–16), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
+Hai mươi hai notebook độc lập (chín của pipeline, mười ba lượt riêng 09–21), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
 
 | Notebook | Việc | Input cần gắn | Máy |
 |---|---|---|---|
@@ -21,13 +21,18 @@ Mười bảy notebook độc lập (chín của pipeline, tám thí nghiệm ri
 | [`14_exp_full_seed`](14_exp_full_seed.ipynb) | Thí nghiệm `full_seed`: lặp lại mức tăng của `mlft_full` với hai seed tinh chỉnh khác, chỉ kiểm tra độ ổn định | 00–06, một output `08` của phiên D | GPU |
 | [`15_exp_source_ablation`](15_exp_source_ablation.ipynb) | Thí nghiệm `src_*`: bỏ tín hiệu từ vựng, dense, claim gốc hoặc bản dịch khỏi `mlft_full`, chỉ để viết paper | 00, output `08` của phiên D | CPU |
 | [`16_exp_factorial`](16_exp_factorial.ipynb) | Thí nghiệm `fac_*`: 16 tổ hợp bật tắt bốn họ cross-encoder trong `mlft_full`, chỉ để viết paper | 00, output `08` của phiên D | CPU |
+| [`17_exp_t2_llm_large`](17_exp_t2_llm_large.ipynb) | Thí nghiệm `q27c`: Qwen3.6-27B chấm lại các cặp của bộ gán nhãn Task 2, chỉ xuất xác suất | 00 | GPU |
+| [`18_exp_t2_nli_large`](18_exp_t2_nli_large.ipynb) | Thí nghiệm `dlft`: tinh chỉnh DeBERTa-v3-large theo 5 fold làm feature cho Task 2, chỉ xuất xác suất | 00 | GPU |
+| [`19_exp_mlft_neg`](19_exp_mlft_neg.ipynb) | Thí nghiệm `mlft_neg`: tinh chỉnh MiniLM với negative lấy ở vùng hạng sâu hoặc ở đầu danh sách | 00–06, 08 (phiên D) | GPU |
+| [`20_exp_open_mt`](20_exp_open_mt.ipynb) | Thí nghiệm `open_mt`: 4 cột MiniLM chấm trên bản dịch của mô hình mở Index-Translate-9B | 00–06, 08 (phiên D) | GPU |
+| [`21_exp_final_t2`](21_exp_final_t2.ipynb) | Lượt `final_t2`: thứ hạng `final_full`, nhãn Task 2 dùng Qwen3.6-27B và DeBERTa-v3-large | 00–06, 08 (phiên D), 17, 18 | GPU |
 
 Hướng dẫn chạy từng bước: [`docs/experiments/v5_notebooks.md`](../docs/experiments/v5_notebooks.md).
 
 **Không sửa mã trong notebook.** Sửa ở `src/climatecheck/`, rồi sinh lại:
 
 ```bash
-python scripts/build_notebooks.py          # ghi lại cả 17 notebook
+python scripts/build_notebooks.py          # ghi lại mọi notebook
 python scripts/build_notebooks.py --check  # chỉ kiểm tra notebook có khớp mã nguồn
 ```
 
