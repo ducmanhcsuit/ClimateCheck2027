@@ -1,4 +1,4 @@
-"""Sinh các notebook độc lập của V5 từ src/climatecheck: 00-08 là pipeline, 09 và 10 là hai thí nghiệm riêng.
+"""Sinh các notebook độc lập của V5 từ src/climatecheck: 00-08 là pipeline, từ 09 là các thí nghiệm riêng.
 
     python scripts/build_notebooks.py            ghi lại notebooks/*.ipynb
     python scripts/build_notebooks.py --check    chỉ kiểm tra notebook có khớp mã nguồn không
@@ -18,6 +18,8 @@ HF, SK = "transformers>=4.56.2,<6", "scikit-learn>=1.2"
 
 RERANK_INPUTS = ["Output notebook 00, 01, 02, 03, 04, 05 và 06, đúng các bản đã gắn cho notebook 08",
                  "Output notebook 08 của **phiên D** hoặc phiên A (thư mục `cc27-cache`, có sẵn trọng số `mlft`), chỉ gắn **một** bản"]
+# Notebook 17 và 18 chỉ đọc các tệp này, không import mã rerank: cặp cần chấm và điểm q9c, bản dịch Claude, nguyên văn prompt Task 2.
+LABELING_DATA = [f"climatecheck/rerank/{n}" for n in ("data/t2_q9.json", "data/claims_ar_mt2.json", "data/claims_de_mt2.json", "stages/task2.py")]
 
 NOTEBOOKS = {
     "00_shared_preprocessing": dict(
@@ -264,6 +266,148 @@ NOTEBOOKS = {
         notes="Kết luận ở bốn dòng **QUY TẮC FAC**, CI 98,75%. Dòng MỐC mlft_full phải ghi KHỚP. Không dùng GPU, không đổi cấu hình chính.",
         config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 10.0, "hết giờ thì bỏ các cấu hình bật hai họ")],
         show="from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.run_factorial import summary\nsummary(work)\nsubmission_table(work)"),
+    "17_exp_t2_llm_large": dict(
+        title="17 · Thí nghiệm t2_llm_large", module="climatecheck.labeling.t2_llm_large", gpu=True,
+        requires=["pyarrow>=14"], data=LABELING_DATA,
+        inputs=["Output notebook 00, đúng bản đã gắn cho notebook 08", "*(khi chạy tiếp)* output cũ của chính notebook này"],
+        purpose="Chấm lại các cặp của bộ gán nhãn Task 2 bằng Qwen3.6-27B (4-bit, llama.cpp), cùng prompt với Qwen3.5-9B của cấu hình chính.",
+        outputs=[("labeling/q27c.jsonl", "xác suất S/R/NEI của 6.046 cặp train và 5.052 cặp test"),
+                 ("labeling/manifest_q27c.json", "mô hình, điều kiện hợp lệ, sha256"), ("labeling/server_*.log", "log của llama-server")],
+        time="≈ 4–8 giờ GPU, gồm khoảng 15–30 phút build llama.cpp và tải mô hình",
+        notes="Trước khi chấm, notebook thử lại 40 cặp bằng Qwen3.5-9B; điểm khác bản đã lưu thì tự dừng. Kết luận đạt hay không được tính tại máy bằng `scripts/llm_gate/t2_new_scores.py`.",
+        config=[("TIME_BUDGET_HOURS", 10.5, "hết giờ thì dừng, giữ phần đã chấm"), ("WORKERS", 4, "số cặp chấm song song"), ("LIMIT", 0, "> 0: chỉ để thử mã")],
+        show="from climatecheck.labeling.inputs import summary\nsummary(work)"),
+    "18_exp_t2_nli_large": dict(
+        title="18 · Thí nghiệm t2_nli_large", module="climatecheck.labeling.t2_nli_large", gpu=True,
+        requires=[HF, "sentencepiece>=0.2,<1", "protobuf>=3.20", "pyarrow>=14"], data=LABELING_DATA,
+        inputs=["Output notebook 00, đúng bản đã gắn cho notebook 08", "*(khi chạy tiếp)* output cũ của chính notebook này"],
+        purpose="Tinh chỉnh DeBERTa-v3-large (NLI) trên abstract × bản dịch Claude theo 5 fold, xuất xác suất S/R/NEI làm feature cho bộ gán nhãn Task 2.",
+        outputs=[("labeling/dlft.jsonl", "xác suất OOF của 6.046 cặp train, trung bình 5 mô hình của 5.052 cặp test"),
+                 ("labeling/manifest_dlft.json", "công thức huấn luyện, loss từng fold, sha256"), ("labeling/dlft_fold*.json", "điểm từng fold, để chạy tiếp")],
+        time="≈ 3–5 giờ GPU T4 x2",
+        notes="Công thức huấn luyện chốt trước, không dò tham số. Kết luận đạt hay không được tính tại máy bằng `scripts/llm_gate/t2_new_scores.py`.",
+        config=[("TIME_BUDGET_HOURS", 10.5, "hết giờ thì dừng, giữ các fold đã xong"), ("LIMIT", 0, "> 0: chỉ để thử mã")],
+        show="from climatecheck.labeling.inputs import summary\nsummary(work)"),
+    "19_exp_mlft_neg": dict(
+        title="19 · Thí nghiệm mlft_neg", module="climatecheck.rerank.run_mlft_neg", gpu=True,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        inputs=RERANK_INPUTS,
+        purpose="Tinh chỉnh MiniLM với negative lấy ở vùng hạng sâu ([100, 280)) hoặc ở đầu danh sách ([0, 50)) thay cho [20, 200), mỗi vùng hai seed, để biết negative chưa nhãn ở đầu danh sách có làm hại không.",
+        outputs=[("submissions-<RUN_ID>.zip", "manifest (có T1 từng claim của mỗi bản MiniLM), dự đoán OOF, log và ZIP của `mlft_full` để đối chiếu; các bản mới không có ZIP"),
+                 ("cc27-cache/", "trọng số và điểm của bốn bản tinh chỉnh mới")],
+        time="≈ 6–7 giờ (bốn lần tinh chỉnh và chấm, ≈ 56 phút mỗi lần theo notebook 11; còn lại là truy hồi và học ranker)",
+        notes="Kết luận ở dòng **QUY TẮC MLFT_NEG**. Quy tắc nhận vào cấu hình chính so với notebook 14 nên được tính tại máy. Lượt này không tự đổi cấu hình chính.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 10.5, "")],
+        preflight=True, show="conclusion"),
+    "20_exp_open_mt": dict(
+        title="20 · Thí nghiệm open_mt", module="climatecheck.rerank.run_open_mt", gpu=True,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        inputs=RERANK_INPUTS,
+        purpose="Lặp lại `ml_only` với bản dịch của mô hình mở Index-Translate-9B thay cho bản dịch Claude: thêm 4 cột MiniLM vào `br_s10`, để biết mức tăng có cần mô hình đóng không.",
+        outputs=[("submissions-<RUN_ID>.zip", "manifest, dự đoán OOF, log và ZIP của `mlft` để đối chiếu; hai cấu hình ablation không có ZIP"),
+                 ("cc27-cache/", "điểm đã chấm, để lượt sau dùng lại")],
+        time="≈ 2,5–3,5 giờ (không tinh chỉnh mô hình nào; suy từ notebook 12, 2,4 giờ)",
+        notes="Bản dịch làm sẵn tại máy bằng `scripts/rerank_trial/mt_index.py`, nằm trong `claims_ar_open.json` và `claims_de_open.json`. "
+              "Kết luận ở dòng **QUY TẮC OPEN_MT**, CI 97,5%. Lượt này chỉ để viết paper: không đổi cấu hình chính.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 9.0, "")],
+        preflight=True, show="conclusion"),
+    "21_exp_final_t2": dict(
+        title="21 · Lượt final_t2", module="climatecheck.rerank.run_final_t2", gpu=True,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        inputs=[*RERANK_INPUTS, "Output notebook 17 (`labeling/q27c.jsonl`) và notebook 18 (`labeling/dlft.jsonl`)"],
+        purpose="Giữ nguyên thứ hạng của `final_full`, thay điểm Qwen3.5-9B trong bộ gán nhãn Task 2 bằng điểm Qwen3.6-27B (`q27c`) và DeBERTa-v3-large tinh chỉnh (`dlft`).",
+        outputs=[("submissions-<RUN_ID>.zip", "gói tải về: ZIP nộp bài của `final_t2`, `final_q27`, `final_full` và các mốc, manifest, dự đoán OOF, log"),
+                 ("cc27-cache/", "điểm đã chấm, để lượt sau dùng lại")],
+        time="≈ 2,7 giờ (như phiên F của notebook 08, không chấm mô hình lớn nào)",
+        notes="Kết luận ở dòng **QUY TẮC FINAL_T2**, chỉ có giá trị khi mốc `final_full` KHỚP phiên F. `final_q27` (chỉ `q27c`) là mô tả. T1 không đổi so với `final_full`.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 9.0, "")],
+        preflight=True, show="conclusion"),
+    "22_exp_rel27_rank": dict(
+        title="22 · Thí nghiệm rel27: danh sách và quy tắc", module="climatecheck.rerank.run_rel27", gpu=False,
+        requires=[SK, "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        inputs=["Output notebook 00, đúng bản đã gắn cho notebook 08",
+                "Output notebook 08 của **phiên D** (v5.10.0): cần `v5_store/features.parquet` và `submissions/manifest-*.json`",
+                "*(lượt hai)* output lượt một của chính notebook này (`rel27_pairs.json`) và output cuối của notebook 23 (`labeling/rel27.jsonl`)"],
+        purpose="Chạy hai lần. Lượt một dựng lại thứ hạng `mlft_full` và xuất danh sách top 20 của mọi claim. Lượt hai xếp lại danh sách đó bằng điểm của Qwen3.6-27B và áp quy tắc nhận.",
+        outputs=[("submissions/rel27_pairs.json", "lượt một: 38.240 cặp cần chấm và thứ tự claim"),
+                 ("submissions/rel27_ranking.json", "lượt hai, chỉ khi ĐẠT: thứ hạng mới của train (OOF) và test"),
+                 ("submissions-<RUN_ID>.zip", "manifest, top 10 OOF và log; không có ZIP nộp bài")],
+        time="≈ 20 phút CPU cho lượt một, ≈ 40 phút cho lượt hai (suy từ thời gian học ranker của phiên D)",
+        notes="Dòng MỐC mlft_full phải ghi KHỚP. Kết luận của lượt hai ở các dòng **QUY TẮC**, CI 97,5%. Không dùng GPU.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 10.0, "")],
+        show="from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.run_rel27 import summary\nsummary(work)\nsubmission_table(work)"),
+    "23_exp_rel27_score": dict(
+        title="23 · Thí nghiệm rel27: chấm điểm", module="climatecheck.labeling.rel_llm_large", gpu=True,
+        requires=["pyarrow>=14"], data=[*(n for n in LABELING_DATA if "t2_q9" not in n), "climatecheck/rerank/stages/rel_gate.py"],
+        inputs=["Output notebook 00, đúng bản đã gắn cho notebook 08", "Output lượt một của notebook 22 (`rel27_pairs.json`)", "Output notebook 17 (`labeling/q27c.jsonl`)",
+                "*(khi chạy tiếp)* output cũ của chính notebook này"],
+        purpose="Chấm mức bằng chứng 0–9 cho top 20 của mọi claim bằng Qwen3.6-27B (4-bit, llama.cpp), để xếp lại Task 1.",
+        outputs=[("labeling/rel27.jsonl", "điểm của tới 38.240 cặp"), ("labeling/q27c_rel27.jsonl", "xác suất S/R/NEI của các cặp test chưa có trong `q27c`"),
+                 ("labeling/interim_rel27.json", "kết quả ở điểm dừng giữa kỳ"), ("labeling/manifest_rel27.json", "mô hình, prompt, điều kiện hợp lệ, sha256")],
+        time="≈ 10 giờ GPU mỗi nửa `PART`; nửa A chỉ ≈ 6,5 giờ nếu dừng giữa kỳ",
+        notes="Sau 40% claim train, notebook tự tính Δ T1 của `rel27_mix`; Δ ≤ 0 thì tự dừng. Nửa B không có điểm dừng này. Hết giờ thì gắn output làm Input và chạy lại. Quy tắc nhận nằm ở lượt hai của notebook 22.",
+        config=[("TIME_BUDGET_HOURS", 9.5, "hết giờ thì dừng, giữ phần đã chấm"), ("WORKERS", 4, "số cặp chấm song song"), ("PART", "", "\"A\" và \"B\": hai nửa không chồng nhau, chạy song song ở hai kernel"), ("LIMIT", 0, "> 0: chỉ để thử mã, số claim mỗi tập")],
+        show="from climatecheck.labeling.inputs import summary\nsummary(work)"),
+    "24_exp_final_rel27": dict(
+        title="24 · Lượt final_rel27", module="climatecheck.rerank.run_final_rel27", gpu=True,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        inputs=[*RERANK_INPUTS, "Output notebook 17 (`labeling/q27c.jsonl`) và notebook 18 (`labeling/dlft.jsonl`)",
+                "Output nửa B của notebook 23 (`labeling/q27c_rel27.jsonl`) và lượt hai của notebook 22 (`rel27_ranking.json`)"],
+        purpose="Chạy lại pipeline của `final_t2`, thay thứ hạng Task 1 bằng thứ hạng do notebook 22 chọn, gán nhãn Task 2 lại bằng điểm Qwen3.6-27B và tạo ZIP nộp bài.",
+        outputs=[("submissions-<RUN_ID>.zip", "gói tải về: ZIP nộp bài của `final_rel27` và các mốc, manifest, dự đoán OOF, log"),
+                 ("cc27-cache/", "điểm đã chấm, để lượt sau dùng lại")],
+        time="≈ 2,7 giờ (như notebook 21)",
+        notes="Chỉ chạy khi notebook 22 lượt hai ghi ĐẠT. Kết luận ở dòng **QUY TẮC FINAL_REL27**, chỉ có giá trị khi mốc `final_full` KHỚP phiên F.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 9.0, "")],
+        preflight=True, show="conclusion"),
+    "25_exp_dlrel_score": dict(
+        title="25 · Thí nghiệm dlrel: tinh chỉnh và chấm điểm", module="climatecheck.labeling.rel_nli_large", gpu=True,
+        requires=[HF, "sentencepiece>=0.2,<1", "protobuf>=3.20", "pyarrow>=14"], data=[*(n for n in LABELING_DATA if "claims_" in n)],
+        inputs=["Output notebook 00, đúng bản đã gắn cho notebook 08", "Output notebook 08 của **phiên D** (`v5_store/features.parquet`)",
+                "Output lượt một của notebook 22 (`rel27_pairs.json`)", "*(khi chạy tiếp)* output cũ của chính notebook này"],
+        purpose="Tinh chỉnh DeBERTa-v3-large theo 5 fold để chấm abstract có bằng chứng về claim hay không, cho top 20 của mọi claim, dùng cho Task 1.",
+        outputs=[("labeling/dlrel.jsonl", "điểm của 38.240 cặp: OOF ở train, trung bình 5 mô hình ở test"),
+                 ("labeling/manifest_dlrel.json", "công thức huấn luyện, loss từng fold, sha256"), ("labeling/dlrel_fold*.json", "điểm từng fold, để chạy tiếp")],
+        time="≈ 4 giờ GPU T4 x2",
+        notes="Công thức huấn luyện chốt trước, không dò tham số. Quy tắc nhận nằm ở notebook 26.",
+        config=[("TIME_BUDGET_HOURS", 6.0, "hết giờ thì dừng, giữ các fold đã xong"), ("LIMIT", 0, "> 0: chỉ để thử mã")],
+        show="from climatecheck.labeling.inputs import summary\nsummary(work)"),
+    "26_exp_dlrel_rule": dict(
+        title="26 · Thí nghiệm dlrel: quy tắc nhận", module="climatecheck.rerank.run_dlrel", gpu=False,
+        requires=[SK, "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        inputs=["Output notebook 00, đúng bản đã gắn cho notebook 08", "Output notebook 08 của **phiên D** (v5.10.0)", "Output lượt một của notebook 22 (`rel27_pairs.json`)",
+                "Output cuối của notebook 23 (`labeling/rel27.jsonl`) và notebook 25 (`labeling/dlrel.jsonl`)"],
+        purpose="Thêm điểm của notebook 25 vào ranker của `rel27`, học lại và so với `rel27` theo quy tắc đã đăng ký.",
+        outputs=[("submissions/rel27_ranking.json", "chỉ khi ĐẠT: thứ hạng mới của train (OOF) và test, cùng định dạng với notebook 22"),
+                 ("submissions-<RUN_ID>.zip", "manifest, top 10 OOF và log; không có ZIP nộp bài")],
+        time="≈ 1 giờ CPU",
+        notes="Hai dòng MỐC phải ghi KHỚP. Kết luận ở dòng **QUY TẮC DLREL**, CI 95%. Không dùng GPU.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 10.0, "")],
+        show="from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.run_dlrel import summary\nsummary(work)\nsubmission_table(work)"),
+    "27_exp_srn27_score": dict(
+        title="27 · Thí nghiệm srn27: chấm điểm", module="climatecheck.labeling.rel_srn_large", gpu=True,
+        requires=["pyarrow>=14"], data=[*(n for n in LABELING_DATA if "t2_q9" not in n), "climatecheck/rerank/stages/rel_gate.py"],
+        inputs=["Output notebook 00, đúng bản đã gắn cho notebook 08", "Output lượt một của notebook 22 (`rel27_pairs.json`)", "Output notebook 17 (`labeling/q27c.jsonl`)",
+                "*(khi chạy tiếp)* output cũ của chính notebook này"],
+        purpose="Chấm xác suất S/R/NEI cho top 15 của mọi claim train bằng Qwen3.6-27B (4-bit, llama.cpp), làm feature cho Task 1.",
+        outputs=[("labeling/srn27.jsonl", "xác suất của tới 20.389 cặp train chưa có trong `q27c`"),
+                 ("labeling/manifest_srn27.json", "mô hình, điều kiện hợp lệ, danh sách claim đã chấm đủ, sha256")],
+        time="≈ 9,5 giờ GPU T4 x2, chia được nhiều phiên",
+        notes="Hết giờ thì notebook dừng sạch; gắn output làm Input và chạy lại để chấm tiếp.",
+        config=[("TIME_BUDGET_HOURS", 4.8, "hết giờ thì dừng, giữ phần đã chấm"), ("WORKERS", 4, "số cặp chấm song song"), ("LIMIT", 0, "> 0: chỉ để thử mã, số claim")],
+        show="from climatecheck.labeling.inputs import summary\nsummary(work)"),
+    "28_exp_final_cpu": dict(
+        title="28 · Gói nộp cho thứ hạng đã chọn, bằng CPU", module="climatecheck.rerank.run_final_cpu", gpu=False,
+        requires=[HF, SK, "sentencepiece>=0.2,<1", "protobuf>=3.20", "faiss-cpu>=1.9,<2", "pyarrow>=14", "lightgbm>=4,<5", "pandas>=2"],
+        inputs=[RERANK_INPUTS[0], "Output notebook 24 (`cc27-cache` và `v5_store/features.parquet`), thay cho output notebook 08; chỉ gắn **một** bản cache",
+                "Output notebook 17 (`labeling/q27c.jsonl`) và notebook 18 (`labeling/dlft.jsonl`)",
+                "Output nửa B của notebook 23 (`labeling/q27c_rel27.jsonl`) và notebook 26 (`rel27_ranking.json`)"],
+        purpose="Như notebook 24, cho thứ hạng của notebook 26 (`dlrel`), và không cần GPU: các nhánh truy hồi được dựng lại từ bảng feature, điểm mô hình lấy từ cache.",
+        outputs=[("submissions-<RUN_ID>.zip", "gói tải về: ZIP nộp bài của `final_dlrel` và các mốc, manifest, dự đoán OOF, log")],
+        time="≈ 2 giờ CPU",
+        notes="Chỉ chạy khi notebook 26 ghi ĐẠT. Kết luận ở dòng **QUY TẮC FINAL_DLREL**, chỉ có giá trị khi mốc `final_full` KHỚP phiên F và pool dựng lại TRÙNG lượt trước.",
+        config=[("POOL_EXPERIMENT", "E4", "pool đã đăng ký, không đổi"), ("TIME_BUDGET_HOURS", 9.0, "")],
+        preflight=True, show="conclusion"),
 }
 SHOW = {"branches": "from climatecheck.common.launch import branch_table\nbranch_table(work)",
         "verdict": "from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.session import verdict\nverdict(work)\nsubmission_table(work)",
@@ -359,7 +503,7 @@ def cell(kind, text, **metadata):
 
 def build(name, nb):
     before = nb.get("before", ())  # (module chạy trước, tên biến cấu hình của nó)
-    files = needed_files(nb["module"], *before[:1])
+    files = sorted({*needed_files(nb["module"], *before[:1]), *(SOURCE / name for name in nb.get("data", ()))})
     remote = [f"{REMOTE}/{p.relative_to(SOURCE).as_posix()}" for p in files]
     folders = sorted({r.rsplit("/", 1)[0] for r in remote})
     hidden = {"jupyter": {"source_hidden": True}, "_kg_hide-input": True, "_kg_hide-output": True}

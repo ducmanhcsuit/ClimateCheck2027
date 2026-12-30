@@ -1,6 +1,6 @@
 # Notebook V5
 
-Mười bảy notebook độc lập (chín của pipeline, tám thí nghiệm riêng 09–16), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
+Hai mươi tám notebook độc lập (chín của pipeline, mười chín lượt riêng 09–27), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
 
 | Notebook | Việc | Input cần gắn | Máy |
 |---|---|---|---|
@@ -21,13 +21,25 @@ Mười bảy notebook độc lập (chín của pipeline, tám thí nghiệm ri
 | [`14_exp_full_seed`](14_exp_full_seed.ipynb) | Thí nghiệm `full_seed`: lặp lại mức tăng của `mlft_full` với hai seed tinh chỉnh khác, chỉ kiểm tra độ ổn định | 00–06, một output `08` của phiên D | GPU |
 | [`15_exp_source_ablation`](15_exp_source_ablation.ipynb) | Thí nghiệm `src_*`: bỏ tín hiệu từ vựng, dense, claim gốc hoặc bản dịch khỏi `mlft_full`, chỉ để viết paper | 00, output `08` của phiên D | CPU |
 | [`16_exp_factorial`](16_exp_factorial.ipynb) | Thí nghiệm `fac_*`: 16 tổ hợp bật tắt bốn họ cross-encoder trong `mlft_full`, chỉ để viết paper | 00, output `08` của phiên D | CPU |
+| [`17_exp_t2_llm_large`](17_exp_t2_llm_large.ipynb) | Thí nghiệm `q27c`: Qwen3.6-27B chấm lại các cặp của bộ gán nhãn Task 2, chỉ xuất xác suất | 00 | GPU |
+| [`18_exp_t2_nli_large`](18_exp_t2_nli_large.ipynb) | Thí nghiệm `dlft`: tinh chỉnh DeBERTa-v3-large theo 5 fold làm feature cho Task 2, chỉ xuất xác suất | 00 | GPU |
+| [`19_exp_mlft_neg`](19_exp_mlft_neg.ipynb) | Thí nghiệm `mlft_neg`: tinh chỉnh MiniLM với negative lấy ở vùng hạng sâu hoặc ở đầu danh sách | 00–06, 08 (phiên D) | GPU |
+| [`20_exp_open_mt`](20_exp_open_mt.ipynb) | Thí nghiệm `open_mt`: 4 cột MiniLM chấm trên bản dịch của mô hình mở Index-Translate-9B | 00–06, 08 (phiên D) | GPU |
+| [`21_exp_final_t2`](21_exp_final_t2.ipynb) | Lượt `final_t2`: thứ hạng `final_full`, nhãn Task 2 dùng Qwen3.6-27B và DeBERTa-v3-large | 00–06, 08 (phiên D), 17, 18 | GPU |
+| [`22_exp_rel27_rank`](22_exp_rel27_rank.ipynb) | Thí nghiệm `rel27`: lượt một xuất danh sách top 20 của `mlft_full`, lượt hai xếp lại bằng điểm của notebook 23 và áp quy tắc nhận | 00, output `08` của phiên D; lượt hai thêm 22 (lượt một), 23 | CPU |
+| [`23_exp_rel27_score`](23_exp_rel27_score.ipynb) | Thí nghiệm `rel27`: Qwen3.6-27B chấm mức bằng chứng 0–9 cho danh sách đó, có điểm dừng giữa kỳ | 00, 17, 22 (lượt một) | GPU |
+| [`24_exp_final_rel27`](24_exp_final_rel27.ipynb) | Lượt `final_rel27`: thứ hạng do notebook 22 chọn, nhãn Task 2 dùng Qwen3.6-27B | 00–06, 08 (phiên D), 17, 18, 22 (lượt hai), 23 (nửa B) | GPU |
+| [`25_exp_dlrel_score`](25_exp_dlrel_score.ipynb) | Thí nghiệm `dlrel`: tinh chỉnh DeBERTa-v3-large để chấm mức liên quan cho top 20 (Task 1) | 00, 08 (phiên D), 22 (lượt một) | GPU |
+| [`26_exp_dlrel_rule`](26_exp_dlrel_rule.ipynb) | Thí nghiệm `dlrel`: thêm điểm đó vào ranker của `rel27` và áp quy tắc nhận | 00, 08 (phiên D), 22 (lượt một), 23, 25 | CPU |
+| [`27_exp_srn27_score`](27_exp_srn27_score.ipynb) | Thí nghiệm `srn27`: xác suất S/R/NEI của Qwen3.6-27B cho top 15 của claim train (Task 1) | 00, 17, 22 (lượt một) | GPU |
+| [`28_exp_final_cpu`](28_exp_final_cpu.ipynb) | Gói nộp cho thứ hạng của notebook 26 (`final_dlrel`), không cần GPU: truy hồi dựng lại từ bảng feature, điểm lấy từ cache | 00–06, 17, 18, 23 (nửa B), 24, 26 | CPU |
 
 Hướng dẫn chạy từng bước: [`docs/experiments/v5_notebooks.md`](../docs/experiments/v5_notebooks.md).
 
 **Không sửa mã trong notebook.** Sửa ở `src/climatecheck/`, rồi sinh lại:
 
 ```bash
-python scripts/build_notebooks.py          # ghi lại cả 17 notebook
+python scripts/build_notebooks.py          # ghi lại mọi notebook
 python scripts/build_notebooks.py --check  # chỉ kiểm tra notebook có khớp mã nguồn
 ```
 

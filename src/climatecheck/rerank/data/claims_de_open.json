@@ -1,0 +1,3835 @@
+{
+"translator": "IndexTeam/Index-Translate-9B, GGUF Q4_K_M, llama.cpp b13707, giải mã tham lam",
+"model_sha256": "9cc6758b0007f4cbf42ea3400768cbff91ae74ef8d640e467158348426d33713",
+"prompt": "请将以下德语文本翻译为英语，直接输出翻译结果，不要进行任何解释。\n\n{claim}",
+"translated": "2026-12-28",
+"fallback_nllb": [],
+"source_key": "0b3d866c03b2fc69f830ca4657e86fd9b7e393a9fd75520b82cddcac2abc068c",
+"texts_key": "af5f4090b6848926dbb2154e904f9d166b7ced984c903fb033ffb9972c1539d7",
+"texts": [
+[
+"cc27_0001",
+"Plutonium in the teeth of every child in Britain, due to leaks."
+],
+[
+"cc27_0002",
+"Lowering speed limits could reduce our carbon footprint #TrafficSafety #ClimateProtection"
+],
+[
+"cc27_0003",
+"Did you know that there was a significant warming phase from 1970 to 1998?"
+],
+[
+"cc27_0004",
+"It seems like the Earth is getting hotter and hotter. #ClimateChange"
+],
+[
+"cc27_0005",
+"Whoa, did you know that in South Australia, they pay for the most expensive electricity in the entire world? 🤯 Just saying—maybe it’s really time to think about energy efficiency..."
+],
+[
+"cc27_0006",
+"The dramatic changes in Earth's climate over millions of years were not caused by gases such as carbon dioxide."
+],
+[
+"cc27_0007",
+"The IPCC says that it’s basically a done deal: humans are the main cause of global warming. This isn’t just some random opinion—it’s based on years of rigorous scientific research. #ClimateChange #Science"
+],
+[
+"cc27_0008",
+"The per capita emissions of the richest 10% must be about ten times lower by 2030 for the world to stay on track for a warming of only 1.5°C."
+],
+[
+"cc27_0009",
+"As it turns out, the connection between CO2 and rising temperatures might not be as straightforward as we thought. More research is needed! #ClimateResearch #ScienceNews"
+],
+[
+"cc27_0010",
+"If you don't live vegan, you're not doing the single most important thing you can do as an individual for the environment."
+],
+[
+"cc27_0011",
+"There is no absolute decoupling."
+],
+[
+"cc27_0012",
+"Education is a climate solution approach."
+],
+[
+"cc27_0013",
+"Methane, the gas released from melting permafrost in the Arctic, could be a bigger problem for climate change than previously thought. #ClimateCrisis #Arctic"
+],
+[
+"cc27_0014",
+"The ozone layer acts like a protective shield, blocking harmful UV radiation that can damage our skin and eyes. #OzoneLayer #ClimateChange"
+],
+[
+"cc27_0015",
+"Every pipeline that isn't built means less warming and less acidification of the oceans."
+],
+[
+"cc27_0016",
+"🤯 Without carbon dioxide, there would be no life on Earth. #ClimateChange #ScienceFacts"
+],
+[
+"cc27_0017",
+"Until 1882, more than half of the cumulative global carbon emissions came from the United Kingdom alone."
+],
+[
+"cc27_0018",
+"The Great Barrier Reef, one of the world's most famous natural wonders, is shrinking."
+],
+[
+"cc27_0019",
+"You might be surprised to learn that the entire climate debate is based on a minuscule energy imbalance—of just under 1 Wm−2 per square meter!"
+],
+[
+"cc27_0020",
+"It's no wonder that the insane heat this summer has led to massive wildfires."
+],
+[
+"cc27_0021",
+"The average temperature in the Arctic has been rising rapidly for years. #ClimateChange #Arctic"
+],
+[
+"cc27_0022",
+"In the past, scientists believed that global warming had reached its peak in the late 1990s. However, new findings suggest that this is no longer the case. #Climate #Science"
+],
+[
+"cc27_0023",
+"Black soil reduces greenhouse gas emissions into the atmosphere."
+],
+[
+"cc27_0024",
+"The export of liquid hydrogen produced from coal could, in the long term, entrench a new fossil fuel industry."
+],
+[
+"cc27_0025",
+"Unusually high temperatures have pushed the ice further from the coast than ever before #SeaLevelRise #ArcticMelting"
+],
+[
+"cc27_0026",
+"252 million years ago, a massive extinction event triggered by carbon-driven global warming led to the extinction of 97% of life on Earth."
+],
+[
+"cc27_0027",
+"New research shows that human activity remains the main driver of climate change, even when accounting for natural weather patterns like El Niño and La Niña. It's time for us to act! #ClimateAction #ClimateChange"
+],
+[
+"cc27_0028",
+"Did you know that satellites can be used to map the Earth's surface relief? By measuring fluctuations in gravity, satellite gravimetry can provide us with information about the amount of mass located beneath the surface. #Geosciences #Technology"
+],
+[
+"cc27_0029",
+"We can remove CO2 from the air using carbon capture and storage technologies."
+],
+[
+"cc27_0030",
+"A study suggests that rising carbon dioxide levels worldwide have contributed to increased food production. #Science #Agriculture"
+],
+[
+"cc27_0031",
+"Good news, everyone! The polar bear population is increasing! This is a positive sign for the species' survival."
+],
+[
+"cc27_0032",
+"New research findings from NASA show that Antarctica is actually gaining land ice!"
+],
+[
+"cc27_0033",
+"Did you know that there are vast areas in the middle of the ocean where there is very little oxygen left? Scientists call them oxygen minimum zones."
+],
+[
+"cc27_0034",
+"Microwaves can actually heat things at the molecular level."
+],
+[
+"cc27_0035",
+"According to scientists, the Little Ice Age is officially over. This means that the Earth's climate is warming, and we must be aware of the consequences. #globalwarming"
+],
+[
+"cc27_0036",
+"If we can reduce our carbon footprint and then develop technologies for carbon capture, such as DAC, we can solve all the problems we have caused."
+],
+[
+"cc27_0037",
+"Bitcoin is actually driving a green energy revolution."
+],
+[
+"cc27_0038",
+"A warmer ocean means that more moisture rises, leading to changes in weather patterns."
+],
+[
+"cc27_0039",
+"Extreme events such as wildfires, droughts, and heatwaves are occurring more frequently in North America due to climate change."
+],
+[
+"cc27_0040",
+"The sea ice in Antarctica continues to melt, leading to a rising sea level that has enormous impacts on the environment #ClimateChange #Antarctica"
+],
+[
+"cc27_0041",
+"Who would have thought that fewer volcanoes could mean a hotter planet? #ClimateChange #Volcanoes"
+],
+[
+"cc27_0042",
+"The CRU database has the highest number of measurement stations for precipitation data in Africa."
+],
+[
+"cc27_0043",
+"Don't be fooled by the distance: What happens in the Arctic matters to everyone. It's connected to the health of our planet. #ArcticChange #WeAreAllConnected"
+],
+[
+"cc27_0044",
+"Apparently, there is still no concrete evidence that the greenhouse effect actually causes global warming. 🤔"
+],
+[
+"cc27_0045",
+"Plants absorb oxygen to perform basic cellular functions."
+],
+[
+"cc27_0046",
+"Did you know? The U.S. has been a global leader in reducing carbon pollution over the past few years. That’s a huge step in the right direction for our planet! #ClimateChange #Progress"
+],
+[
+"cc27_0047",
+"This isn't just Australia's problem. To save the Great Barrier Reef, we need a global agreement to reduce emissions. We're all in this together. #ClimateChange #GlobalEffort"
+],
+[
+"cc27_0048",
+"Whoa, did you know that the last time the PDO shifted into a cool phase, the global temperature was 0.4 degrees Celsius lower than it is today? That’s pretty wild! #ClimateChange #PDO"
+],
+[
+"cc27_0049",
+"Recycling food waste to fertilize marginal soils can sequester large amounts of carbon from the atmosphere."
+],
+[
+"cc27_0050",
+"Did you know that global warming didn't even exist during the Industrial Revolution?"
+],
+[
+"cc27_0051",
+"Scientists are puzzled by the rapid rise in temperatures in the Arctic. #ClimateAction #Arctic"
+],
+[
+"cc27_0052",
+"Our goals must shift away from GDP growth toward prioritizing basic needs and reducing inequality."
+],
+[
+"cc27_0053",
+"Did you know that the air we're currently breathing is composed of more than 385 millionths carbon dioxide?"
+],
+[
+"cc27_0054",
+"Did you know that sea levels don’t actually rise when an iceberg melts?🤯 That’s because the ice was already displacing water when it was still an iceberg. #ScienceFacts #OceanFacts"
+],
+[
+"cc27_0055",
+"Global warming is making Alaska hotter, and that's not good news."
+],
+[
+"cc27_0056",
+"A recent study has found that global temperatures have not risen over the past 58 years. #ClimateScience #EarthSystem"
+],
+[
+"cc27_0057",
+"These days, we see record high temperatures more often than record low temperatures. 🤔 #ClimateChange"
+],
+[
+"cc27_0058",
+"New research findings suggest that adjusting climate models to past changes actually amplifies the warming trend in the long term. #ClimateResearch #ClimateModeling"
+],
+[
+"cc27_0059",
+"Not having children is the best thing you can do to reduce your carbon footprint."
+],
+[
+"cc27_0060",
+"More trees can: (2) Save lives by reducing heat in cities"
+],
+[
+"cc27_0061",
+"Whoa! Did you know that Greenland, West Antarctica, and a huge part of East Antarctica used to be ice-free? That’s insane! #ClimateChange #EarthHistory"
+],
+[
+"cc27_0062",
+"It's seriously wild when you think about how the entire planet is struggling with rising sea levels. #ClimateCrisis"
+],
+[
+"cc27_0063",
+"Every increase in economic activity leads to higher energy consumption."
+],
+[
+"cc27_0064",
+"Organic farming can sequester large amounts of carbon from the atmosphere by building up organic matter in the soil."
+],
+[
+"cc27_0065",
+"Climate change is real, not a conspiracy theory. The science on this is pretty clear."
+],
+[
+"cc27_0066",
+"The Clean Power Plan will reduce U.S. emissions by at least 68% compared to 2012 levels."
+],
+[
+"cc27_0067",
+"It seems that a natural cycle, rather than human activity alone, could have caused a significant portion of the warming we observed in the late 20th century. #ClimateData #Science"
+],
+[
+"cc27_0068",
+"A direct way to achieve carbon sequestration is by planting trees."
+],
+[
+"cc27_0069",
+"Global warming has negative effects on plant health."
+],
+[
+"cc27_0070",
+"New research findings suggest that the IPCC may have overestimated the future temperature rise."
+],
+[
+"cc27_0071",
+"New climate research suggests that some measures based on older predictions may not be the best path forward. It's time to adapt! #ClimateAction #Future"
+],
+[
+"cc27_0072",
+"Wow, it seems like the NOAA uses complex models to twist climate data to fit their theories about global warming. 🤔"
+],
+[
+"cc27_0073",
+"Trees are like the natural air purifiers of the environment! They absorb CO2 from the air!"
+],
+[
+"cc27_0074",
+"The longer we wait to tackle climate change, the more expensive it will become."
+],
+[
+"cc27_0075",
+"If we don't take action against climate change, it will lead to a future where pandemics become the norm. #ClimateChangeIsReal #ActNow"
+],
+[
+"cc27_0076",
+"Did you know that temperature data from the Great Lakes isn't included in global temperature records? This helps ensure the accuracy of these records, even with regional variations."
+],
+[
+"cc27_0077",
+"California's commitment to solar energy is paying off. The state generates more solar power than any other. #SolarPower #CleanEnergyFuture"
+],
+[
+"cc27_0078",
+"There is actually some good data showing that sea levels are not rising as quickly as we thought."
+],
+[
+"cc27_0079",
+"The CO2 emissions of an electric car are only 50% lower than those of a car with an internal combustion engine."
+],
+[
+"cc27_0080",
+"Research suggests that the Obama administration's Clean Power Plan would have had only a limited impact on carbon emissions. #ClimateChange #Sustainability"
+],
+[
+"cc27_0081",
+"There is no evidence for human-caused global warming, and it is also not something we need to worry about in the future."
+],
+[
+"cc27_0082",
+"New data suggest that the Earth is warming more slowly than predicted by some climate models."
+],
+[
+"cc27_0083",
+"The combustion of bioenergy accelerates climate change."
+],
+[
+"cc27_0084",
+"As it turns out, species that can easily adapt to different environments are often the ones that can survive in the most diverse places. Interesting, isn't it?"
+],
+[
+"cc27_0085",
+"The Earth is now 1 degree Celsius hotter than it was before industrialization."
+],
+[
+"cc27_0086",
+"Ugh! Some scientists say that if we keep going down this path, Earth could end up like Venus: scorching hot and with acid rain. Not great prospects for our planet."
+],
+[
+"cc27_0087",
+"Did you know that most glaciers are shrinking? That’s not good news for the millions of people who rely on them as a water source. #WaterSecurity #ClimateAction"
+],
+[
+"cc27_0088",
+"Scientists predict that the central Arctic will be ice-free in the near future. 😳 #ClimateChange #Arctic"
+],
+[
+"cc27_0089",
+"The science is clear: We cannot continue to burn coal, oil, and gas if we want to avoid the worst impacts of the climate crisis."
+],
+[
+"cc27_0090",
+"The wildfires in California are getting out of control. We need a better solution."
+],
+[
+"cc27_0091",
+"Scientists are predicting temperature changes of up to 10 degrees Fahrenheit in various parts of the world. This is a serious problem that we must pay attention to. #ClimateAction"
+],
+[
+"cc27_0092",
+"It's important to keep in mind that while there is a clear trend of climate change, individual weather events can be genuinely dramatic and unpredictable."
+],
+[
+"cc27_0093",
+"Veganism concerns the well-being of non-human animals."
+],
+[
+"cc27_0094",
+"The search engine it's based on (Bing) has solar-powered servers."
+],
+[
+"cc27_0095",
+"Germany is expanding its renewable energy capacity, but it's also burning more coal 🤔"
+],
+[
+"cc27_0096",
+"Did you know that by burning fossil fuels, we're essentially controlling the Earth's temperature? The CO2 we emit is causing massive changes in the climate."
+],
+[
+"cc27_0097",
+"Did you know that methane is a much more potent greenhouse gas than CO2? #ClimateChange #GreenhouseGases"
+],
+[
+"cc27_0098",
+"We're not 100% sure if 2016 was truly the hottest year since records began #ClimateChange #GlobalWarming"
+],
+[
+"cc27_0099",
+"CO2 is heating up our planet. This is a serious problem and means that we must take decisive action against climate change."
+],
+[
+"cc27_0100",
+"Apparently, the whole “global warming” thing just didn’t catch on, so they renamed it “climate change.” I guess it was just too cold for “global warming” to still make sense! 🤔"
+],
+[
+"cc27_0101",
+"It's not just about how much the sun shines, but also about the clouds! ☁️ The sun can regulate Earth's temperature by influencing cloud formation. #Earth #Science #Environment"
+],
+[
+"cc27_0102",
+"The glaciers in Greenland and Antarctica are melting at an alarming rate, which is a clear sign that global warming is occurring."
+],
+[
+"cc27_0103",
+"In summary: Recycling an entire ton of paper doesn't even come close to the positive environmental impact that switching to a #vegan diet would have."
+],
+[
+"cc27_0104",
+"The soil is one of the largest carbon sinks on Earth."
+],
+[
+"cc27_0105",
+"We talk a lot about CO2 emissions, but the acidification of our oceans is also a serious problem. It's time to look at the whole picture! #OceanAcidification #ClimateAction"
+],
+[
+"cc27_0106",
+"New research findings suggest that the CO2 content may not be the main driver of rising temperatures."
+],
+[
+"cc27_0107",
+"The Arctic is melting faster than ever, and since October, there have been record-low ice conditions. #SaveTheArctic #ClimateAction"
+],
+[
+"cc27_0108",
+"New research findings show that the average rate of global sea-level rise decreased by 40% over the past century. #ClimateScience #SeaLevelRise"
+],
+[
+"cc27_0109",
+"The extent of warming caused by human-made carbon dioxide emissions is a major misconception in climate science. #ClimateChange #ClimateScience #Misinformation"
+],
+[
+"cc27_0110",
+"The Massive Ordnance Air Blast is capable of releasing toxic radiation on a global scale into the atmosphere."
+],
+[
+"cc27_0111",
+"Wait a minute... Scientists say that the Earth isn't warming as quickly as some models had predicted."
+],
+[
+"cc27_0112",
+"Eating less meat is almost always better than eating sustainable meat when it comes to reducing your carbon footprint."
+],
+[
+"cc27_0113",
+"With the amount of land you need to feed one person beef, you could feed 21 people cabbage."
+],
+[
+"cc27_0114",
+"According to the latest research, we have seen neither glacial melting nor a rise in sea levels since 1995."
+],
+[
+"cc27_0115",
+"Adding biochar to the soil increases the fertility of cultivated areas."
+],
+[
+"cc27_0116",
+"The permafrost is thawing, releasing greenhouse gases into the atmosphere."
+],
+[
+"cc27_0117",
+"Just as a reminder: Sea-level rise is indeed happening, but it is a slow and steady increase of about 2.5 cm per decade. However, it is something we need to keep an eye on."
+],
+[
+"cc27_0118",
+"Did you know that the water in the Arctic absorbs more sunlight when the ice melts, causing the region to warm up? 🌎 #ClimateScience"
+],
+[
+"cc27_0119",
+"Scientists agree: The rise in CO2 levels in our atmosphere is caused by human activities #ClimateChange #Science"
+],
+[
+"cc27_0120",
+"Despite global warming, polar bear populations have grown! #ClimateData #PolarBearPopulation"
+],
+[
+"cc27_0121",
+"The Carbicrete process avoids the greenhouse gas emissions associated with cement production."
+],
+[
+"cc27_0122",
+"Scientists say we might need to adjust our understanding of how severe the climate change could become. It seems clouds are more complicated than we thought! #ClimateChange #Science"
+],
+[
+"cc27_0123",
+"Scientists say that sea levels could rise twice as much by the end of the century as previously thought. We need to take action against climate change NOW! #GlobalWarming #Ocean"
+],
+[
+"cc27_0124",
+"The IPCC, the leading international body for assessing climate change, stated in 1990 that the Antarctic ice sheets were stable. #ClimateResearch #Antarctica"
+],
+[
+"cc27_0125",
+"This isn't just a gut feeling—it's science: Over 97% of climate scientists agree that humans are causing climate change."
+],
+[
+"cc27_0126",
+"Wait a minute. CO2 doesn't cause warming. #ClimateResearch #Debate"
+],
+[
+"cc27_0127",
+"Scientists are investigating whether humans can drain energy from one another—inspired by a study showing that algae do exactly the same to plants. #Energy #Biotechnology"
+],
+[
+"cc27_0128",
+"Climate change is causing heatwaves to become more frequent and extreme."
+],
+[
+"cc27_0129",
+"Scientists are now saying that sea-level rise could be far more dramatic than we thought, due to melting ice walls that might further accelerate the rise. 🌊 #ClimateResearch"
+],
+[
+"cc27_0130",
+"CO2 is the main cause of global warming."
+],
+[
+"cc27_0131",
+"Even Pluto has seasons!"
+],
+[
+"cc27_0132",
+"Interesting article: It claims that there is no evidence that human CO2 emissions are driving global warming."
+],
+[
+"cc27_0133",
+"The combustion of bioenergy increases air pollution."
+],
+[
+"cc27_0134",
+"Recent research findings indicate that the increase in solar activity during the past century could be a significant factor in climate change #ClimateProtection #ScienceNews"
+],
+[
+"cc27_0135",
+"As individuals, every action or inaction of ours in the fight against climate change can make a difference."
+],
+[
+"cc27_0136",
+"Solar cycles influence the Earth's climate."
+],
+[
+"cc27_0137",
+"Several studies have concluded that humans are the dominant cause of climate change."
+],
+[
+"cc27_0138",
+"Electric vehicles + a clean power grid = climate-friendly travel."
+],
+[
+"cc27_0139",
+"Climate change is not just some problem in the distant future—it is already causing real issues around the world."
+],
+[
+"cc27_0140",
+"The Earth is being destroyed by floods."
+],
+[
+"cc27_0141",
+"The costs of inaction on air pollution are staggering: at least 34,000 lives are lost every year. We must act now. #Health #Environment"
+],
+[
+"cc27_0142",
+"Interesting fact: The directly observable greenhouse effect is consistent with the second law of thermodynamics. #ClimateChangeIsReal"
+],
+[
+"cc27_0143",
+"Jupiter's weather is driven by a massive internal heat source. #Jupiter #SpaceFacts #Climate"
+],
+[
+"cc27_0144",
+"Climate change isn't just about things returning to normal after a cold spell. It's a massive transformation of Earth's climate system, and we're seeing its effects everywhere."
+],
+[
+"cc27_0145",
+"CO2 taxes stop the emissions of over 30 gigatons that we release every year."
+],
+[
+"cc27_0146",
+"Some climate economists argue that human influence on the climate isn't just a bad thing—it could actually have some positive aspects too. Interesting, right? #ClimateEconomics #ClimateAction"
+],
+[
+"cc27_0147",
+"The rising temperatures of our oceans are affecting the glaciers in Greenland and Antarctica."
+],
+[
+"cc27_0148",
+"Photosynthesis plays a larger role in global warming than we thought. #ClimateAction #ScienceNews"
+],
+[
+"cc27_0149",
+"Climate change is not just an environmental issue. It can also have serious social and political consequences."
+],
+[
+"cc27_0150",
+"Some people claim that greenhouse gases cause global warming, but apparently there's still no proof for that. 🤔"
+],
+[
+"cc27_0151",
+"As it turns out, a rise in temperatures can lead to the release of CO2 into the atmosphere."
+],
+[
+"cc27_0152",
+"If you scrap your current car, you'll save a few tons *per year*."
+],
+[
+"cc27_0153",
+"The movement of dust due to wind action is a key element of the climate on Mars."
+],
+[
+"cc27_0154",
+"A #tree can absorb 48 pounds of carbon dioxide per year."
+],
+[
+"cc27_0155",
+"The movement of water between the ocean surface and deep layers creates fluctuations in our climate that can last for years, or even centuries! #Oceanography #ClimateResearch"
+],
+[
+"cc27_0156",
+"A heatwave in the middle of winter? That’s totally insane! Apparently, this could be a sign that the polar vortex is weakening. #ClimateChange #WeatherWhims"
+],
+[
+"cc27_0157",
+"Living vegan doesn't necessarily reduce one's carbon footprint."
+],
+[
+"cc27_0158",
+"We must urgently reduce greenhouse gas emissions to protect the remaining vulnerable global ecosystems."
+],
+[
+"cc27_0159",
+"\"Natural gas\" is considered cleaner than coal and oil."
+],
+[
+"cc27_0160",
+"Scientists say that the Earth's climate was warmer 1,000 years ago. #ClimateChange #History"
+],
+[
+"cc27_0161",
+"New research shows that a significant rise in sea levels is predicted for the next 10 years. We must raise awareness about this! #SeaLevelRise #ClimateScience"
+],
+[
+"cc27_0162",
+"The Greenland ice sheet is losing ice, but not everywhere. 🌊 #ClimateAction"
+],
+[
+"cc27_0163",
+"Climate change occurs in sudden jumps, but these are merely natural fluctuations that superimpose themselves on a steady warming trend."
+],
+[
+"cc27_0164",
+"A recent survey found that about half of the participants believed that climate change could lead to our extinction."
+],
+[
+"cc27_0165",
+"Climate justice is anti-racist justice."
+],
+[
+"cc27_0166",
+"Due to their energy-intensive processes, the production of plastics generates enormous amounts of greenhouse gas emissions."
+],
+[
+"cc27_0167",
+"A new study claims that hundreds of studies have proven that global warming is a hoax #ClimateChange #Science"
+],
+[
+"cc27_0168",
+"Interesting fact: Between 1940 and 1976, the Earth actually got *cooler*, even though CO2 levels were rising."
+],
+[
+"cc27_0169",
+"Every building that is constructed to consume less energy (or ideally, none at all) means less warming."
+],
+[
+"cc27_0170",
+"As the planet warms, \"methane hydrate\" could be released, further intensifying climate change."
+],
+[
+"cc27_0171",
+"The carbon dioxide produced continues to pollute our air and raises concerns about climate change."
+],
+[
+"cc27_0172",
+"As it turns out, the rising temperatures in the Arctic during winter aren't caused by heat coming from the ocean. 🤔"
+],
+[
+"cc27_0173",
+"Volcanoes emit FAR more CO2 than we thought"
+],
+[
+"cc27_0174",
+"Fossil fuels are expected to continue to cover a large portion of the world's energy demand for decades to come."
+],
+[
+"cc27_0175",
+"The IPCC has just removed the \"Hockey Stick\" graph from its reports. This is a big deal, but the science behind it remains solid. #ClimateChange #ClimateAction"
+],
+[
+"cc27_0176",
+"According to scientists, the Pacific Decadal Oscillation is a significant factor in climate change."
+],
+[
+"cc27_0177",
+"Puerto Rico's climate protection pledge includes halving its CO2 footprint."
+],
+[
+"cc27_0178",
+"Scientists say that CO2 levels are as high as they have ever been – higher than at any point in millions of years."
+],
+[
+"cc27_0179",
+"Climate change does not make natural disasters worse."
+],
+[
+"cc27_0180",
+"Think about it: The Earth has *never* been 2 degrees warmer than it was before industrialization."
+],
+[
+"cc27_0181",
+"Interesting fact: If we lose weather stations, it could distort our understanding of warming trends. This means we might not get an accurate picture of how the climate is changing. #ClimateScience #DataMakesADifference"
+],
+[
+"cc27_0182",
+"There is a heated debate about climate change: some believe it is entirely caused by humans, while others think it has predominantly natural causes. This affects how we respond to the crisis. #ClimateChange"
+],
+[
+"cc27_0183",
+"We must reduce methane emissions immediately."
+],
+[
+"cc27_0184",
+"The #Arctic is losing ice faster than ever before."
+],
+[
+"cc27_0185",
+"Did you know that a UNESCO World Heritage Site is at risk of damage due to climate change? #ClimateCrisis #ProtectOurPlanet"
+],
+[
+"cc27_0186",
+"The Arctic is a vast carbon sink, storing twice as much carbon as the atmosphere. #ClimateEmergency"
+],
+[
+"cc27_0187",
+"China's Environmental Pollution: The Largest Global Driver of Climate Change"
+],
+[
+"cc27_0188",
+"The guidelines of the IPCC report state that to remain below 1.5 degrees, it is necessary to halve global emissions by 2030."
+],
+[
+"cc27_0189",
+"Some scientists claim that sea levels in Tuvalu are not rising."
+],
+[
+"cc27_0190",
+"You might be surprised to learn that inhaling CO2 is completely harmless."
+],
+[
+"cc27_0191",
+"The SIMTECHE CO2 capture process is an example of a key technology for combating greenhouse gases."
+],
+[
+"cc27_0192",
+"Investments in clean energy are declining."
+],
+[
+"cc27_0193",
+"A huge amount of methane is trapped beneath the permafrost."
+],
+[
+"cc27_0194",
+"Climate change is not driving up the costs of extreme weather damage."
+],
+[
+"cc27_0195",
+"Cement production alone accounts for about 9% of carbon emissions."
+],
+[
+"cc27_0196",
+"Reducing fossil fuel use remains an important way to lower emissions."
+],
+[
+"cc27_0197",
+"The planet has an incredible ability to reuse toxic materials produced by humans."
+],
+[
+"cc27_0198",
+"Scientists have discovered a connection between solar activity and global temperatures. Higher solar activity leads to slightly warmer periods, with the warming effect being more pronounced at the poles."
+],
+[
+"cc27_0199",
+"Apparently, the ice caps are now at record levels, despite predictions of melting."
+],
+[
+"cc27_0200",
+"Whoa, scientists have just retracted the claim that sea levels are rising! What's going on? 🤔 #ClimateChange #SeaLevel"
+],
+[
+"cc27_0201",
+"Less sea ice in the Arctic means warmer ocean water, and that's a huge problem. #ClimateAction"
+],
+[
+"cc27_0202",
+"Not all methane emissions are created equal."
+],
+[
+"cc27_0203",
+"There is debate over whether the increase in greenhouse gases is the main driver of global warming. Some argue that there is insufficient scientific evidence to conclusively prove this connection."
+],
+[
+"cc27_0204",
+"New data show that global sea ice cover has been at record lows since October 2016."
+],
+[
+"cc27_0205",
+"Volcanic activity is linked to melting glaciers in West Antarctica, adding another layer to the climate change puzzle. #ClimateResearch"
+],
+[
+"cc27_0206",
+"Burning the \"waste\" from fossil fuels is NOT #renewableenergy"
+],
+[
+"cc27_0207",
+"New research shows that the Sun's influence on global warming should not be underestimated. It could be just as significant as CO2 emissions. #ClimateChange #Science"
+],
+[
+"cc27_0208",
+"Computer models are just a bunch of calculations that you could also do by hand. #Science #Models #Understanding"
+],
+[
+"cc27_0209",
+"A new report from the Economic Reliability Council of Texas shows that the Clean Power Plan would increase energy costs for Texas residents by 16% by 2030. #Texas #Energy #Economy"
+],
+[
+"cc27_0210",
+"We must quickly curb the loss of habitats and biodiversity."
+],
+[
+"cc27_0211",
+"Recycle, reduce, reuse... close the loop!"
+],
+[
+"cc27_0212",
+"Did you know that Australia has one of the highest species extinction rates in the world? 😥 #WildlifeConservation #LossOfBiodiversity"
+],
+[
+"cc27_0213",
+"Scientists agree: The overwhelming evidence indicates that humans are the main cause of global warming. #ClimateChange #ClimateAction"
+],
+[
+"cc27_0214",
+"While the transition to renewable energy may lead to the loss of some jobs in the fossil fuel industry, it also creates new opportunities in the renewable energy sector. It’s simply a matter of adapting and acquiring new skills! 💡 #RenewableEnergy #GreenJobs"
+],
+[
+"cc27_0215",
+"There is no credible evidence to support the claim that climate change is a hoax."
+],
+[
+"cc27_0216",
+"Scientists say that humans have been messing with the climate for quite some time now. 🤯"
+],
+[
+"cc27_0217",
+"Cardboard is recyclable and biodegradable."
+],
+[
+"cc27_0218",
+"To claim that climate change is a \"data manipulation\" is dangerous and misleading."
+],
+[
+"cc27_0219",
+"The cooling effect of La Niña can indeed be stronger than the warming effect of El Niño."
+],
+[
+"cc27_0220",
+"Apparently, the U.S. Climate Reference Network has not recorded any warming in some regions over the past 14 years."
+],
+[
+"cc27_0221",
+"Just because you see photos doesn't mean sea levels aren't rising. There's a wealth of scientific evidence showing that they are. #ActOnClimateNow"
+],
+[
+"cc27_0222",
+"Scientists have just discovered a HUGE amount of nitrogen that we didn’t even know existed until now! 🤯 #Science #ClimateChange"
+],
+[
+"cc27_0223",
+"Before the 2000s, scientists noticed that massive shelf ice in Antarctica had begun to break apart."
+],
+[
+"cc27_0224",
+"Thanks to sea level measurements that have been monitoring the oceans for over 100 years, we have a long-term record of rising sea levels."
+],
+[
+"cc27_0225",
+"Our global dependence on fossil fuels is the most important thing we must end to halt further climate change."
+],
+[
+"cc27_0226",
+"Climate change is a long-term process. Even if it were entirely caused by humans, it would occur so slowly that we would not witness its full effects during our lifetimes. That is why action is needed NOW."
+],
+[
+"cc27_0227",
+"Some people think we can't tackle climate change because our technology isn't advanced enough to reduce emissions. 🤔 But is that really true?"
+],
+[
+"cc27_0228",
+"Scientists say that we are not yet able to determine exactly how much of the climate damage is caused by greenhouse gases. #ClimateResearch #ClimateProtection"
+],
+[
+"cc27_0229",
+"We should leave the remaining fossil fuel reserves in the ground."
+],
+[
+"cc27_0230",
+"A large portion of the methane increase in the late 20th century did not come from cows and rice paddies."
+],
+[
+"cc27_0231",
+"CO2 is a natural component of our atmosphere, but its concentration is changing. Scientists are working to understand the long-term effects of these changes on our planet."
+],
+[
+"cc27_0232",
+"The temperature rise occurred in the second half of the 20th century and coincided with increasing industrial CO2 emissions. #ClimateChange #GlobalWarming"
+],
+[
+"cc27_0233",
+"Reducing energy demand is a very important step in combating climate change."
+],
+[
+"cc27_0234",
+"Did you know that the Amazon rainforest is at risk of turning into a savanna due to climate change? #SaveTheAmazon #ClimateEmergency"
+],
+[
+"cc27_0235",
+"I just learned that 1934 was the warmest year since record-keeping began in the U.S. This once again shows that we’re already fully feeling the effects of climate change. #ClimateEmergency"
+],
+[
+"cc27_0236",
+"Scientists can now model how likely events in this super-hot world are compared to the past."
+],
+[
+"cc27_0237",
+"Scientists have discovered a fuel that's far more powerful than gasoline, but guess what? One company is set to be the big winner! 💰 Is this good news or bad news? I'm not sure yet, but it definitely sounds like something worth keeping an eye on."
+],
+[
+"cc27_0238",
+"Switching to a plant-based diet is a really effective thing that we as individuals can do to reduce our collective impact on the climate."
+],
+[
+"cc27_0239",
+"The rate of sea-level rise is accelerating, and future projections are based on a solid scientific understanding. This is not a matter of opinion, but one of fact. #ClimateScience #OurPlanet"
+],
+[
+"cc27_0240",
+"Did you know that air pollution can damage your lungs and heart, and increase your risk of cancer? Protect yourself and your loved ones. #AirQuality #Health"
+],
+[
+"cc27_0241",
+"While CO2 gets a lot of attention, it's actually water vapor that plays the biggest role in trapping heat in our atmosphere #ClimateProtection #ClimateAwareness"
+],
+[
+"cc27_0242",
+"According to a recent study, there is no correlation between CO2 emissions and temperature changes during our lifetime. #ClimateChange #Science"
+],
+[
+"cc27_0243",
+"Did you know that plants can adapt to CO2 levels in the atmosphere that are almost three times higher than they are today? #ClimateChange #ClimateAction"
+],
+[
+"cc27_0244",
+"Did you know that thousands of plant and animal species disappear every year, never to be seen again? That’s the harsh reality of the biodiversity crisis. #ProtectOurPlanet #SpeciesDiversity"
+],
+[
+"cc27_0245",
+"It's pretty clear: scientists from around the world agree that humans are causing global warming. It's time to act! #ClimateChange #Science"
+],
+[
+"cc27_0246",
+"BTC mining harms the climate and the planet!"
+],
+[
+"cc27_0247",
+"It seems we have officially left the Little Ice Age behind. That is to say, the Earth is warming up again, which is quite interesting considering how much is talked about regarding the climate these days."
+],
+[
+"cc27_0248",
+"Those who switch from a diet predominantly based on red meat to a vegan diet save an average of around 1.5 tonnes per year."
+],
+[
+"cc27_0249",
+"Did you know that greenhouse gases entering the ocean can actually cause holes in the ozone layer? 🤯 #ClimateChange #OzoneLayer"
+],
+[
+"cc27_0250",
+"Up to one-third of the emission reductions required by 2030 to meet the Paris Agreement could be achieved through these natural climate protection measures."
+],
+[
+"cc27_0251",
+"Did you know that the Antarctic continental shelf acts like a giant bottle stop, slowing down the flow of ice from the land into the sea? Pretty wild, right?"
+],
+[
+"cc27_0252",
+"Reducing CO2 in the atmosphere is not a good thing; it would mean the end of life as we know it. #PlanetEarth #ClimateAction"
+],
+[
+"cc27_0253",
+"New data show a slight increase in temperatures, especially at night and during the winter months. 🤔 This might seem counterintuitive at first, but scientists are still investigating the effects."
+],
+[
+"cc27_0254",
+"Water vapor plays a significant role in recent climate change."
+],
+[
+"cc27_0255",
+"New research findings show that polar bear populations are increasing again."
+],
+[
+"cc27_0256",
+"Scientists need even more data to fully understand the effects of clouds and aerosols on our climate. Further research is crucial. #ClimateChange"
+],
+[
+"cc27_0257",
+"New research findings reveal a pattern of skepticism toward climate change in the United States. This is concerning. #ClimateAction #ClimateCrisis"
+],
+[
+"cc27_0258",
+"Burning plastic \"waste\" is dirty, carbon-intensive, and wastes resources."
+],
+[
+"cc27_0259",
+"Apparently, temperatures during the Arctic melting period in the last two years were colder than usual. #ClimateResearch #Arctic"
+],
+[
+"cc27_0260",
+"There's no simple answer when it comes to figuring out how extreme weather events like droughts, hurricanes, and floods are changing around the world🤔 So far, scientists haven't found any clear pattern."
+],
+[
+"cc27_0261",
+"In the North Atlantic, there's a massive \"warming hole,\" like a gigantic ice cube in a warming ocean. #ClimateChange #Oceanography"
+],
+[
+"cc27_0262",
+"The post-war industrial boom led to a significant increase in CO2 emissions #ClimateHistory #Environment"
+],
+[
+"cc27_0263",
+"Canada's climate policy does not provide for reducing the *production* of fossil fuels."
+],
+[
+"cc27_0264",
+"Global warming is a huge issue, but that doesn't mean it's going to be hot all the time here now. Record-breaking cold is still possible."
+],
+[
+"cc27_0265",
+"Contrary to previous assumptions, the pH level of the oceans has not decreased."
+],
+[
+"cc27_0266",
+"Apparently, some scientists claim that global warming isn't real."
+],
+[
+"cc27_0267",
+"Did you know that greenhouse gases have been the main cause of warming since the 1970s?"
+],
+[
+"cc27_0268",
+"Did you know that the planet's average temperature has risen by about 1.62 degrees Fahrenheit since the late 18th century?"
+],
+[
+"cc27_0269",
+"Fossil fuels are destroying our environment."
+],
+[
+"cc27_0270",
+"It's official: The last five years have been the hottest on record. This is a serious problem. We must tackle climate change now. #ClimateCrisis"
+],
+[
+"cc27_0271",
+"Brace yourselves for more cloudbursts! Climate change is making the most intense rainfall events even stronger and more frequent."
+],
+[
+"cc27_0272",
+"The Greenland Ice Sheet is melting, and that's a serious indicator of climate change. #ClimateChange #Glaciers #Greenland"
+],
+[
+"cc27_0273",
+"Global warming is essentially a type of climate change. Think of it this way: climate change is the big picture, and global warming is just one piece of that puzzle. #ClimateChange #GlobalWarming"
+],
+[
+"cc27_0274",
+"A new report shows that the loss of ice mass might not be as bad as we thought! 🧊 #ClimateChange #Glaciers #IceMelting"
+],
+[
+"cc27_0275",
+"Did you know that the coral reefs in the Caribbean have been destroyed over the past 30 to 40 years? That's a huge loss for our oceans!"
+],
+[
+"cc27_0276",
+"You’ve surely heard of the “social costs of carbon” before—basically, how much damage the release of CO2 causes. #ClimateChange #Science #CO2"
+],
+[
+"cc27_0277",
+"It's time to take action against climate change. Denying the reality of rising sea levels only delays the necessary changes we must make. #ClimateCrisis #ActNow"
+],
+[
+"cc27_0278",
+"To combat climate change: Minimize car use."
+],
+[
+"cc27_0279",
+"Did you know that the amount of CO2 in the atmosphere is now at a level not seen in 3 million years?"
+],
+[
+"cc27_0280",
+"Scientists are still trying to determine whether the weather around the world is actually becoming more extreme."
+],
+[
+"cc27_0281",
+"Our planet has undergone some tremendous changes over the course of millions of years!"
+],
+[
+"cc27_0282",
+"A CO2 tax is the fastest way to reduce emissions."
+],
+[
+"cc27_0283",
+"Climate change is affecting the weather in Australia in surprising ways. Droughts occurred during cooler periods, while wet years were recorded during warmer periods."
+],
+[
+"cc27_0284",
+"The Sun's energy output has decreased, while global temperatures have risen."
+],
+[
+"cc27_0285",
+"The world's largest coal port is powered 100% by renewable energy."
+],
+[
+"cc27_0286",
+"Scientists say that the rise in CO2 levels could be partly explained by the oceans releasing CO2 as the planet warms."
+],
+[
+"cc27_0287",
+"Land-use-related area loss associated with degradation reduces the agricultural sector's ability to produce sufficient food for the growing population."
+],
+[
+"cc27_0288",
+"Plant-based foods have a lower environmental impact than even the most environmentally friendly meat products."
+],
+[
+"cc27_0289",
+"Get ready for some seriously icy winters! ❄️ According to scientists, we're only 15 years away from a mini ice age. It's high time to stock up on winter gear! #IcyTemperatures"
+],
+[
+"cc27_0290",
+"Interesting fact: Melting ice doesn't actually warm up the Arctic at all."
+],
+[
+"cc27_0291",
+"Scientists say that not only humans but also the Sun play a significant role in recent climate changes."
+],
+[
+"cc27_0292",
+"Scientists agree that human activities are the main drivers of climate change."
+],
+[
+"cc27_0293",
+"A new claim has emerged that global temperature data is unreliable and being used for manipulation. I'm not sure what to make of it. It feels like a massive attack on the scientific community."
+],
+[
+"cc27_0294",
+"The sea level is rising steadily, and scientists are using physics to predict how much higher it will rise in the future."
+],
+[
+"cc27_0295",
+"The proportion of forest is increasing."
+],
+[
+"cc27_0296",
+"The general temperature trend seems to be continuing to warm up 🌡️ #ClimateTrends #GlobalWarming"
+],
+[
+"cc27_0297",
+"Scientists say it's becoming increasingly difficult to ignore it—human activities are definitively affecting our planet's climate. It's time to act! #GlobalWarming #ClimateEmergency"
+],
+[
+"cc27_0298",
+"There is an international agreement to achieve net-zero emissions by the middle of the century."
+],
+[
+"cc27_0299",
+"It seems some people feel that climate change is getting all the attention, while important issues like education reform are being overlooked."
+],
+[
+"cc27_0300",
+"Fruit trees produce fresh oxygen."
+],
+[
+"cc27_0301",
+"We are destroying precisely the air, land, and water resources that we need to survive."
+],
+[
+"cc27_0302",
+"Think about it: Our economies can adapt to climate change without society collapsing. It's all about making smart decisions. #ClimateSolutions"
+],
+[
+"cc27_0303",
+"As it turns out, the climate change projections were a bit too alarmist. The actual global temperature rise has been somewhat slower than expected."
+],
+[
+"cc27_0304",
+"The Arctic is losing sea ice much faster than the Antarctic is gaining it."
+],
+[
+"cc27_0305",
+"According to calculations, a slight increase in Earth's backradiation could lead to a temporary warming of 1 degree Celsius. This is based on the IPCC's own methods. #ClimateChange #GlobalWarming"
+],
+[
+"cc27_0306",
+"Experts say that summer ice in the Arctic could disappear within a decade."
+],
+[
+"cc27_0307",
+"Did you know that switching to renewable energy can help reduce our dependence on fossil fuels and combat climate change? #GoGreen #RenewableEnergy"
+],
+[
+"cc27_0308",
+"Someone who becomes a vegetarian would save a portion of their annual greenhouse gas emissions through their dietary habits."
+],
+[
+"cc27_0309",
+"More resources significantly contribute to strengthening food security."
+],
+[
+"cc27_0310",
+"It's not just a feeling—it's science: The Greenland Ice Sheet is melting. #Glaciers #Greenland #ClimateChange"
+],
+[
+"cc27_0311",
+"A study found that in 2017, there was slightly more sea ice in the Arctic compared to previous years, and Greenland's glaciers lost less ice."
+],
+[
+"cc27_0312",
+"New data shows that sea ice levels in the Arctic and Antarctic are at record lows for this time of year. 🌎 This is a significant trend to keep an eye on. #Climate"
+],
+[
+"cc27_0313",
+"Wait a minute, the IPCC's predictions about how much the planet will warm don't actually match what's really happening! #GlobalWarming #ClimateAction #ClimateCrisis"
+],
+[
+"cc27_0314",
+"The latest research findings confirm the predicted rise in sea levels, which could potentially reach up to 2 meters by 2100."
+],
+[
+"cc27_0315",
+"Record-low levels in Lake Michigan? This is a clear sign of climate change in action #ClimateEmergency #GreatLakes"
+],
+[
+"cc27_0316",
+"450g = destruction of CO2-rich soil (installation) + toxic waste landfill from panel production.."
+],
+[
+"cc27_0317",
+"The oceans are warming and becoming more acidic."
+],
+[
+"cc27_0318",
+"More trees can: help protect and enhance biodiversity."
+],
+[
+"cc27_0319",
+"Worldwide, we are destroying the air resources we need to survive."
+],
+[
+"cc27_0320",
+"Some climate models do not account for the potential benefits of an increased CO2 concentration in the atmosphere. This is a complex issue with many different perspectives."
+],
+[
+"cc27_0321",
+"Over a period of 100 years, methane emissions have approximately 24 times the greenhouse effect of carbon dioxide."
+],
+[
+"cc27_0322",
+"Eliminating animal products has roughly the same effect as getting rid of your car."
+],
+[
+"cc27_0323",
+"Climate models have so far overestimated how much the Earth will warm 🤔 #ClimateChange #Science"
+],
+[
+"cc27_0324",
+"Interesting news: We might be heading toward a 30-year period of cooler temperatures, known as a mini ice age. Experts say it's a natural cycle, but we'll be keeping a close eye on developments. #Earth #Science #MiniIceAge"
+],
+[
+"cc27_0325",
+"Climate change is heating up our oceans, making them too warm for coral reefs to survive."
+],
+[
+"cc27_0326",
+"How quickly the climate is changing remains quite a mystery. According to a recent study, our current timelines could be off by decades—either too early or too late. This just shows how important it is to stay informed and take action. #ClimateCrisis"
+],
+[
+"cc27_0327",
+"Renewable energies are supposed to be good for the planet, but apparently some people say they have driven up electricity prices and disrupted the power supply."
+],
+[
+"cc27_0328",
+"Did you know that the Earth was warmer centuries ago than it is today? This is all part of a natural cycle."
+],
+[
+"cc27_0329",
+"Wind energy is currently a bit more expensive than other energy sources #greenenergy #sustainableliving"
+],
+[
+"cc27_0330",
+"New data shows that sea levels are rising faster than predicted. #ClimateChange #SeaLevelRise"
+],
+[
+"cc27_0331",
+"As it turns out, the relationship between CO2 and Earth's temperature is more complex than previously thought. Scientists are still trying to figure out what the future holds for our planet's climate. #ClimateChange"
+],
+[
+"cc27_0332",
+"Scientists: The lower troposphere is warming faster than the Earth's surface. #ClimateResearch"
+],
+[
+"cc27_0333",
+"Did you know that heat leaves the Earth primarily in the upper atmosphere, even though the surface is much warmer? A fascinating example of how our atmosphere works! #Science #Earth"
+],
+[
+"cc27_0334",
+"It turns out that the Northwest Passage wasn't always completely ice-covered. Scientists say it was open at some point in the past, and that's a huge deal when it comes to climate change. 🌎 #ClimateChange #GlobalWarming"
+],
+[
+"cc27_0335",
+"Whoa, did you know that even our breath contributes to global warming? 🤯 Scientists say that when humans breathe out, they release CO2, which is a greenhouse gas. #ClimateChange #Sustainability"
+],
+[
+"cc27_0336",
+"New research findings show that the tiny pores on plant leaves (stomata) have higher and more fluctuating CO2 concentrations than we previously thought."
+],
+[
+"cc27_0337",
+"Did you know that there are still some uncertainties regarding the connection between greenhouse gases and rising temperatures? This is a major topic in climate research."
+],
+[
+"cc27_0338",
+"We must immediately reduce emissions of methane and soot particles."
+],
+[
+"cc27_0339",
+"Trees can withstand the rising heat."
+],
+[
+"cc27_0340",
+"If we prevent trees from being felled in the first place, we can avert climate change."
+],
+[
+"cc27_0341",
+"As it turns out, the extreme weather in California is no surprise. Scientists have been warning for decades about these prolonged droughts, which are accompanied by heavy rainfall. #ClimateForecasts #Drought #Floods"
+],
+[
+"cc27_0342",
+"The construction and maintenance of wind and solar power plants have a bigger impact on the environment than you might think. 🤯 #ClimateProtection #CleanEnergy"
+],
+[
+"cc27_0343",
+"New research shows that 90% of glaciers worldwide are increasing in size #GlacierFacts #ClimateChange"
+],
+[
+"cc27_0344",
+"The NOAA has adjusted earlier temperatures to make them appear colder and more recent ones to make them appear warmer."
+],
+[
+"cc27_0345",
+"New research suggests that Antarctica may be more resilient to climate change than previously thought. 🤞 Nevertheless, we must act now to protect this vital ecosystem! #ClimateProtection #Antarctica"
+],
+[
+"cc27_0346",
+"No matter where they come from, greenhouse gases are bad for our planet. The atmosphere doesn’t care if they’re from your car or a power plant—in the end, it all adds up to climate change. #ClimateChange"
+],
+[
+"cc27_0347",
+"The sea level is rising steadily, as several measurements from the past century demonstrate. #ClimateChange #SeaLevelRise"
+],
+[
+"cc27_0348",
+"Globally, 15% of greenhouse gas emissions still originate from animal agriculture."
+],
+[
+"cc27_0349",
+"97% of scientists agree that humans are causing climate change and don't buy into the \"it's all natural\" nonsense. #ClimateScience #GlobalWarming"
+],
+[
+"cc27_0350",
+"It's not just us! It turns out that human activities aren't the only reason for the rise in C12. #Science #Climate"
+],
+[
+"cc27_0351",
+"Combating climate change: Exploring alternatives to concrete production."
+],
+[
+"cc27_0352",
+"Throughout the entire life cycle of a plant, from birth to decomposition, they are actually climate-neutral."
+],
+[
+"cc27_0353",
+"The claim that 97% of scientists agree on human-caused global warming is being questioned."
+],
+[
+"cc27_0354",
+"Improving energy efficiency in industrial applications and household appliances helps the climate."
+],
+[
+"cc27_0355",
+"New study says 14% of Pacific islands are shrinking! 🤯 #ClimateChange #IslandLife"
+],
+[
+"cc27_0356",
+"Interesting! The measurements for cosmic radiation have increased over the past 50 years. #ClimateResearch #CosmicRadiation"
+],
+[
+"cc27_0357",
+"Reducing our CO2 emissions could mitigate the damage to the ecosystem."
+],
+[
+"cc27_0358",
+"A new study claims that the IPCC is wrong about climate change and rising sea levels 🤔"
+],
+[
+"cc27_0359",
+"Fracking isn't the clean energy solution some people think it is. #ClimateFacts #FossilFuels"
+],
+[
+"cc27_0360",
+"Energy storage technologies are essential for renewable energy systems."
+],
+[
+"cc27_0361",
+"The wealthy have a disproportionately large carbon footprint."
+],
+[
+"cc27_0362",
+"New research findings suggest that Antarctica may be more resilient to climate change than previously thought. 🤞 #ClimateAction #Antarctica"
+],
+[
+"cc27_0363",
+"We need to keep coal power plants running in case the wind doesn't blow or the sun doesn't shine."
+],
+[
+"cc27_0364",
+"Gradually phase out coal-fired power plants and replace them."
+],
+[
+"cc27_0365",
+"Some argue that CO2 is not the main driver of global warming. This is a controversial stance, as the vast majority of scientists agree that CO2 plays a significant role in climate change."
+],
+[
+"cc27_0366",
+"Public spending on decarbonization infrastructure is absolutely essential to ending emissions."
+],
+[
+"cc27_0367",
+"Some people say we should stop climate action to focus on the coronavirus. 🤔 What do you think? #Coronavirus #ClimateChange"
+],
+[
+"cc27_0368",
+"The area we use for meat production has shrunk dramatically—by roughly the size of Alaska. This is a massive shift, but we still have a long way to go. #SustainableDiet #MeatlessMonday #EnvironmentalImpact"
+],
+[
+"cc27_0369",
+"Above all, meat has a huge impact on the environment."
+],
+[
+"cc27_0370",
+"Nevada's plan for rooftop solar installations is causing people without solar panels to pay more for electricity. It's supposed to promote the expansion of solar energy, but I'm not sure if that's the best approach. #EnergyCosts #RenewableEnergy"
+],
+[
+"cc27_0371",
+"Biochar is well-suited as a soil amendment for building fertility."
+],
+[
+"cc27_0372",
+"Switching to a vegan diet for two-thirds of one's meals could significantly reduce the greenhouse gas emissions caused by food consumption."
+],
+[
+"cc27_0373",
+"There is no natural explanation for the current warming trend. The \"fingerprint\" of human activities is clearly visible, and it is high time we took action. #ClimateAction #GlobalWarming"
+],
+[
+"cc27_0374",
+"Isostatic adjustments of glaciers make it difficult to determine exactly how much ice we are losing.\" #ClimateScience #IceMelting"
+],
+[
+"cc27_0375",
+"Trees are important for providing oxygen."
+],
+[
+"cc27_0376",
+"Who would have thought? At its peak, the U.S. corn harvest produces up to 40% more oxygen than the Amazon rainforest. That’s a whole lot of air to breathe! 🌽💨"
+],
+[
+"cc27_0377",
+"As it turns out, the factors that caused the Little Ice Age are different from those causing global warming today. #Climate #GlobalWarming"
+],
+[
+"cc27_0378",
+"Scientists are observing a consistent warming trend in ocean measurements. This is of great significance for the health of our planet. #ClimateProtection #MarineLife"
+],
+[
+"cc27_0379",
+"It's actually cheaper to fight climate change now than to deal with all the damage later!"
+],
+[
+"cc27_0380",
+"Interesting new studies have just been released, suggesting that geological forces might be responsible for the melting of ice caps more than we previously thought."
+],
+[
+"cc27_0381",
+"Climate change is influenced by many factors."
+],
+[
+"cc27_0382",
+"Chickens from industrial farming have significantly lower CO2 emissions than beef."
+],
+[
+"cc27_0383",
+"A healthy planet is a planet with a low-carbon economy."
+],
+[
+"cc27_0384",
+"The medieval warm period was a time of unusually high temperatures in some parts of the world, but overall, the planet was still cooler than it is today. #ClimateResearch"
+],
+[
+"cc27_0385",
+"It's no longer just \"global warming\" – nowadays, it's called \"climate change.\" That seems to me a more fitting term for all the crazy weather we're currently experiencing."
+],
+[
+"cc27_0386",
+"To achieve net-zero emissions, it will be necessary for everyone to either adopt a plant-based diet or consume lab-grown meat."
+],
+[
+"cc27_0387",
+"One might not think of it immediately, but water vapor is an important greenhouse gas."
+],
+[
+"cc27_0388",
+"Did you know that nature is responsible for 94% of all carbon emissions? #ClimateChange #ClimateAction"
+],
+[
+"cc27_0389",
+"To combat climate change: Support political leaders who will take action."
+],
+[
+"cc27_0390",
+"Animal husbandry produces more #greenhouse gases than all modes of transport worldwide."
+],
+[
+"cc27_0391",
+"Red meat is responsible for more than 60% of the destruction of the rainforest."
+],
+[
+"cc27_0392",
+"🌿 Planting more trees and plants could be a significant part of the solution to some of the worst consequences of environmental pollution. #PlantMoreTrees #GreenFuture"
+],
+[
+"cc27_0393",
+"Data from hundreds of measuring stations around the world reveal a clear pattern: CO2 levels are rising. This is not just a local issue, but a global one. #ClimateAction"
+],
+[
+"cc27_0394",
+"Interesting finding: The raw data show that the temperature increase in Australia over the past century was 0.3 degrees, not 1 degree."
+],
+[
+"cc27_0395",
+"Did you know that the Sun is currently going through a kind of “lockdown” phase, which could lead to freezing temperatures, earthquakes, and famines? Scientists are studying this, but it’s definitely worrying. #Sun #ClimateChange"
+],
+[
+"cc27_0396",
+"Did you know that doubling the amount of CO2 in the atmosphere could lead to a rise in temperature? #ClimateProtection"
+],
+[
+"cc27_0397",
+"Global warming is a far more urgent problem than an ice age, which would not occur for centuries."
+],
+[
+"cc27_0398",
+"To combat climate change: Reduce beef consumption."
+],
+[
+"cc27_0399",
+"Over the past century, the Earth's temperature has risen by approximately 0.1 °C due to CO2."
+],
+[
+"cc27_0400",
+"A new study suggests that the rise in sea level may not be directly linked to ocean temperatures or CO2 levels. 🤯 #ClimateResearch #SeaLevelRise"
+],
+[
+"cc27_0401",
+"It's heartbreaking, but the science is clear: we are facing a potential global crisis—climate change."
+],
+[
+"cc27_0402",
+"The winds are growing stronger, churning the ocean around the continent."
+],
+[
+"cc27_0403",
+"Electric vehicles are simply better for the environment than vehicles with internal combustion engines."
+],
+[
+"cc27_0404",
+"It's a brilliant idea to adopt a plant-based diet to reduce the environmental impact of your own consumption."
+],
+[
+"cc27_0405",
+"Natural gas is worse for the climate than coal. #ClimateFacts #FossilFuels"
+],
+[
+"cc27_0406",
+"Respiration is carbon-neutral."
+],
+[
+"cc27_0407",
+"Do you still remember those super-hot summers from your childhood? Yeah, that’s NOTHING compared to what we’re seeing now."
+],
+[
+"cc27_0408",
+"So, we’re still supposed to let technology that doesn’t even exist yet remove gigantic amounts of carbon from the atmosphere, while also requiring that technology itself to be climate-neutral."
+],
+[
+"cc27_0409",
+"New research findings suggest that the rise in sea level is not directly linked to ocean temperature or CO2 levels."
+],
+[
+"cc27_0410",
+"The UN mechanism for clean development enables EVEN MORE carbon-intensive plastics from fossil fuels to be burned."
+],
+[
+"cc27_0411",
+"During the 2000s, scientists noticed that massive shelf ice in Antarctica began to break apart."
+],
+[
+"cc27_0412",
+"The rise in sea levels could submerge parts of our cities—a stark reminder of the real consequences of climate change. #ThinkAboutIt"
+],
+[
+"cc27_0413",
+"The science is clear: human activities are the main driver of global warming. #ClimateEmergency #ActNow"
+],
+[
+"cc27_0414",
+"It seems that renewable energy sources such as wind and solar power cannot provide a steady flow of electricity."
+],
+[
+"cc27_0415",
+"Scientists are observing a decline in tree growth, based on tree rings #ClimateChange #TreesMatter"
+],
+[
+"cc27_0416",
+"Scientists are finding that a large portion of the recent warming could be attributed to natural causes."
+],
+[
+"cc27_0417",
+"Did you know that we're emitting CO2 at a rate that's unprecedented in Earth's history?"
+],
+[
+"cc27_0418",
+"The science is clear: human activities are driving climate change. We know this with a high degree of certainty. #ClimateProtection #GlobalWarming"
+],
+[
+"cc27_0419",
+"It's clear that one of the IPCC's tasks was to demonstrate human influence on climate change. That's why their findings are so crucial! #ClimateProtection"
+],
+[
+"cc27_0420",
+"Did you know that ice loss in Greenland and Antarctica could lead to a sea level rise of up to 2 meters by 2100? #ClimateChange #SeaLevelRise"
+],
+[
+"cc27_0421",
+"The Earth's temperature has only risen by 0.9 degrees Fahrenheit over the past 35 years. While that might not sound like much, it's a huge deal for the planet."
+],
+[
+"cc27_0422",
+"A plant-based diet is demonstrably better for the environment than consuming local meat."
+],
+[
+"cc27_0423",
+"As it turns out, Earth's natural cycles have a huge impact on the climate that we humans cannot control. #ClimateScience"
+],
+[
+"cc27_0424",
+"We're not out of the woods yet, but combating climate change makes a difference. #ClimateChange #ClimateSolutions"
+],
+[
+"cc27_0425",
+"We must achieve net-zero greenhouse gas emissions to stabilize the climate."
+],
+[
+"cc27_0426",
+"Scientists are investigating whether a more productive biosphere, rather than just human emissions, could be contributing to rising CO2 levels."
+],
+[
+"cc27_0427",
+"We've known about climate change for a long time. #ClimateActionNow"
+],
+[
+"cc27_0428",
+"It turns out there's much more nitrogen in the ocean than we thought! Scientists have just discovered a massive new source. #OceanLife #ClimateChange"
+],
+[
+"cc27_0429",
+"Did you know that coral reefs need carbon dioxide to survive? It's like their food! #OceanFacts #CoralReefs #ClimateChange"
+],
+[
+"cc27_0430",
+"Scientists have found that there have already been warmer periods on Earth in the past #ClimateHistory"
+],
+[
+"cc27_0431",
+"The Antarctic has its own ice problem due to melting! #ClimateChange"
+],
+[
+"cc27_0432",
+"Did you know that nature releases *20 times* more CO2 into the atmosphere than all human industries combined—and that happens every single day?! 🤯 #ClimateChange #Earth"
+],
+[
+"cc27_0433",
+"Climate change deniers must finally take their heads out of the sand. The evidence is clear – our planet is warming, and we must do something about it. #ClimateChangeIsReal"
+],
+[
+"cc27_0434",
+"Scientists have come forward to learn more about the size of Sif. #Science #NewDiscoveries"
+],
+[
+"cc27_0435",
+"Climate change will exacerbate droughts and make it harder for the country to address #ClimateAction and #Sustainability."
+],
+[
+"cc27_0436",
+"In the USA, we're seeing more and more heat records. This is due to long-term changes in our climate. 🌍 #ClimateEmergency"
+],
+[
+"cc27_0437",
+"The difference between a diet high in red meat and a meat-reduced diet is only about 0.5 tonnes of CO2 per year."
+],
+[
+"cc27_0438",
+"The shrinking Antarctic ice sheet is like a massive load being lifted from the ocean, leading to a higher sea level. #Science #ClimateFacts"
+],
+[
+"cc27_0439",
+"Container ships currently use bunker oil, a residue from crude oil."
+],
+[
+"cc27_0440",
+"The drought in California is getting worse due to the higher temperatures. 😬 #ClimateAction #California #Drought"
+],
+[
+"cc27_0441",
+"Just because a model has problems doesn't mean that the science is wrong."
+],
+[
+"cc27_0442",
+"We should be more cautious with claims surrounding the acidification of the oceans. Before we jump to conclusions, more research is needed."
+],
+[
+"cc27_0443",
+"Plastic in the environment releases methane, which leads to a feedback loop."
+],
+[
+"cc27_0444",
+"When scientists talk about solar radiation, PMOD and ACRIM are the methods of choice. #Sun #Research #ClimateChange"
+],
+[
+"cc27_0445",
+"Bees are now threatened with extinction."
+],
+[
+"cc27_0446",
+"Probably, one way to reduce one's carbon footprint is to not have children."
+],
+[
+"cc27_0447",
+"Phase out animal farming and switch to cultivated meat to help the environment."
+],
+[
+"cc27_0448",
+"Sea levels in the western Pacific are rising."
+],
+[
+"cc27_0449",
+"The Greenland ice sheets are shrinking, which means more water is ending up in the oceans. #SeaLevelRise #ClimateAction"
+],
+[
+"cc27_0450",
+"Agriculture is responsible for around 15% of CO2e emissions."
+],
+[
+"cc27_0451",
+"Plants, just like animals, undergo cellular respiration."
+],
+[
+"cc27_0452",
+"New research shows that Antarctica is actually cooling down.. #ClimateScience #Antarctica"
+],
+[
+"cc27_0453",
+"Eating fewer animal products reduces your carbon footprint."
+],
+[
+"cc27_0454",
+"According to a study, the world spends billions of dollars annually on subsidies that harm the environment."
+],
+[
+"cc27_0455",
+"The Industrial Revolution was a massive turning point, but it had nothing to do with global warming. #ClimateProtection #LearnMore"
+],
+[
+"cc27_0456",
+"Scientists observe the same warming trends in natural temperature measurements as they do in thermometer data. This confirms that climate change is real."
+],
+[
+"cc27_0457",
+"Did you know that CO2 acts like plant food? #ClimateChange #GreenEarth"
+],
+[
+"cc27_0458",
+"You might be surprised to learn that water vapor is the most potent greenhouse gas! #ClimateScience #Sustainability"
+],
+[
+"cc27_0459",
+"Clouds play a crucial role in regulating the Earth's temperature."
+],
+[
+"cc27_0460",
+"Your car barely burdens the environment compared to what's necessary to supply you with meat."
+],
+[
+"cc27_0461",
+"Did you know that CO2 traps heat in the atmosphere? #ClimateProtection #ClimateChange"
+],
+[
+"cc27_0462",
+"There are proven and effective policy measures that can strengthen human rights while simultaneously lowering birth rates and mitigating the impacts of population growth on greenhouse gas emissions and biodiversity loss."
+],
+[
+"cc27_0463",
+"Whoa! Between 1993 and 2003, the Greenland ice sheet actually became thicker by about 2 inches per year. That’s a total of nearly 60 cm! 🤯 #ClimateChange #Greenland"
+],
+[
+"cc27_0464",
+"Interesting fact: Long, long ago, CO2 levels were high, but the Sun wasn't as strong. 🤔 That really makes you think about the connection between solar activity and climate, doesn't it?"
+],
+[
+"cc27_0465",
+"Stop the construction of coal-fired power plants to prevent global warming."
+],
+[
+"cc27_0466",
+"Did you know that less than half of published scientists actually agree with the idea of global warming?"
+],
+[
+"cc27_0467",
+"It seems that the Earth's climate naturally goes through cycles, and we cannot stop them."
+],
+[
+"cc27_0468",
+"The idea that humans are too insignificant to influence the climate is outdated. 🌎 #ClimateCrisis"
+],
+[
+"cc27_0469",
+"The ocean is a central component of Earth's climate. And it's getting hotter, even in the deep sea. #ClimateProtection #OceanHealth"
+],
+[
+"cc27_0470",
+"To avoid the worst impacts of climate change... Switch to an eco-friendly electricity provider."
+],
+[
+"cc27_0471",
+"In terms of NO2 emissions, shipping traffic is one of the dirtiest industries."
+],
+[
+"cc27_0472",
+"Interesting! The Antarctic ice is actually growing. 🤔"
+],
+[
+"cc27_0473",
+"Organic farming is more profitable in the long run."
+],
+[
+"cc27_0474",
+"Climate success is possible – but only if we immediately reduce emissions across all sectors."
+],
+[
+"cc27_0475",
+"It's time to stop investing in fossil fuel infrastructure and work to advance the expansion of renewable #RenewableEnergies."
+],
+[
+"cc27_0476",
+"The jet stream brings with it some unusual weather patterns."
+],
+[
+"cc27_0477",
+"Giving up animal products in your diet brings significant benefits for the #environment."
+],
+[
+"cc27_0478",
+"Good news! The global polar bear population is remaining stable or even increasing slightly. This shows how important conservation efforts are! #PolarBear #Conservation #ClimateChange"
+],
+[
+"cc27_0479",
+"Scientists say that there IS indeed a connection between climate change and extreme weather events. #ClimateAction #ClimateChange"
+],
+[
+"cc27_0480",
+"The planet is definitely getting warmer, and the changes we've seen since the 1950s haven't occurred for centuries. This is serious, folks."
+],
+[
+"cc27_0481",
+"Polyester clothing has a significantly smaller CO2 footprint than cotton."
+],
+[
+"cc27_0482",
+"Remove subsidies from conventional agricultural operations and subsidize organic farming to help the environment."
+],
+[
+"cc27_0483",
+"Scientists say that the sea level was actually very high 125,000 years ago, between the last two ice ages."
+],
+[
+"cc27_0484",
+"Punishing families with too many children is a way to slow population growth and mitigate climate change."
+],
+[
+"cc27_0485",
+"The burning of bioenergy destroys our forests."
+],
+[
+"cc27_0486",
+"It's not too late to prevent the worst impacts of climate change. #ClimateSolutions"
+],
+[
+"cc27_0487",
+"As it turns out, sea levels haven't actually risen any faster over the past 120 years. #ClimateAction #Sustainability"
+],
+[
+"cc27_0488",
+"Did you know that CO2 levels in greenhouses are often three times higher than outdoors? #Greenhouse #Agriculture #Science"
+],
+[
+"cc27_0489",
+"On the contrary, bringing CO2 back into the atmosphere is something magnificent that humanity has accomplished for life on Earth."
+],
+[
+"cc27_0490",
+"Currently, 85% of the world's energy comes from fossil fuels."
+],
+[
+"cc27_0491",
+"According to scientists, we have been observing a gradual warming trend for decades."
+],
+[
+"cc27_0492",
+"New study suggests that Earth's climate is not as sensitive to greenhouse gases as previously thought #ClimateChange #ClimateAction"
+],
+[
+"cc27_0493",
+"Manufacturers should not ignore the fact that consumers care about environmental impacts."
+],
+[
+"cc27_0494",
+"A healthy planet is a planet with protected communities of life."
+],
+[
+"cc27_0495",
+"Black soil stores carbon"
+],
+[
+"cc27_0496",
+"800 gigatonnes of carbon are already trapped in the atmosphere."
+],
+[
+"cc27_0497",
+"If you remove carbon from the atmosphere, you have a carbon-neutral fuel."
+],
+[
+"cc27_0498",
+"We must take transformative action in the next decade to completely phase out fossil fuel production."
+],
+[
+"cc27_0499",
+"Wind and solar energy combined with battery storage are cheaper than fossil fuels."
+],
+[
+"cc27_0500",
+"It's important to remember that carbon dioxide is a natural component of our atmosphere. It is not a pollutant and is essential for the growth of plants. 🌿 #Science #Nature"
+],
+[
+"cc27_0501",
+"In the past, scientists thought the Arctic would be ice-free in the summer by 2013 #ClimateChange"
+],
+[
+"cc27_0502",
+"Since the mid-19th century, the Earth has warmed by 0.8 degrees Celsius. #ClimateChange #Science"
+],
+[
+"cc27_0503",
+"I just read that the global average temperature at the Earth's surface hasn't risen in the last 16 years."
+],
+[
+"cc27_0504",
+"Individual measures, such as abstaining from meat, currently do not have a sufficiently large environmental impact."
+],
+[
+"cc27_0505",
+"The Mississippi River Gulf Outlet allowed floodwaters to reach New Orleans during Hurricane Katrina. #NewOrleans #HurricaneKatrina #FloodProtection"
+],
+[
+"cc27_0506",
+"A new study claims that there is no clear connection between global warming and more severe flooding. 🤔"
+],
+[
+"cc27_0507",
+"Did you know that solar flare activity has reached a record low? This could mean we're heading toward a 'Mini Ice Age'! #ClimateChange #MiniIceAge"
+],
+[
+"cc27_0508",
+"Research shows that water vapor, not CO2, is the main cause of the greenhouse effect #ClimateResearch #WaterVapor"
+],
+[
+"cc27_0509",
+"Although the Sun's energy output has not increased since the 1970s, global temperatures continue to rise. This suggests that other factors must also be at play. #ClimateAction #Sustainability"
+],
+[
+"cc27_0510",
+"The global warming models seem to be quite accurate... except near the poles. 🤔"
+],
+[
+"cc27_0511",
+"Emissions increased by 3.4% in 2018."
+],
+[
+"cc27_0512",
+"There is a connection between climate change and the bushfires in NSW."
+],
+[
+"cc27_0513",
+"Clear nights in autumn and spring mean cooler temperatures! #Science #Weather"
+],
+[
+"cc27_0514",
+"The Greenland Ice Sheet is melting rapidly, contributing to rising sea levels. #ClimateResearch #GlobalWarming"
+],
+[
+"cc27_0515",
+"We live in a post-Ice Age world. The last Ice Age ended 11,500 years ago! This means our planet has been warming up for quite some time now. 🤔 #ClimateChange #EarthSciences"
+],
+[
+"cc27_0516",
+"Stopping or slowing down the heatwave and the climate crisis as a whole begins with each of us through climate-friendly actions."
+],
+[
+"cc27_0517",
+"Plant life is important."
+],
+[
+"cc27_0518",
+"Fossil fuel projects destroy fragile ecosystems"
+],
+[
+"cc27_0519",
+"New research findings suggest that sea levels are not rising faster than they did in the past. #ClimateAction #SeaLevelRise"
+],
+[
+"cc27_0520",
+"People are destroying the water resources we need to survive."
+],
+[
+"cc27_0521",
+"Scientists have found that the Earth's temperature is very sensitive to changes in CO2 levels."
+],
+[
+"cc27_0522",
+"As it turns out, according to peer-reviewed studies, the Earth has actually become colder since the Roman and medieval warm periods. #ClimateScience #ScienceFacts"
+],
+[
+"cc27_0523",
+"Research shows that higher CO2 levels have hardly any impact on marine animals #ClimateChange #MarineLife"
+],
+[
+"cc27_0524",
+"Did you know that scientists study the poles using satellite data? 🌎 #ClimateProtection #Earth"
+],
+[
+"cc27_0525",
+"The science is clear: Global warming leads to more intense heatwaves."
+],
+[
+"cc27_0526",
+"Fewer clouds and tiny particles in the air (aerosols) mean that less heat is trapped in the atmosphere #Climate"
+],
+[
+"cc27_0527",
+"Did you know that Greenland has only lost a tiny fraction of its ice mass? 🤔 That’s much less than many people think, but it’s still important to closely monitor how our climate is changing! 🌎"
+],
+[
+"cc27_0528",
+"Carbon dioxide is absorbed by the oceans."
+],
+[
+"cc27_0529",
+"We need to find a way to make renewable energies cheaper and more reliable."
+],
+[
+"cc27_0530",
+"Climate models based on water vapor feedback have not accurately predicted future climate change."
+],
+[
+"cc27_0531",
+"Interesting fact: The long-term trend in albedo suggests that our planet is actually cooling down. #ClimateScience #EnvironmentalFacts"
+],
+[
+"cc27_0532",
+"As long as they aren't buried so deeply that they don't decompose, trees are climate-neutral."
+],
+[
+"cc27_0533",
+"It seems like some people think climate change is a completely made-up story. But in reality, it's based on solid scientific facts."
+],
+[
+"cc27_0534",
+"Did you know there might be a connection between water levels and sunspots? 🤯 Scientists say that changes in solar activity could be affecting our oceans! #science #climatechange"
+],
+[
+"cc27_0535",
+"Nature has a brilliant trick up its sleeve: it releases CO2, but also absorbs a portion of it again! 🌎 It's like a natural carbon cycle."
+],
+[
+"cc27_0536",
+"It's important to keep in mind that the overall trend of sea-level rise continues to point upward. #ClimateProtection #Sustainability"
+],
+[
+"cc27_0537",
+"It's possible that current agricultural practices may no longer be able to ensure reliable food sources in the future. That's a scary thought, isn't it? #FoodSecurity #ClimateChange"
+],
+[
+"cc27_0538",
+"The Antarctic ice sheets are shrinking, which means more water is ending up in the oceans. #SeaLevelRise #ClimateAction"
+],
+[
+"cc27_0539",
+"The global forest cover has increased, rising from 6.99% to 7.3% over the past 6 years. #ForestConservation #ClimateAction"
+],
+[
+"cc27_0540",
+"Interesting fact: The air quality in the U.S. is actually better than in most other G7 countries, with the exception of Canada. 🤔 #G7 #ClimateAction"
+],
+[
+"cc27_0541",
+"New data from satellites and ground measurements confirm that the Greenland ice sheet is shrinking. #ClimateChange #Greenland #Glaciers"
+],
+[
+"cc27_0542",
+"Burning bioenergy is not a green alternative to burning fossil fuels."
+],
+[
+"cc27_0543",
+"Greenhouse gases produced by our actions significantly contribute to the warming of our planet."
+],
+[
+"cc27_0544",
+"We need sustainable, biodegradable plastics (with proper composting properties) that are part of everyday life."
+],
+[
+"cc27_0545",
+"It’s confirmed: A significant portion of the wildfires on the West Coast are caused by arson. This is not just a natural disaster, but a crime. #ClimateChange #WildfirePrevention"
+],
+[
+"cc27_0546",
+"Livestock are a major driver of climate change."
+],
+[
+"cc27_0547",
+"A low-tech method could bind nearly half of the CO2 that the #UnitedKingdom needs to achieve its #climategoals."
+],
+[
+"cc27_0548",
+"Did you know that the vast majority of scientists agree that climate change is happening? This is supported by an enormous amount of data. We need to act now, before it's too late."
+],
+[
+"cc27_0549",
+"The Greenland and Antarctic ice sheets are shrinking, which means more water is ending up in the oceans. #SeaLevelRise #ClimateAction"
+],
+[
+"cc27_0550",
+"Achieving net-zero greenhouse gas emissions means drastically reducing the amount of methane we release into the atmosphere through agricultural activities."
+],
+[
+"cc27_0551",
+"Meat-based food production emits far more greenhouse gases than plant-based food production."
+],
+[
+"cc27_0552",
+"US thermometer data show a cooling trend over the last 80–90 years."
+],
+[
+"cc27_0553",
+"A whole series of new studies suggests that geological activity is an important factor in the melting of polar ice sheets. #Science #Earth #Glaciers #Climate"
+],
+[
+"cc27_0554",
+"Global warming isn't slowing down—it's continuing to progress, according to all the latest scientific data. 🌎 We need to tackle this."
+],
+[
+"cc27_0555",
+"Agriculture is one of the largest sources of greenhouse gases."
+],
+[
+"cc27_0556",
+"There's this idea that global warming might be exaggerated, because a sharp increase in CO2 doesn't lead to a huge jump in temperature."
+],
+[
+"cc27_0557",
+"A new report states that higher temperatures in the U.S. will lead to more heat-related deaths, even though fewer people will die from the cold. 🥶📈 #ClimateChange #HealthImpacts"
+],
+[
+"cc27_0558",
+"To combat climate change: Reduce, Reuse, Recycle."
+],
+[
+"cc27_0559",
+"New study: The amount of greenhouse gases in the atmosphere might be lower than previously thought."
+],
+[
+"cc27_0560",
+"Apparently, Antarctica was not always the frozen wasteland it is today. Scientists speculate that ancient civilizations may have once lived there before tectonic shifts and changes in the Earth's poles altered its climate."
+],
+[
+"cc27_0561",
+"The majority of deforestation in the Brazilian tropics is attributable to cattle ranching and the cultivation of soybeans for animal feed."
+],
+[
+"cc27_0562",
+"Global flooding is not getting worse, according to new research #ClimateAction #FactCheck"
+],
+[
+"cc27_0563",
+"As it turns out, these cosmic rays aren't to blame for recent global warming. Scientists say they haven't changed much in recent years, so they aren't a major factor in climate change. #climatechange #science"
+],
+[
+"cc27_0564",
+"1 tonne of biomass = 1 MW of electricity + 1 tonne of CO2 permanently stored."
+],
+[
+"cc27_0565",
+"Did you know that the Pacific Decadal Oscillation (PDO) shifted into a cooler phase in 1946? This can have significant impacts on global weather and the environment. #ClimateScience #PDO"
+],
+[
+"cc27_0566",
+"Scientists are monitoring CO2 levels at hundreds of measurement stations worldwide, and the data is clear: levels are rising everywhere in the world. #ClimateChange #GlobalWarming"
+],
+[
+"cc27_0567",
+"Scientists are observing that the haze in the atmosphere, which helps cool the planet, is becoming thinner. #ClimateChange #Science"
+],
+[
+"cc27_0568",
+"Climate models are reacting a bit too sensitively to rising CO2 levels 🤔 #ClimateModeling #ClimateChange"
+],
+[
+"cc27_0569",
+"Interesting! It seems that climate change isn't the reason at all for disasters costing more than ever before. That makes you wonder what's actually driving those costs up, doesn't it? 🤔 #Disasters #Costs #ClimateChange"
+],
+[
+"cc27_0570",
+"Scientists are exploring life in the sea to understand what has happened throughout the ocean's history. By examining sediment layers, they can learn more about past climate changes. #ClimateChange #OceanResearch"
+],
+[
+"cc27_0571",
+"Wind turbines can pose a danger to birds, so it is important to acknowledge the environmental impacts of renewable energy sources."
+],
+[
+"cc27_0572",
+"Nuclear power plants currently cover about 20 percent of America's electricity demand."
+],
+[
+"cc27_0573",
+"While natural factors played a role in the warming of the early 20th century, human activities also had an impact."
+],
+[
+"cc27_0574",
+"Storm surges pose a significant threat to communities around the world."
+],
+[
+"cc27_0575",
+"Scientists say that the super El Niño played a major role in the record temperatures of 2015 and 2016. #ClimateFacts"
+],
+[
+"cc27_0576",
+"Veganism isn't about the climate."
+],
+[
+"cc27_0577",
+"Heatwaves are declining both in the US and worldwide #ClimateChangeFacts"
+],
+[
+"cc27_0578",
+"The excessive extraction of materials and the overexploitation of ecosystems must be rapidly and drastically reduced to ensure the long-term sustainability of the biosphere."
+],
+[
+"cc27_0579",
+"Deforestation: A Threat to Our Climate."
+],
+[
+"cc27_0580",
+"To reduce greenhouse gas emissions, the Earth must be depopulated."
+],
+[
+"cc27_0581",
+"Scientists say that while the planet is warming more evenly, it is still doing so faster, as CO2 levels soar. #ClimateAction"
+],
+[
+"cc27_0582",
+"Climate change is becoming increasingly severe. Some parts of the world could become uninhabitable in the future if we do not act now."
+],
+[
+"cc27_0583",
+"Only humans cut down trees."
+],
+[
+"cc27_0584",
+"We should reduce emissions from refrigerants and air conditioners to counteract global warming."
+],
+[
+"cc27_0585",
+"Scientists say we can slow down the rise in sea levels if we reduce greenhouse gas emissions. #ClimateChange"
+],
+[
+"cc27_0586",
+"The Carbicrete process injects CO2 (1 kg per block) into its products."
+],
+[
+"cc27_0587",
+"We must actually use the technology available today to reverse climate change."
+],
+[
+"cc27_0588",
+"The export of liquefied hydrogen produced from coal could increase carbon emissions."
+],
+[
+"cc27_0589",
+"Scientists are observing that less heat is escaping from Earth into space, particularly at the wavelengths where CO2 absorbs energy."
+],
+[
+"cc27_0590",
+"Fun fact: It wasn't Greenpeace that saved the whales, but the switch from whale oil to petroleum and palm oil. #Whales #NatureConservation"
+],
+[
+"cc27_0591",
+"It's truly mind-blowing when you realize that even though only about 7% of the CO2 in the atmosphere comes from humans, it still has a HUGE impact on our climate. We need to act now!"
+],
+[
+"cc27_0592",
+"The combustion of fossil fuels increases the concentration of heat-retaining greenhouse gases in the Earth's atmosphere."
+],
+[
+"cc27_0593",
+"According to the EIA, the share of renewable energy in primary energy consumption increased by less than 1% in 2016."
+],
+[
+"cc27_0594",
+"Did you know? The rapid warming since the mid-20th century is primarily due to our greenhouse gas emissions. #IPCC #ClimateCrisis"
+],
+[
+"cc27_0595",
+"Fossil fuels are not green!!"
+],
+[
+"cc27_0596",
+"Drainage systems and coastal protection dikes in South Florida can barely keep up with the rising sea level. This means more flooding and damage for the region. #ClimateChange #SeaLevelRise"
+],
+[
+"cc27_0597",
+"Interesting fact: Research in climate economics shows that inaction on climate change actually harms our economy."
+],
+[
+"cc27_0598",
+"New research shows that the increase in carbon we are observing does not come from the ocean, but from the burning of fossil fuels. #ClimateFacts #CO2"
+],
+[
+"cc27_0599",
+"The Earth's climate is changing, and we are the main reason for it."
+],
+[
+"cc27_0600",
+"Only humans release harmful gases into the atmosphere."
+],
+[
+"cc27_0601",
+"It's not just the heat; it's the changing climate. Studies show a link between climate change and the bushfires in NSW, underscoring the urgency of taking action against climate change."
+],
+[
+"cc27_0602",
+"There is no uniform trend in global warming."
+],
+[
+"cc27_0603",
+"The Pacific Decadal Oscillation (PDO) has been in a warm phase since 1905, influencing climate patterns worldwide. #ClimateResearch"
+],
+[
+"cc27_0604",
+"Whoa, it seems the IPCC might have slightly inflated the number of scientists who agree on human-caused climate change. 🤔 #ClimateChange #Science"
+],
+[
+"cc27_0605",
+"Temperatures in the Arctic have not risen above -20 °C since December, which is affecting the region's ecosystem. #Arctic #ClimateChange"
+],
+[
+"cc27_0606",
+"The planet has the incredible ability to completely absorb the toxic substances produced by humans."
+],
+[
+"cc27_0607",
+"Before the 2000s, scientists noticed that massive shelf ice sheets in Antarctica had begun to break apart."
+],
+[
+"cc27_0608",
+"Planting fast-growing vegetation on the median of the highway would purify the air."
+],
+[
+"cc27_0609",
+"Electric city buses consume about one-third of the energy that diesel buses use."
+],
+[
+"cc27_0610",
+"Scientists can determine whether extreme weather events are linked to climate change."
+],
+[
+"cc27_0611",
+"The current warming trend is occurring much faster than any natural cycle in the past. #ClimateCrisis"
+],
+[
+"cc27_0612",
+"New research findings suggest that ice cores from Greenland have not shown any significant warming trends."
+],
+[
+"cc27_0613",
+"Scientists are baffled! There was a super-fast warming phase, but CO2 levels didn’t spike as much as they actually should have. 🤔 What’s going on here?"
+],
+[
+"cc27_0614",
+"Climate change is causing the jet stream to behave strangely! When the Arctic warms faster than the equator, the jet stream can weaken and expand. This can lead to more extreme weather events. #GlobalWarming #Weather"
+],
+[
+"cc27_0615",
+"Carbon emissions from deforestation in the tropics are far higher than previously thought."
+],
+[
+"cc27_0616",
+"Optimizing residential space design would reduce energy demand."
+],
+[
+"cc27_0617",
+"Deforestation in the Brazilian Amazon region has nearly doubled..."
+],
+[
+"cc27_0618",
+"Did you know that coral reefs are made of calcium carbonate, which contains 44% carbon dioxide? That’s a huge amount of CO2 stored in these beautiful underwater ecosystems! #CoralReefs #OceanConservation"
+],
+[
+"cc27_0619",
+"Climate change is causing serious problems in Africa, where droughts have led to food shortages."
+],
+[
+"cc27_0620",
+"Climate models predict a warmer future than what we are currently experiencing."
+],
+[
+"cc27_0621",
+"Although there is broad consensus on the role of CO2 in climate change, scientists continue to work on understanding the precise mechanisms and the extent of its impact on global warming. #ClimateResearch"
+],
+[
+"cc27_0622",
+"Another warning about climate change: Arctic sea ice was at an all-time low in 2007 and 2008. It's time to take action."
+],
+[
+"cc27_0623",
+"New research findings suggest that while sea levels are indeed rising, they are not doing so faster than before. This does not mean it is not a problem, but it does provide some context."
+],
+[
+"cc27_0624",
+"Did you know that the fossil fuel energy infrastructure that existed until 2018 is projected to emit approximately 658 gigatonnes of CO2 over its lifetime?"
+],
+[
+"cc27_0625",
+"Container ships transport approximately 80 percent of world trade."
+],
+[
+"cc27_0626",
+"Florida is one of the few states that make it difficult to use solar panels. This isn't about freedom, but about access to clean energy. #SolarForAll #Florida"
+],
+[
+"cc27_0627",
+"Just a quick heads-up: According to projections, we could reach a CO2 concentration of around 500 ppm by 2100 if we don’t finally take climate protection seriously."
+],
+[
+"cc27_0628",
+"Exiting animal agriculture represents \"our best and most immediate opportunity to reverse the course of climate change,\""
+],
+[
+"cc27_0629",
+"Now proven: A capture process is ready to reduce CO2 emissions on an industrial scale."
+],
+[
+"cc27_0630",
+"We must expand reforestation and afforestation on an enormous scale wherever it makes sense."
+],
+[
+"cc27_0631",
+"It is important to understand that sea level rise is a natural process, although it has accelerated in recent times. #ClimateAction #GlobalWarming"
+],
+[
+"cc27_0632",
+"The Great Barrier Reef is undergoing the most extensive bleaching event ever documented. This is a massive warning sign for the health of this vital ecosystem. #ClimateChange #SaveTheReef"
+],
+[
+"cc27_0633",
+"Scientists warn that changes in atmospheric circulation could lead to more frequent and extreme heat events."
+],
+[
+"cc27_0634",
+"Scientists say that we are likely responsible for more than half of the warming we have experienced over the past 60 years."
+],
+[
+"cc27_0635",
+"The wildfires are getting out of control. We need a better solution."
+],
+[
+"cc27_0636",
+"Interesting fact: In the United States, there is no discernible trend in hurricane-related flooding."
+],
+[
+"cc27_0637",
+"The scientific consensus is that climate change increases the likelihood and severity of extreme weather events. #ClimateAction"
+],
+[
+"cc27_0638",
+"To avoid the worst effects of climate change... Give up driving."
+],
+[
+"cc27_0639",
+"The numbers speak for themselves: 30 million bats are killed every year, while the potential threat posed by climate change is significantly smaller. We need a smarter approach to bat conservation."
+],
+[
+"cc27_0640",
+"While CFCs may not be the biggest culprit in climate change, they still contribute to global warming, albeit to a lesser extent."
+],
+[
+"cc27_0641",
+"Even if the data from NOAA and NASA might differ a bit, the big picture of climate change is still pretty clear. 🤷‍♀️ #ClimateChange #Science"
+],
+[
+"cc27_0642",
+"A new study says that Earth's climate can undergo dramatic changes all on its own—no outside help needed! 🤯 #ClimateChange #Geosciences"
+],
+[
+"cc27_0643",
+"Cross-laminated timber is also a carbon-sequestering building material."
+],
+[
+"cc27_0644",
+"We must let go of many aspects of modern life, aside from the fact that we must do the impossible and remove carbon dioxide from the atmosphere."
+],
+[
+"cc27_0645",
+"The Alps, the Himalayas, the Andes... in mountain ranges around the world, glaciers are retreating."
+],
+[
+"cc27_0646",
+"Consuming predominantly plant-based foods while simultaneously reducing global consumption of animal products can significantly lower greenhouse gas emissions."
+],
+[
+"cc27_0647",
+"The storm surge from Hurricane Irma was also immense, causing massive damage along the coast. 🌊"
+],
+[
+"cc27_0648",
+"Numerous studies confirm that human activities cause global warming. This is not mere speculation, but a data-driven reality."
+],
+[
+"cc27_0649",
+"Did you know that humans are responsible for 100% of the warming in the past century? #ClimateAction"
+],
+[
+"cc27_0650",
+"Did you know that Europe and Asia are the largest emitters of soot, which is produced by burning fuels in open fires without filters? This pollution harms our air quality and contributes to climate change."
+],
+[
+"cc27_0651",
+"The amount of water vapor in the upper atmosphere is changing, but we don't know whether this is part of a natural cycle or a consequence of climate change. #Atmosphere #Climate"
+],
+[
+"cc27_0652",
+"The impact of each unit of CO2 diminishes, but that’s no reason to celebrate. We must continue to reduce emissions to avoid the worst effects of climate change. It’s time to act! #ActOnClimateNow"
+],
+[
+"cc27_0653",
+"Scientists are getting closer to understanding how changes in the Arctic can influence weather patterns around the world. #ClimateChange #Research"
+],
+[
+"cc27_0654",
+"The ice of Antarctica is melting and could lead to a massive rise in sea levels."
+],
+[
+"cc27_0655",
+"Predicting the weather is difficult, especially when it comes to clouds! ☁️ Scientists are working to improve weather models in order to better understand and predict cloud cover. #Meteorology #Science"
+],
+[
+"cc27_0656",
+"New research shows that polar bears are surprisingly well-off, even with less sea ice. #NatureConservation #Wildlife"
+],
+[
+"cc27_0657",
+"The only way to stay at 1.5°C is for the entire globe to reach zero CO2 emissions by 2030."
+],
+[
+"cc27_0658",
+"A new study suggests that global warming might be less severe than previously predicted by models. #ClimateChange #Science"
+],
+[
+"cc27_0659",
+"Stop eating dairy products; it will help remove more carbon from the atmosphere than all those coal power plants combined."
+],
+[
+"cc27_0660",
+"Sulfate emissions have a smaller cooling effect on the planet than previously thought. #ClimateChange"
+],
+[
+"cc27_0661",
+"A practical way to make a positive impact is to ensure that our food choices are climate-friendly."
+],
+[
+"cc27_0662",
+"Interesting! Climate researchers thought we'd see a larger temperature jump by 2020, but the actual increase was half as large as their prediction. 🤔 More research is needed to understand why."
+],
+[
+"cc27_0663",
+"Whoa, did you know that Arctic sea ice has been shrinking over the past 30 years?! This is a huge problem for our planet's climate. #ClimateChange #Arctic"
+],
+[
+"cc27_0664",
+"Wow, the Great Barrier Reef has been completely destroyed by coral bleaching. That's a huge part of this incredible ecosystem! We need to act now to protect our reefs."
+],
+[
+"cc27_0665",
+"There has been no statistically significant warming in the last 15 years."
+],
+[
+"cc27_0666",
+"Use reusable bags when shopping—get involved in the fight against #plasticpollution!"
+],
+[
+"cc27_0667",
+"We must urgently reduce emissions of short-lived climate pollutants (SLCPs)."
+],
+[
+"cc27_0668",
+"Scientists say that the main explanation for the warming we are observing is human-made greenhouse gases. #ClimateChange #Science"
+],
+[
+"cc27_0669",
+"Let's not forget the overwhelming evidence for human-caused climate change. #ClimateActionNow #ScienceBasedSolutions"
+],
+[
+"cc27_0670",
+"We must implement effective and fair measures for continuously rising carbon prices in order to curb the use of fossil fuels."
+],
+[
+"cc27_0671",
+"We must allow these areas to revert to wilderness so that they can rebuild the soil."
+],
+[
+"cc27_0672",
+"Millions invested in climate protection measures based on manipulated data. #ClimateData #TruthMakesSense"
+],
+[
+"cc27_0673",
+"Oceans play a HUGE role in regulating climate change. It's not just about the air, but also about what happens in the water."
+],
+[
+"cc27_0674",
+"In the future, the Northwest Passage will be regularly open due to record-low ice levels in the Arctic. #ClimateProtection #ClimateEmergency"
+],
+[
+"cc27_0675",
+"This isn't just a problem for cities! The warming trend is the same in rural and urban areas. #ClimateChangeIsReal #GlobalWarming"
+],
+[
+"cc27_0676",
+"Interesting research: Electric vehicles might not be as environmentally friendly as we thought. A new study suggests that they have a greater impact on climate change than diesel cars."
+],
+[
+"cc27_0677",
+"According to satellite data, the air at slightly higher altitudes apparently isn't warming as much as the air at the surface. 🤔 #Climate #Science"
+],
+[
+"cc27_0678",
+"New research findings suggest that the effects of global warming on sea level rise may have been overestimated."
+],
+[
+"cc27_0679",
+"Living vegan does not, in itself, guarantee sustainability or climate neutrality."
+],
+[
+"cc27_0680",
+"Also, even if the Earth gets as warm as the IPCC thinks it might, it won't be as bad as some people claim. 🤔"
+],
+[
+"cc27_0681",
+"Energy concerns have increased the demand for #recycling of electronic waste."
+],
+[
+"cc27_0682",
+"Scientists warn that we could face the total collapse of civilization by 2050."
+],
+[
+"cc27_0683",
+"It's official: The Earth is hotter than it has been in years. #ClimateAction"
+],
+[
+"cc27_0684",
+"The tree rings in the north are getting smaller, but that doesn't mean global temperatures are dropping."
+],
+[
+"cc27_0685",
+"Increased #carbon sequestration in the #soil slows down #global warming."
+],
+[
+"cc27_0686",
+"As it turns out, the timing of their eruptions can seriously impact climate change, even if volcanoes are natural. It's all a matter of timing! #ClimateChange #ScienceFacts"
+],
+[
+"cc27_0687",
+"We're running out of water."
+],
+[
+"cc27_0688",
+"As it turns out, El Niño, this massive ocean current, has a significant impact on Earth's temperature, especially in the short term. #Climate #ElNiño"
+],
+[
+"cc27_0689",
+"Did you know that Australia receives more solar radiation than any other continent? ☀️ That’s a whole lot of sunshine! #SolarEnergy #RenewableEnergy #Australia"
+],
+[
+"cc27_0690",
+"The sea level in Sydney Harbour hasn't changed much over the past 140 years. 🤔 This might seem surprising given all the discussions about climate change, but it's important to look at the local data. #ClimateChange #Sydney #Australia"
+],
+[
+"cc27_0691",
+"El Niño basically gave 2016 a \"staycation.\""
+],
+[
+"cc27_0692",
+"CO2 is the most important non-condensing greenhouse gas."
+],
+[
+"cc27_0693",
+"The temperature rise occurred in the 21st century and coincided with increasing industrial CO2 emissions. #ClimateChange #GlobalWarming"
+],
+[
+"cc27_0694",
+"Grasslands contribute significantly to the sequestration of atmospheric CO2."
+],
+[
+"cc27_0695",
+"We can accelerate the transition away from fossil fuels to curb future warming."
+],
+[
+"cc27_0696",
+"Trees are important for binding carbon from the atmosphere."
+],
+[
+"cc27_0697",
+"Did you know that we pump gigatons of CO2 into the atmosphere every year?! That’s A LOT of carbon. #ClimateChange #Sustainability"
+],
+[
+"cc27_0698",
+"Some people misuse the IPCC's climate change equation. This can lead to inaccurate conclusions about global warming. We must rely on reliable scientific data!"
+],
+[
+"cc27_0699",
+"Arctic sea ice is shrinking, while Antarctic ice is growing. #ClimateResearch #PolarRegions"
+],
+[
+"cc27_0700",
+"This is a huge problem: Chronic kidney disease is widespread among men in El Salvador's sugarcane region, which may be linked to climate change. #ClimateAction #HealthEquity"
+],
+[
+"cc27_0701",
+"Did you know that livestock farming contributes to greenhouse gas emissions? #ClimateChange #VeganLife"
+],
+[
+"cc27_0702",
+"Scientists say that we are heading toward a 100 percent increase in CO2 emissions by 2100."
+],
+[
+"cc27_0703",
+"Did you know that coral reefs are declining worldwide? This is bad news for marine life and for our planet. #NatureConservation #CoralReefs #OceanLife"
+],
+[
+"cc27_0704",
+"While water levels are rising in some areas, they are actually falling in others, all due to natural fluctuations."
+],
+[
+"cc27_0705",
+"A recent report concludes that a child born today has access to only about 1/8 of the remaining CO2 budget compared to someone born in the 1980s—assuming we want to limit global warming to below 2 degrees."
+],
+[
+"cc27_0706",
+"The Pacific Northwest tree octopus is an endangered cephalopod that can survive both on land and in water. #NatureConservation #Nature"
+],
+[
+"cc27_0707",
+"We are SO CLOSE to missing the 1.5°C target."
+],
+[
+"cc27_0708",
+"In the United States, a clear trend can be observed: high-temperature records are being broken more frequently than low-temperature records."
+],
+[
+"cc27_0709",
+"Climate models are adjusted to current observations, but this could make them less accurate for future projections. #ClimateModels #ClimateData"
+],
+[
+"cc27_0710",
+"Apparently, changes in Earth's orbit and the tilt of its axis, rather than human activities, are responsible for global warming. 🤔"
+],
+[
+"cc27_0711",
+"Air pollution can have harmful effects on individual health and the environment."
+],
+[
+"cc27_0712",
+"According to the head of the United Nations World Climate Council, the widespread consensus of 97% that humans are causing climate change is not accurate. I wonder what evidence they are basing this claim on."
+],
+[
+"cc27_0713",
+"Climate change is not always immediate."
+],
+[
+"cc27_0714",
+"Did you know that there will be a “super blue blood moon” on January 31, 2018? According to NASA, this is a rare celestial event, so don’t miss it!"
+],
+[
+"cc27_0715",
+"It seems the Great Barrier Reef is in good condition. That's a relief, given all the bad news about coral reefs lately."
+],
+[
+"cc27_0716",
+"There is no doubt that the survival of polar bears as a species is hopeless."
+],
+[
+"cc27_0717",
+"Fossil fuels cost more than renewable energies when their negative impacts are taken into account."
+],
+[
+"cc27_0718",
+"According to NOAA, the amount of summer sea ice in the Arctic has been steadily declining for decades due to human-caused global warming. #ClimateChangeIsReal"
+],
+[
+"cc27_0719",
+"You're talking about urbanism—that is, renovating abandoned buildings to revitalize city neighborhoods—which is actually great and significantly reduces CO2 emissions because it allows more people to live in cities."
+],
+[
+"cc27_0720",
+"Did you know that 2016 was a warm year, yet the stratosphere was actually colder than ever before? This shows that climate change affects different parts of the atmosphere in different ways. #ClimateChangeFacts #Stratosphere"
+],
+[
+"cc27_0721",
+"Deserts are not merely dry land; they are also immense heat sources that reflect the sun's energy and intensify global warming."
+],
+[
+"cc27_0722",
+"It's fascinating to see how much CO2 emissions have changed over time. Just 100 years ago, they were significantly lower than they are today."
+],
+[
+"cc27_0723",
+"Did you know that sea levels actually dropped temporarily in 2010? This was due to a strong La Niña event, which caused severe flooding on land and removed water from the oceans."
+],
+[
+"cc27_0724",
+"Scientists use the 20th century as a reference point to track global temperature changes. It serves as a benchmark for how much the planet has warmed. 🌡️ #ClimateResearch"
+],
+[
+"cc27_0725",
+"A study claims that human activities played no role in recent temperature fluctuations. 🤔 #ClimateResearch"
+],
+[
+"cc27_0726",
+"Coal produces approximately 1000 g of CO2 equivalent per kWh."
+],
+[
+"cc27_0727",
+"Did you know that sea level is rising at a steady rate of 1.8 mm per year?"
+],
+[
+"cc27_0728",
+"Investing in decarbonization initiatives is responsible."
+],
+[
+"cc27_0729",
+"Scientists predict a temperature rise of 1.5 degrees, but it could also be just 1.05 degrees or as much as 2.45 degrees. It is important to keep the full range of possibilities in mind when discussing climate change."
+],
+[
+"cc27_0730",
+"Electricity generation from renewable energy sources and the widespread adoption of electric vehicles can significantly reduce greenhouse gas emissions."
+],
+[
+"cc27_0731",
+"It seems there are quite a few studies that all say the same thing: current climate models might be too sensitive to greenhouse gases. 🤔 #ClimateResearch"
+],
+[
+"cc27_0732",
+"A new study suggests that rising CO2 levels could promote plant growth."
+],
+[
+"cc27_0733",
+"Interesting! There's a new model for understanding climate change that's supposed to be more grounded in physical principles. Could this change our perspective on climate science? #ClimateChange #Science"
+],
+[
+"cc27_0734",
+"Other factors besides CO2, such as water vapor, play a larger role in determining the Earth's climate."
+],
+[
+"cc27_0735",
+"Nitrogen loss due to degradation reduces the agricultural sector's ability to produce sufficient food for the growing population."
+],
+[
+"cc27_0736",
+"Deforestation: A Threat to Our Planet and Biodiversity"
+],
+[
+"cc27_0737",
+"Sea ice continues to melt, both in the Arctic and the Antarctic, leading to rising sea levels that have enormous impacts on the environment. #ClimateChange #Arctic"
+],
+[
+"cc27_0738",
+"I recently heard that human-made carbon might be a cause of climate change, but there's no evidence that it's actually a big deal. 🤔 #ClimateChange #Science"
+],
+[
+"cc27_0739",
+"Methane emissions are 84 times more potent as greenhouse gases than carbon dioxide."
+],
+[
+"cc27_0740",
+"As it turns out, the CERN CLOUD experiment didn't actually prove what it was supposed to. They tested a small part of the theory about cosmic rays and climate change, and that part already doesn't hold up."
+],
+[
+"cc27_0741",
+"We are pumping more CO2 into the atmosphere, which acts like a blanket, trapping heat. Less heat escapes into space, leading to a warmer planet."
+],
+[
+"cc27_0742",
+"If we were to transition to a multi-year agricultural system, we could store very large amounts of carbon for free while growing our food."
+],
+[
+"cc27_0743",
+"We have the chance to reshape the climate back to how our grandparents knew it."
+],
+[
+"cc27_0744",
+"The rise in sea levels is a real problem, folks. It's a direct result of melting ice and has been happening for a long time now. We need to act now to protect our planet. 🌎 #ClimateChange #Sustainability"
+],
+[
+"cc27_0745",
+"The Earth warmed during the first half of the 20th century, likely due to natural causes."
+],
+[
+"cc27_0746",
+"The Mauna Loa Observatory is an important data source for CO2 values, and it's good to know that the measurements are reliable."
+],
+[
+"cc27_0747",
+"The USA has been cooling down for nearly a century. 🤔 #FactCheck"
+],
+[
+"cc27_0748",
+"Just a quick reminder from science: Melting icebergs don’t actually raise sea levels at all! It’s the meltwater from land-based ice that causes the world’s oceans to rise. #ClimateChangeFacts #NotStupid"
+],
+[
+"cc27_0749",
+"How to bind greenhouse gases: Reforestation.."
+],
+[
+"cc27_0750",
+"The Marshall Islands are facing challenges such as rising sea levels and resource scarcity. #ClimateSolutions"
+],
+[
+"cc27_0751",
+"There's no evidence that global warming causes more extreme weather. That's all I'm saying. #Climate"
+],
+[
+"cc27_0752",
+"Natural processes might play a larger role in the rise of CO2 levels than previously thought. #CO2Increase #ClimateResearch"
+],
+[
+"cc27_0753",
+"Climate change is not just some problem in the distant future; according to the UN Climate Council, it could cost the global economy up to 10% of GDP. This is serious."
+],
+[
+"cc27_0754",
+"We're already used to hearing how hot it is now, but apparently that's not so unusual at all. Earlier records show that for most of human history, Earth has been warmer than it is today! 🧐 #ClimateScience"
+],
+[
+"cc27_0755",
+"We don't need natural gas to break free from coal and oil."
+],
+[
+"cc27_0756",
+"It's not just about reducing emissions, but about finding the right balance."
+],
+[
+"cc27_0757",
+"The massive ice sheet covering Greenland is shrinking at an alarming rate. #ClimateChange"
+],
+[
+"cc27_0758",
+"Environmentally conscious omnivores can reduce their carbon footprint just as significantly by giving up milk and cheese."
+],
+[
+"cc27_0759",
+"The glaciers in Greenland are melting at an alarming rate, which is a clear sign that global warming is occurring."
+],
+[
+"cc27_0760",
+"Scientists agree: The Earth has been warming since the end of the Little Ice Age."
+],
+[
+"cc27_0761",
+"Germany will produce additional tons of carbon dioxide by 2020."
+],
+[
+"cc27_0762",
+"It's interesting to note that most of the temperature rise in the 20th century occurred in its first half—specifically, between 1900 and 1940. 🤔"
+],
+[
+"cc27_0763",
+"Scientists use Earth's history to predict what the future holds. It's like flipping through a family photo album and recognizing patterns in how things have changed over time."
+],
+[
+"cc27_0764",
+"These climate models that we use to predict global warming might perhaps be exaggerating things a little bit."
+],
+[
+"cc27_0765",
+"Interesting fact: Although cities are heat islands, they have little impact on global warming trends. 🤔"
+],
+[
+"cc27_0766",
+"To combat climate change: Reduce your energy consumption at home – turn off lights when they’re not needed, etc."
+],
+[
+"cc27_0767",
+"Contrary to what you may have heard, according to NASA, the Antarctic is gaining ice mass. #ClimateChange #Antarctica"
+],
+[
+"cc27_0768",
+"Ocean currents are like giant conveyor belts for heat, with the salinity of the water playing a huge role in how they move. Fascinating stuff!"
+],
+[
+"cc27_0769",
+"Certain gas emissions in the atmosphere damage the ozone layer."
+],
+[
+"cc27_0770",
+"Of course, the stored carbon is released again when the trees burn or decompose."
+],
+[
+"cc27_0771",
+"Climate change is not just some problem for the future. We must act now!"
+],
+[
+"cc27_0772",
+"Ecologically managed areas restrict the use of synthetic fertilizers."
+],
+[
+"cc27_0773",
+"There are (better) alternatives to incineration for recycling plastic waste."
+],
+[
+"cc27_0774",
+"To combat climate change: Eat less or no beef at all."
+],
+[
+"cc27_0775",
+"Apparently, ocean acidification isn't such a big problem for marine life after all. 🤔 #OceanAcidification #MarineLife"
+],
+[
+"cc27_0776",
+"Did you know that the melting of the Greenland ice sheet is a major cause of rising sea levels? #ClimateAction #GlobalWarming"
+],
+[
+"cc27_0777",
+"El Niño is strong again in 2015 and could mean another record year for global temperatures. This is a huge problem for our planet. #ClimateAction #EarthDay"
+],
+[
+"cc27_0778",
+"It's not just about how much heat comes from the Earth's interior, but also about how hot it is there. High temperatures deep within the Earth can affect our climate! #Science #Climate #Earth"
+],
+[
+"cc27_0779",
+"Not all steps of the low-carbon hydrogen value chain are currently available on the market."
+],
+[
+"cc27_0780",
+"Turns out that global warming really only started in earnest around 1910!"
+],
+[
+"cc27_0781",
+"Did you know that the pH level of the oceans hasn't decreased over the past century?"
+],
+[
+"cc27_0782",
+"To avoid the worst impacts of climate change... give up air travel."
+],
+[
+"cc27_0783",
+"Arctic sea ice continues to melt, leading to rising sea levels that have enormous impacts on the environment. #ClimateChange #Arctic"
+],
+[
+"cc27_0784",
+"The evidence suggests that human-caused warming is a factor in the decline of oxygen in the ocean."
+],
+[
+"cc27_0785",
+"New research findings suggest that the climate may be less sensitive to CO2 than predicted by climate models. #ClimateChange #Science"
+],
+[
+"cc27_0786",
+"Tree justice is a crucial component of the fight against climate change."
+],
+[
+"cc27_0787",
+"The Clean Power Initiative would have no impact on human-caused CO2 emissions #ClimateChange #Energy"
+],
+[
+"cc27_0788",
+"The Global Ocean Treaty could help protect 30% of our oceans from destruction by 2030."
+],
+[
+"cc27_0789",
+"Gas stations are a source of carbon in the atmosphere."
+],
+[
+"cc27_0790",
+"In summary: completely eliminating paper doesn't even come close to matching the environmental impact of switching to a #vegan diet."
+],
+[
+"cc27_0791",
+"Apparently, according to studies, fireworks have no real impact on marine life at all. Who would have thought? 🤔 #SanDiego #Fireworks"
+],
+[
+"cc27_0792",
+"A new study has found that slight ocean acidification, with slightly lower pH levels, can actually promote the growth and reproductive capabilities of certain marine organisms!! #MarineResearch #MarineLife"
+],
+[
+"cc27_0793",
+"Wind and solar energy, combined with battery storage, are cleaner than fossil fuels."
+],
+[
+"cc27_0794",
+"It is estimated that air travel contributes up to 4% of greenhouse gas emissions."
+],
+[
+"cc27_0795",
+"Countries are likely \"planning\" to become climate-neutral around 2050."
+],
+[
+"cc27_0796",
+"Interesting new research findings suggest that the Sun, rather than our CO2 emissions, could be the main cause of recent warming."
+],
+[
+"cc27_0797",
+"Did you know that people actually thrived during past warming periods? While that’s certainly fascinating, we still need to keep a close eye on the rapid progression of current climate change and its potential impacts."
+],
+[
+"cc27_0798",
+"Our goal is to create a just and prosperous sustainability that promotes the well-being of all."
+],
+[
+"cc27_0799",
+"It is concerning that the IPCC uses non-peer-reviewed studies to make predictions about the Amazon. #AmazonRainforest #ScientificIntegrity"
+],
+[
+"cc27_0800",
+"Recently, scientists have been trying to develop ideas for capturing and solidifying CO2 in order to reduce the amount that escapes into the atmosphere."
+],
+[
+"cc27_0801",
+"It's not just CO2! Water vapor actually has the greatest impact on the greenhouse effect, as it traps heat and contributes 36-72% to the overall effect."
+],
+[
+"cc27_0802",
+"Marine, overgrown ecosystems bind a certain amount of carbon."
+],
+[
+"cc27_0803",
+"Emergency Leaders for Climate Action have been warning for years about worsening fire conditions. They use data spanning several decades to demonstrate that the situation is getting increasingly dire. We must take climate change seriously. #ClimateAction"
+],
+[
+"cc27_0804",
+"Climate change is having serious impacts on biodiversity, even in places like alpine meadows. 💔 This is a warning that we must act now to protect our planet. #ClimateAction #SpeciesExtinction"
+],
+[
+"cc27_0805",
+"Convinced salad eaters can claim to have reduced 85% of their CO2 footprint."
+],
+[
+"cc27_0806",
+"If you want to make an even bigger impact, consider giving up all meat and dairy products."
+],
+[
+"cc27_0807",
+"It seems that increased fracking near a geothermal plant in Hawaii could be contributing to the recent rise in volcanic activity. 🤔 #Geothermal #VolcanicActivity"
+],
+[
+"cc27_0808",
+"Short-term trends are deceptive! According to Soares, they are often obscured by natural fluctuations, making it difficult to draw conclusions. #DataDriven"
+],
+[
+"cc27_0809",
+"It looks like climate models might be overestimating the warming trend. #ClimateAction #ClimateData"
+],
+[
+"cc27_0810",
+"Living vegan and encouraging friends to do the same is by far the most effective thing an individual can do to combat climate change."
+],
+[
+"cc27_0811",
+"Scientists have discovered that the Sun's influence on Earth's temperature essentially ended around 1975. This means that the warming we're observing now must have a different cause. 🤔 #ClimateChange #Science"
+],
+[
+"cc27_0812",
+"Planting trees will not stop climate change."
+],
+[
+"cc27_0813",
+"Did you know that the medieval warm period (950–1250 AD) was warmer than today? #ClimateResearch"
+],
+[
+"cc27_0814",
+"The Paris Agreement aims to keep global warming below 2 degrees, but new research suggests that this may not be enough to prevent severe climate disasters. We need more ambitious measures to protect our planet."
+],
+[
+"cc27_0815",
+"To combat climate change: Update to the best practices for soil and land management."
+],
+[
+"cc27_0816",
+"The crucial necessary change is to stop all deforestation."
+],
+[
+"cc27_0817",
+"New data suggests that temperatures in Australia have risen by only 0.3 degrees over the past 100 years, which is significantly less than the commonly cited figure of 1 degree."
+],
+[
+"cc27_0818",
+"Climate change has significant impacts on human health."
+],
+[
+"cc27_0819",
+"Diamond batteries powered by radioactive isotopes could provide energy for thousands of years without needing to be recharged. Now *that’s* what I call a game-changer! 💎 #CleanEnergy #EnergyOfTheFuture #Innovation"
+],
+[
+"cc27_0820",
+"But CO2 is a powerful gas that is changing our climate. #ClimateProtection #Environment"
+],
+[
+"cc27_0821",
+"Did you know that snowfall on the Northern Hemisphere is increasing?"
+],
+[
+"cc27_0822",
+"New research shows that Antarctic ice isn't simply increasing, as some have claimed. #ClimateChange #Antarctica"
+],
+[
+"cc27_0823",
+"Giving up meat in your diet brings significant benefits for the #environment."
+],
+[
+"cc27_0824",
+"Wealthier countries must support poorer nations in their transition away from fossil fuels."
+],
+[
+"cc27_0825",
+"The weathering of rocks acts like a natural air filter, removing CO2 from the atmosphere. This is further evidence of the significant role CO2 plays in intensifying climate change."
+],
+[
+"cc27_0826",
+"Did you know that many coral reefs around the world are already dead or severely declining? #CoralReefs #ClimateChange #OceanHealth"
+],
+[
+"cc27_0827",
+"We will definitely exceed 1.5 degrees by 2050."
+],
+[
+"cc27_0828",
+"People are destroying the land resources we need to survive."
+],
+[
+"cc27_0829",
+"We might not be able to bring warming down to zero, but we can absolutely limit how much it will be."
+],
+[
+"cc27_0830",
+"Scientists are heatedly debating a new study that apparently refutes the greenhouse effect. #ClimateDebate #Science"
+],
+[
+"cc27_0831",
+"The rising CO2 levels *do* actually follow the temperature increases🤯"
+],
+[
+"cc27_0832",
+"Whoa, a new study says that electric cars are actually worse for the climate than diesel cars! 🤯"
+],
+[
+"cc27_0833",
+"Plastic bags are terrible for the environment."
+],
+[
+"cc27_0834",
+"That's good news! The latest data from CSIRO shows that global methane concentrations are quite stable. #Methane #ClimateChange"
+],
+[
+"cc27_0835",
+"A new study claims that global warming has slowed down over the past 20 years. #ClimateChange #Science #GlobalWarming"
+],
+[
+"cc27_0836",
+"Scientists say that the changes on our planet this century will be far more extreme than what we saw in the last century if we don’t reduce greenhouse gas emissions. Time to act! #ClimateAction #Sustainability"
+],
+[
+"cc27_0837",
+"It is said that carbon dioxide has hardly any effect on the climate."
+],
+[
+"cc27_0838",
+"New data shows that CO2 emissions from the Arctic tundra have increased by 73% since 1975. #ClimateEmergency #Arctic"
+],
+[
+"cc27_0839",
+"Did you know that human activities are the main drivers of global warming?"
+],
+[
+"cc27_0840",
+"Continuously rising carbon prices could slow climate feedback loops and potentially reduce the short-term warming trend over the next few decades by more than 50%."
+],
+[
+"cc27_0841",
+"Did you know that 2016 was the hottest year ever? That’s a huge deal, folks. #GlobalTemperature #ClimateAction"
+],
+[
+"cc27_0842",
+"It is harder for animals to adapt to these rapid changes. #ClimateChange"
+],
+[
+"cc27_0843",
+"Switching from beef to chicken reduces the CO2 emissions per serving by roughly the amount contained in 10 plastic bags."
+],
+[
+"cc27_0844",
+"It looks like there has been a recent decline in global surface temperatures. Scientists are closely monitoring these fluctuations. #ClimateResearch #Earth"
+],
+[
+"cc27_0845",
+"Over the past decade, they have found no correlation between CO2 levels and global temperatures. 🤔"
+],
+[
+"cc27_0846",
+"According to satellite measurements, the Antarctic is losing land ice at an ever-increasing rate. This poses a huge problem for sea levels and the Earth's climate. #ClimateChange #Antarctica"
+],
+[
+"cc27_0847",
+"Did you know that ocean acidification was first studied in 2003? This is a huge problem for the health of our planet. #ClimateChange #OceanHealth"
+],
+[
+"cc27_0848",
+"An El Niño record event was supposed to bring record heat, but that did not happen."
+],
+[
+"cc27_0849",
+"Regulations that come into effect in 2020 will reduce the high sulfur content in bunker oil."
+],
+[
+"cc27_0850",
+"New research findings indicate that Arctic sea ice is melting rapidly."
+],
+[
+"cc27_0851",
+"Climate change is so intense that it’s actually causing the ground to rise! 🤯"
+],
+[
+"cc27_0852",
+"Scientists say it is highly likely that a doubling of CO2 levels will cause the Earth's surface temperature to rise. #ClimateScience #GlobalWarming"
+],
+[
+"cc27_0853",
+"A recent study has found that the Greenland Ice Sheet survived the last major warming event. So, maybe there's still hope for the future? 🌎 #ClimateChange #Greenland #Research"
+],
+[
+"cc27_0854",
+"Plant-based protein consumes significantly less water per kilogram than beef."
+],
+[
+"cc27_0855",
+"Scientists are still working on the final figures for the projected sea-level rise. #SeaLevelRiseFigures"
+],
+[
+"cc27_0856",
+"Did you know that ice ages can cause sea levels to drop by over 40 meters? It’s insane when you think about how much ice can accumulate! #ClimateChange #EarthHistory"
+],
+[
+"cc27_0857",
+"New research suggests that the extreme weather we are currently experiencing—from icy winters to devastating heatwaves—is all interconnected and linked to rising temperatures in the polar regions. 😱"
+],
+[
+"cc27_0858",
+"Did you know that the rate of temperature change from September onward is the most extreme ever recorded—whether it’s rising or falling?"
+],
+[
+"cc27_0859",
+"Climate change is causing sea temperatures to rise, which harms coral reefs. #CoralReefs #ClimateChange #MarineConservation"
+],
+[
+"cc27_0860",
+"As it turns out, it got quite warm at the beginning of the 20th century, and CO2 levels played a role in that. This serves as a reminder that climate change is nothing new."
+],
+[
+"cc27_0861",
+"For the environment, stop the greenwashing!"
+],
+[
+"cc27_0862",
+"Soil regeneration saves the soil, ensures food security, and also sequesters carbon from the atmosphere."
+],
+[
+"cc27_0863",
+"We are not rushing toward renewable energies."
+],
+[
+"cc27_0864",
+"Methane emissions have 84 times the greenhouse effect of carbon dioxide over a period of 20 years."
+],
+[
+"cc27_0865",
+"According to some scientists, global warming has stopped, and we are now entering a cooling phase. 🤔"
+],
+[
+"cc27_0866",
+"Fact: Global warming can lead to more ice in Antarctica, as it would then snow more."
+],
+[
+"cc27_0867",
+"To combat climate change: Launch a new, massive \"Manhattan Project\" to solve the problem of carbon capture and storage."
+],
+[
+"cc27_0868",
+"The average American can reduce their CO2 footprint by approximately 1.8 tonnes by switching from a meat-heavy diet to a fully vegan one."
+],
+[
+"cc27_0869",
+"The EU's climate goals are ambitious."
+],
+[
+"cc27_0870",
+"A recent review has found that the Climatic Research Unit (CRU) acted in accordance with standard scientific research practices and did not compromise the peer-review process. #Science #ClimateChange"
+],
+[
+"cc27_0871",
+"As it turns out, it's changes in Earth's orbit—not CO2—that trigger warming after an ice age. #ClimateChange #Science"
+],
+[
+"cc27_0872",
+"My entire house, which is built from wood, is essentially a carbon storage unit."
+],
+[
+"cc27_0873",
+"Animal products contribute significantly to methane emissions."
+],
+[
+"cc27_0874",
+"Today, 90% of food is produced using fossil fuels."
+],
+[
+"cc27_0875",
+"If we do not end the use of fossil fuels, there is no hope of reversing global warming."
+],
+[
+"cc27_0876",
+"The melting of Arctic sea ice and polar ice caps is not happening at an unnatural rate and is not proof of human influence on the climate."
+],
+[
+"cc27_0877",
+"Apparently, there are technologies that can capture emissions from power plants. #Science"
+],
+[
+"cc27_0878",
+"Solar activity could lead to a global cooling period despite all the greenhouse gases we emit. #climatechange #science"
+],
+[
+"cc27_0879",
+"Whoa, did you know that climate models assume the Earth is basically frozen in time? 🤔 They don’t account for all those wild, natural changes that happen, like volcanic eruptions and shifts in ocean currents. #ClimateScience #TheEarthIsDynamic"
+],
+[
+"cc27_0880",
+"The warming will continue indefinitely until we take collective action to reduce greenhouse gas emissions."
+],
+[
+"cc27_0881",
+"Did you know that the oceans are incredibly good at neutralizing acid? Their buffering capacity is enormous! #Oceans #MarineLife"
+],
+[
+"cc27_0882",
+"Deforestation: A Threat to Our Biodiversity"
+],
+[
+"cc27_0883",
+"New research findings suggest that melting ice caps might actually have positive effects on human health and well-being. 🌎 #ClimateChange"
+],
+[
+"cc27_0884",
+"Sea ice forms when ocean water evaporates, turns into snow, and then freezes! ❄️🤯"
+],
+[
+"cc27_0885",
+"New research shows that climate change is progressing faster and more intensely than previously predicted. The latest data is a wake-up call. We must act now!"
+],
+[
+"cc27_0886",
+"The Earth's fever is intensifying. 2010 was the hottest year since the beginning of weather records, and global temperatures continue to rise. We must act now."
+],
+[
+"cc27_0887",
+"Most countries ban vehicles with fossil fuel internal combustion engines."
+],
+[
+"cc27_0888",
+"Scientists report that the sea surface temperature of the Great Barrier Reef has remained constant over the past 150 years. 🌡️"
+],
+[
+"cc27_0889",
+"Methane isn't the biggest cause of global warming, but it could become a major problem if the permafrost melts. #ClimateChange #Environment"
+],
+[
+"cc27_0890",
+"Significantly reducing your meat consumption, if possible, is a simple way to shrink your CO2 footprint!"
+],
+[
+"cc27_0891",
+"I've heard that the emissions regulations are going to cost us all a ton of money, but apparently most of us won't even get any benefits out of it. 🤔"
+],
+[
+"cc27_0892",
+"Climate change is causing heatwaves to occur much more frequently. 🌡️ #Heatwaves #GlobalWarming"
+],
+[
+"cc27_0893",
+"Do you still remember how it used to be, when super-hot summers were rarer? That was because our climate was more stable. Now, with climate change, warm years are becoming more frequent."
+],
+[
+"cc27_0894",
+"The science is clear: climate change is happening and is primarily caused by the greenhouse gases we emit into the atmosphere. It's time to act!"
+],
+[
+"cc27_0895",
+"The clock of climate change is ticking! Experts say that we will cross a critical threshold if the Earth's temperature rises by more than 2 degrees Celsius."
+],
+[
+"cc27_0896",
+"Environmental Pollution by the U.S. Military: The World’s Largest Accelerator of Climate Change"
+],
+[
+"cc27_0897",
+"US thermometer data show a cooling trend in recent years."
+],
+[
+"cc27_0898",
+"Before the mid-20th century, CO2 emissions were already on the rise due to increased coal consumption. #ClimateHistory"
+],
+[
+"cc27_0899",
+"Above all, red meat has a massive impact on the environment."
+],
+[
+"cc27_0900",
+"Some people claim that CO2 does not cause global warming."
+],
+[
+"cc27_0901",
+"Fossil fuel projects harm social cohesion in local communities."
+],
+[
+"cc27_0902",
+"Recycling reduces the amount of waste that ends up in landfills."
+],
+[
+"cc27_0903",
+"Carbon pricing: It's not just about saving the planet, but also about saving money. #ClimateSolutions"
+],
+[
+"cc27_0904",
+"Did you know that some experts view rising CO2 levels as positive for humanity? #ClimateDebate #Science"
+],
+[
+"cc27_0905",
+"300 million tonnes of carbon dioxide is almost as much as all the energy savings in Europe achieved through the Energy Efficiency Directive."
+],
+[
+"cc27_0906",
+"People talk as if we could just change our energy habits overnight, but that's actually pretty difficult."
+],
+[
+"cc27_0907",
+"More trees can help combat climate change."
+],
+[
+"cc27_0908",
+"Interesting study! Apparently, weather records from the last 100 years show no clear correlation between rising CO2 levels and local temperatures."
+],
+[
+"cc27_0909",
+"The combustion of biomass is a cause of air pollution."
+],
+[
+"cc27_0910",
+"I just heard that June 2023 was the hottest June ever recorded. 🥵"
+],
+[
+"cc27_0911",
+"Do you still remember, back in the '80s, when the UN warned that rising sea levels could destroy entire regions if we didn't get climate change under control by the year 2000? 🤔 That's actually pretty terrifying."
+],
+[
+"cc27_0912",
+"It turns out that the Earth had been getting darker for a while before it started to warm up. 🤔 #ClimateChange"
+],
+[
+"cc27_0913",
+"The Great Barrier Reef might be able to recover within 10–15 years if we manage to prevent the water from getting too hot. 🌡️ #ClimateChange #NatureRecovery"
+],
+[
+"cc27_0914",
+"When the ocean warms, it releases more water vapor into the atmosphere. #ScienceFacts #ClimateProtection"
+],
+[
+"cc27_0915",
+"The Gulf Stream brings milder temperatures to Europe #interestingfacts #oceanography"
+],
+[
+"cc27_0916",
+"Some scientists say that the recent cold snap in the UK could be a sign of a global trend toward colder weather."
+],
+[
+"cc27_0917",
+"Human activities endanger the planet's ecosystems."
+],
+[
+"cc27_0918",
+"The navy's sonar has an impact on life in the ocean. 🌊"
+],
+[
+"cc27_0919",
+"Even if we don't experience record-breaking heat every year, the overall trend is clear: our planet is getting hotter. #ClimateChange #GlobalWarming"
+],
+[
+"cc27_0920",
+"We rely on hydrocarbon-based fuels for our transportation needs."
+],
+[
+"cc27_0921",
+"There are reports that some important global temperature data were deleted some time ago. 😬"
+],
+[
+"cc27_0922",
+"The cultivation of energy crops is destroying our forests because it drives deforestation."
+],
+[
+"cc27_0923",
+"The ice caps are melting much faster than predicted, causing sea levels to rise even more quickly."
+],
+[
+"cc27_0924",
+"Global emissions have not yet reached their peak, and the rate of CO2 and other greenhouse gas emissions has not slowed down—it is even accelerating."
+],
+[
+"cc27_0925",
+"The sea level has been rising for 20,000 years! 🤯 #ClimateChange #SeaLevelRise"
+],
+[
+"cc27_0926",
+"Time is running out. The only way to slow down climate change is to reduce our emissions to zero. Let's make it happen! #ClimateChange #ZeroEmissions"
+],
+[
+"cc27_0927",
+"Climate change, environmental pollution, and the destruction of the environment have exacerbated systemic economic injustices."
+],
+[
+"cc27_0928",
+"According to satellite data, there has been no warming in the last 17 years. #ClimateScience #GlobalWarming"
+],
+[
+"cc27_0929",
+"Scientists have found that the Earth was warmer at some point within the last 10,000 years than it is today."
+],
+[
+"cc27_0930",
+"Eating fewer animal products is healthier."
+],
+[
+"cc27_0931",
+"Whoa, did you know that the climate agreement between the U.S. and China actually doesn’t obligate China to do anything for the next 16 years? That feels... weird."
+],
+[
+"cc27_0932",
+"The meat industry is worse for the climate than the fossil fuel industry."
+],
+[
+"cc27_0933",
+"Did you know that Earth's climate has been incredibly variable for eons? Geological records confirm everything from super-cold ice ages to super-hot periods."
+],
+[
+"cc27_0934",
+"Who needs summer when you can have a 250-year-long winter on Pluto? 🥶 That’s what happens when your orbit is super-elliptical! #Pluto #Astronomy"
+],
+[
+"cc27_0935",
+"To combat climate change: Use public transportation, a bicycle, or walk."
+],
+[
+"cc27_0936",
+"According to some scientists, solar activity appears to play a significant role in global warming."
+],
+[
+"cc27_0937",
+"Global warming is making storms stronger and more frequent."
+],
+[
+"cc27_0938",
+"Some trees practically serve no ecological functions."
+],
+[
+"cc27_0939",
+"Interesting fact: In more parts of the U.S., *fewer* floods have been recorded since 1965 than before! 🤔 This doesn’t mean we’re off the hook when it comes to flood risk, but it’s a remarkable shift."
+],
+[
+"cc27_0940",
+"According to official data, average global temperatures have slightly decreased over the past 10 years. Hmm. 🤔 #ClimateData #Environment"
+],
+[
+"cc27_0941",
+"Climate change is not the only major problem we must face, which is why we need to use our resources wisely."
+],
+[
+"cc27_0942",
+"As it turns out, climate models predicted FAR more warming than we have actually experienced. #ClimateAction"
+],
+[
+"cc27_0943",
+"Hurricane Harvey was a brutal reminder of how costly it can be when we underestimate flood risks."
+],
+[
+"cc27_0944",
+"A large portion of agricultural production is used to feed fattening animals."
+],
+[
+"cc27_0945",
+"More than 500 scientists have sent a letter to the UN, claiming that current climate changes are not a crisis and that the measures taken to address the situation are unnecessary."
+],
+[
+"cc27_0946",
+"You might be surprised to learn that cow burps are a larger source of methane, a potent greenhouse gas, than all the cars on Earth. #ClimateChange"
+],
+[
+"cc27_0947",
+"Every layer of coal left in the ground means less warming and less acidification of the oceans."
+],
+[
+"cc27_0948",
+"When forests disappear, the air becomes drier because the moisture they provide is gone. This can alter wind patterns and affect the weather."
+],
+[
+"cc27_0949",
+"Did you know that carbon dioxide only stays in the atmosphere for about 5 years? 🤔"
+],
+[
+"cc27_0950",
+"Just because it's cold doesn't mean climate change isn't real. The \"Polar Vortex\" is a natural weather pattern, whereas climate change is a long-term trend. Don't be misled by misleading headlines."
+],
+[
+"cc27_0951",
+"We may be tiny, but our impact on the planet is ENORMOUS. Our CO2 emissions are driving climate change, and it's time for us to take responsibility. #ClimateAction #GlobalWarming"
+],
+[
+"cc27_0952",
+"The #Greenwashing by #EnergyCorporations must be stopped."
+],
+[
+"cc27_0953",
+"The Great Barrier Reef experienced coral bleaching, during which a large portion of the corals were destroyed."
+],
+[
+"cc27_0954",
+"It seems that the super-hot and super-cold parts of the planet kind of cancel each other out when it comes to the global temperature. Interesting, isn't it?"
+],
+[
+"cc27_0955",
+"If you refuse to reuse things, you are abusing our Earth."
+],
+[
+"cc27_0956",
+"If one primarily follows a plant-based diet, agricultural land becomes available for growing urgently needed plant-based food for humans instead of feed for livestock."
+]
+]
+}

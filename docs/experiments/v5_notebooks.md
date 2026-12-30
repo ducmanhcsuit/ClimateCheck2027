@@ -178,6 +178,17 @@ Notebook 08 v5.4.0 với `COMBO_BASE=""` cho kết quả như v5.3.1, nên dùng
 1. Dùng `notebooks/15_exp_source_ablation.ipynb` (2,5–4 giờ) và `notebooks/16_exp_factorial.ipynb` (3–4 giờ), không bật GPU. Input chỉ cần output notebook 00 và output 08 của **phiên D** (`v5_store/features.parquet` và manifest). Hai notebook độc lập.
 2. `MỐC mlft_full` phải `KHỚP lượt gốc`, rồi đọc bốn dòng `QUY TẮC SOURCE` hoặc `QUY TẮC FAC`; các dòng `MÔ TẢ` không phải kiểm định. Không nộp Codabench, không đổi cấu hình chính.
 
+**Lượt v5.24.0 và v5.25.0: `rel27` (Qwen3.6-27B chấm lại top 20 cho Task 1)**
+
+1. `notebooks/22_exp_rel27_rank.ipynb`, lượt một, không bật GPU, khoảng 20 phút. Input: output notebook 00 và output 08 của **phiên D**. `MỐC mlft_full` phải `KHỚP lượt gốc`. Output cần giữ: `submissions/rel27_pairs.json`.
+2. `notebooks/23_exp_rel27_score.ipynb`, GPU T4 x2, bật Internet. Input: output notebook 00, notebook 17 và lượt một của notebook 22.
+   - `HỢP LỆ (máy)` phải `ĐẠT`; không đạt thì notebook tự dừng.
+   - Sau 40% claim train, đọc dòng `HỢP LỆ (điểm dừng giữa kỳ)`. Ghi `DỪNG` thì hết thí nghiệm, giữ `final_t2`.
+   - Muốn chạy song song thì tạo hai kernel, một đặt `PART="A"`, một đặt `PART="B"`; mỗi nửa khoảng 10 giờ. Điểm dừng giữa kỳ chỉ có ở nửa A.
+   - Hết giờ thì chạy lại đúng nửa đó, gắn thêm output của phiên trước.
+3. Notebook 22, lượt hai, nên chạy ở một kernel mới. Input: như lượt một, thêm output lượt một và output cuối của notebook 23. Khoảng 40 phút CPU. Kết luận ở các dòng `QUY TẮC`.
+4. `notebooks/24_exp_final_rel27.ipynb`, chỉ khi bước 3 ghi ĐẠT. GPU T4 x2, khoảng 2,7 giờ. Input như notebook 21, thêm output nửa B của notebook 23 và lượt hai của notebook 22. Đọc dòng `QUY TẮC FINAL_REL27`; việc nộp cần người dùng duyệt.
+
 Trừ chỗ ghi "đo được", mọi thời gian ở mục này là ước lượng, chưa đo.
 
 ## 3. Đọc kết quả
