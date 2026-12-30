@@ -50,6 +50,7 @@ RUNS = {  # nhãn -> (file manifest, mô tả)
     "v5.23-E4": ("manifest-cc27-v5.23.0-E4-20261228T013313024274Z.json", "như v5.12-E4, thêm `final_t2`: thứ hạng `final_full` với nhãn Task 2 từ Qwen3.6-27B và DeBERTa-v3-large tinh chỉnh; `final_q27`: chỉ Qwen3.6-27B"),
     "v5.24-E4": ("manifest-cc27-v5.24.1-E4-20261229T121837263503Z.json", "`mlft_full` học lại từ bảng feature của v5.10-E4; `rel27`: thêm 4 cột điểm mức bằng chứng 0–9 của Qwen3.6-27B vào ranker, chỉ xếp lại trong top 20; `rel27_mix`: trộn hạng, không học lại; không có Task 2"),
     "v5.26-E4": ("manifest-cc27-v5.26.0-E4-20261229T144201167900Z.json", "như v5.23-E4, thêm `final_rel27`: thứ hạng `rel27` của v5.24-E4 với nhãn Task 2 từ Qwen3.6-27B"),
+    "v5.28-E4": ("manifest-cc27-v5.28.0-E4-20261230T014119846685Z.json", "như v5.24-E4, `dlrel`: thêm vào `rel27` 4 cột điểm của DeBERTa-v3-large tinh chỉnh, chỉ xếp lại trong top 20; không có Task 2"),
 }
 # (nhãn so sánh, run mới, thí nghiệm mới, run mốc, thí nghiệm mốc)
 PAIRS = [
@@ -185,6 +186,8 @@ PAIRS = [
     ("Điểm mức bằng chứng của Qwen3.6-27B làm feature, `rel27` so với `mlft_full` (đăng ký ở CI 97,5%)", "v5.24-E4", "rel27", "v5.24-E4", "mlft_full"),
     ("Trộn hạng với Qwen3.6-27B, `rel27_mix` so với `mlft_full` (đăng ký ở CI 97,5%)", "v5.24-E4", "rel27_mix", "v5.24-E4", "mlft_full"),
     ("Lượt gộp `final_rel27` so với `final_t2`", "v5.26-E4", "final_rel27", "v5.26-E4", "final_t2"),
+    ("Thêm điểm DeBERTa-v3-large tinh chỉnh, `dlrel` so với `rel27`", "v5.28-E4", "dlrel", "v5.28-E4", "rel27"),
+    ("`dlrel` so với `mlft_full`", "v5.28-E4", "dlrel", "v5.28-E4", "mlft_full"),
 ]
 SAMPLES, SEED = 10_000, 27
 SUB = ["t1", "r2", "r5", "r10", "bpref", "t2", "macro_f1", "weighted_f1"]

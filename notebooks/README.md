@@ -1,6 +1,6 @@
 # Notebook V5
 
-Hai mươi bảy notebook độc lập (chín của pipeline, mười tám lượt riêng 09–26), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
+Hai mươi tám notebook độc lập (chín của pipeline, mười chín lượt riêng 09–27), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
 
 | Notebook | Việc | Input cần gắn | Máy |
 |---|---|---|---|
@@ -31,6 +31,8 @@ Hai mươi bảy notebook độc lập (chín của pipeline, mười tám lư�
 | [`24_exp_final_rel27`](24_exp_final_rel27.ipynb) | Lượt `final_rel27`: thứ hạng do notebook 22 chọn, nhãn Task 2 dùng Qwen3.6-27B | 00–06, 08 (phiên D), 17, 18, 22 (lượt hai), 23 (nửa B) | GPU |
 | [`25_exp_dlrel_score`](25_exp_dlrel_score.ipynb) | Thí nghiệm `dlrel`: tinh chỉnh DeBERTa-v3-large để chấm mức liên quan cho top 20 (Task 1) | 00, 08 (phiên D), 22 (lượt một) | GPU |
 | [`26_exp_dlrel_rule`](26_exp_dlrel_rule.ipynb) | Thí nghiệm `dlrel`: thêm điểm đó vào ranker của `rel27` và áp quy tắc nhận | 00, 08 (phiên D), 22 (lượt một), 23, 25 | CPU |
+| [`27_exp_srn27_score`](27_exp_srn27_score.ipynb) | Thí nghiệm `srn27`: xác suất S/R/NEI của Qwen3.6-27B cho top 15 của claim train (Task 1) | 00, 17, 22 (lượt một) | GPU |
+| [`28_exp_final_cpu`](28_exp_final_cpu.ipynb) | Gói nộp cho thứ hạng của notebook 26 (`final_dlrel`), không cần GPU: truy hồi dựng lại từ bảng feature, điểm lấy từ cache | 00–06, 17, 18, 23 (nửa B), 24, 26 | CPU |
 
 Hướng dẫn chạy từng bước: [`docs/experiments/v5_notebooks.md`](../docs/experiments/v5_notebooks.md).
 

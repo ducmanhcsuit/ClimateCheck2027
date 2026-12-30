@@ -4270,3 +4270,104 @@ Dừng giữa kỳ thì chỉ tốn khoảng 6,5 giờ. Top 30 cần khoảng 27
 - **So với hạng 1 đã ghi ngày 2026-12-28 (T1 AR 0.5520):** còn cách 0.0281. Chưa xem lại bảng xếp hạng hôm nay.
 - **Chưa biết:** ID bài nộp, giờ nộp, bài nào đang được đánh dấu trên bảng.
 - **Trạng thái:** đã nộp. Cấu hình chính là `final_rel27`, chọn bằng OOF trước khi có điểm này.
+
+## 2026-12-30 — `rel27` có lợi từ độ sâu nào của danh sách (mô tả, tại máy)
+
+- **Nguồn:** phân tích OOF từ thứ hạng của notebook 22, không đăng ký trước. Chỉ xếp lại `d` bài đầu theo thứ tự `rel27`, so với `mlft_full`, CI 95%.
+- **Kết quả Δ T1 TB:** d = 5: +0.0046; 10: +0.0077; 12: +0.0102; 15: +0.0116; 18: +0.0116; 20: +0.0114. Trần nếu xếp hoàn hảo trong top 20: 0.6597 / 0.7125.
+- **Đọc kết quả:** từ hạng 15 trở đi không thêm gì, nên không chi GPU để chấm sâu hơn hạng 20. Chỗ còn cải thiện được là thứ tự bên trong 20 bài.
+
+## 2026-12-30 — ĐĂNG KÝ TRƯỚC `stage2` (V38): ranker tầng hai chỉ học trên top 20
+
+- **Nguồn yêu cầu:** người dùng yêu cầu tiếp tục cải thiện. Viết trước khi có mã và trước khi biết kết quả V37.
+- **Câu hỏi:** một ranker chỉ học trên 20 bài của danh sách có xếp 20 bài đó tốt hơn ranker học trên cả pool (khoảng 400 bài mỗi claim) không? Điểm LLM chỉ có trong 20 bài, còn ranker hiện tại phải dành phần lớn sức học cho các bài dễ loại.
+- **Nền so sánh:** `dlrel` nếu V37 ĐẠT, nếu không thì `rel27`. Feature của tầng hai là đúng các cột của nền, gồm hai nhóm prior. Thứ hạng tầng một không dùng làm feature.
+- **Mô hình, chốt trước, không dò:** (a) LightGBM lambdarank, tham số như cấu hình hiện tại, 10 seed, dừng sớm trên fold kế tiếp; (b) logistic regression `C=0.01`, `class_weight="balanced"`. Cùng 5 fold theo `claim_id`, chỉ học trên cặp nằm trong danh sách.
+- **Ứng viên duy nhất `stage2`:** trung bình đều hạng phần trăm trong claim của ba thành phần: thứ hạng nền, (a), (b). Hòa thì giữ thứ tự nền.
+- **Quy tắc nhận:** so với nền trên 658 claim OOF, bootstrap 10.000 lần theo `claim_id`, CI 95%. ĐẠT khi cận dưới của Δ T1 TB > 0 và không ngôn ngữ nào giảm quá 0.003. Số của (a) và (b) đứng riêng chỉ là mô tả.
+- **Nếu ĐẠT:** tạo thứ hạng test và chạy lại phần nhãn Task 2 trước khi giao file nộp.
+- **Giới hạn biết trước:** OOF đã dùng nhiều lần để chọn; danh sách top 20 mang chút thông tin chéo fold như V36.
+- **Chi phí:** vài phút CPU tại máy.
+- **Trạng thái:** đề xuất.
+
+## 2026-12-30 — Tín hiệu nào còn bổ sung cho `rel27` (mô tả, chỉ trên cặp có nhãn, tại máy)
+
+- **Nguồn:** 3.353 cặp train có nhãn nằm trong top 20 (71% là S/R), không đăng ký trước. "Trong claim" là tỉ lệ cặp S/R được xếp trên cặp NEI của cùng claim. Logistic regression 5 fold theo claim, `C=0.01`, trên các feature của `mlft_full` (không gồm prior) cộng điểm ghi ở cột đầu.
+
+| Thêm vào feature hiện có | AUC | Trong claim |
+|---|---|---|
+| không thêm | 0.7326 | 0.7322 |
+| `rel27` (mức bằng chứng 0–9) | 0.7915 | 0.7909 |
+| `q27c` (xác suất S/R/NEI, cùng mô hình 27B) | 0.8080 | 0.8207 |
+| `rel27` + `q27c` | 0.8102 | 0.8177 |
+| `rel27` + `q9c` (Qwen3.5-9B) | 0.7944 | 0.7941 |
+
+- **Đọc kết quả:** prompt S/R/NEI của bản 27B bổ sung rõ cho prompt 0–9; bản 9B gần như không. Đây chưa phải T1, vì bỏ qua các bài chưa nhãn.
+
+## 2026-12-30 — ĐĂNG KÝ TRƯỚC `srn27` (V39): xác suất S/R/NEI của Qwen3.6-27B làm feature cho Task 1
+
+- **Nguồn yêu cầu:** người dùng yêu cầu tiếp tục cải thiện. Viết trước khi có mã và trước khi biết kết quả V37, V38. Ý tưởng chọn từ bảng ngay trên, tức từ nhãn train; vì vậy quy tắc nhận dùng toàn bộ OOF T1.
+- **Phương pháp:** mô hình, prompt, máy chấm đúng như `q27c` (notebook 17). Điểm = log((P(S) + P(R)) / P(NEI)), thêm nhóm 4 cột (thô, z-score, hạng phần trăm, khoảng cách tới điểm cao nhất).
+- **Phạm vi:** chỉ **top 15** của danh sách `eac87178…`, vì lợi ích của `rel27` dừng ở đó. Mọi claim train đều chấm. **Bài ở hạng 16–20 để trống ở cả train lẫn test, kể cả khi đã có điểm từ notebook 17**; nếu không, "có điểm" sẽ lộ việc cặp đó có nhãn.
+- **Cần chấm:** 20.389 cặp train (phần còn lại đã có trong `q27c`); test đã đủ.
+- **Hai phần:** phần 1 chạy ngay, tối đa 5 giờ, theo thứ tự claim xáo sẵn; phần 2 khi có thêm giờ GPU.
+- **Dừng giữa kỳ:** trên các claim đã chấm đủ của phần 1, trộn hạng phần trăm của thứ hạng nền với điểm này, α lồng fold như `rel27_mix`. Δ T1 TB ≤ 0 thì dừng. Chỉ dùng để dừng.
+- **Nền so sánh:** cấu hình đã nhận tốt nhất sau V37 và V38.
+- **Quy tắc nhận:** thêm 4 cột vào các ranker của nền, học lại, chỉ xếp lại trong top 20; so với nền trên 658 claim, CI 95% (bootstrap 10.000 lần theo `claim_id`). ĐẠT khi cận dưới của Δ T1 TB > 0 và không ngôn ngữ nào giảm quá 0.003.
+- **Kỳ vọng ghi trước:** Δ T1 TB khoảng +0.003 đến +0.008.
+- **Ngân sách:** khoảng 9,5 giờ T4 x2 cho cả hai phần. Từ 30 giờ người dùng cho biết, đã dùng khoảng 24,5 giờ, nên phần 1 dùng gần hết phần còn lại; lượt tạo ZIP kế tiếp phải chờ hạn mức mới (07:00 ngày 2027-01-02 giờ Việt Nam) hoặc tài khoản của cộng tác viên khác.
+- **Trạng thái:** đề xuất.
+
+## 2026-12-30 — `srn27` (V39): cài notebook 27, đẩy phần 1
+
+- **Nguồn:** kernel riêng tư mới `tennh113/climatecheck-2027-27-v5-29-0-srn27-part1`, bản 1, T4 x2, `TIME_BUDGET_HOURS=4.8`, sha256 notebook bắt đầu `bf7209bc`. Input: output notebook 00 và dataset `climatecheck-2027-rel27-inputs`.
+- **Mã:** `src/climatecheck/labeling/rel_srn_large.py` (v5.29.0). Mock-test đạt (`tests/mock/test_srn27.py`): đúng cặp, hết giờ thì dừng sạch, chạy tiếp cho cùng kết quả.
+- **Trạng thái:** đã cài đặt, đã mock-test, đang xếp hàng.
+
+## 2026-12-30 — `dlrel` (V37): ĐẠT quy tắc nhận trên OOF, thành nền mới cho Task 1
+
+- **Nguồn:** notebook 26 (v5.28.0), CPU, `RUN_ID` `cc27-v5.28.0-E4-20261230T014119846685Z`. Mốc `mlft_full` và `rel27` đều KHỚP. Manifest đã chép vào `outputs/manifests/`.
+- **Phương pháp:** như đăng ký ngày 2026-12-29: thêm 4 cột điểm của DeBERTa-v3-large tinh chỉnh (notebook 25) vào hai ranker của `rel27`, học lại, chỉ xếp lại trong top 20.
+
+| T1 OOF, 658 claim | AR | DE | TB |
+|---|---|---|---|
+| `mlft_full` | 0.4304 | 0.4613 | 0.4458 |
+| `rel27` | 0.4397 | 0.4749 | 0.4573 |
+| **`dlrel`** | **0.4469** | **0.4828** | **0.4649** |
+| Δ so với `rel27`, CI 95% | +0.0072 [−0.0004, +0.0149] | +0.0080 [+0.0001, +0.0158] | **+0.0076 [+0.0016, +0.0136]** |
+| Δ so với `mlft_full`, CI 95% | +0.0165 [+0.0080, +0.0254] | +0.0216 [+0.0132, +0.0300] | +0.0190 [+0.0123, +0.0259] |
+
+- **Kiểm lại độc lập** từ `rel27_ranking.json`: trùng số. Δ TB theo fold: +0.0033, +0.0134, +0.0170, +0.0005, +0.0039.
+- **Mô tả:** xếp top 20 chỉ bằng điểm DeBERTa cho 0.3866 / 0.4170, thấp hơn ranker. Ở test, trung bình 1,13 bài mới trong top 10 mỗi claim so với `final_rel27`.
+- **Giới hạn:** một seed tinh chỉnh; mức tăng dồn vào fold 1 và 2; CI riêng của AR chạm 0; OOF đã dùng nhiều lần để chọn.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật (OOF). Chưa có gói nộp, chưa có số Task 2.
+
+## 2026-12-30 — `stage2` (V38): KHÔNG ĐẠT
+
+- **Nguồn:** `scripts/rerank_trial/stage2.py` tại máy, nền `dlrel` (vì V37 đạt), đúng như đăng ký.
+- **Kết quả:** T1 0.4497 / 0.4845; Δ AR +0.0029 [−0.0023, +0.0081], DE +0.0017 [−0.0034, +0.0067], TB +0.0023, CI 95% [−0.0015, +0.0061]. Cận dưới âm nên không đạt. Theo fold: −0.0005, −0.0015, +0.0013, +0.0054, +0.0067.
+- **Từng thành phần đứng riêng so với nền (mô tả):** LightGBM TB −0.0044 [−0.0100, +0.0015]; logistic regression −0.0022 [−0.0079, +0.0037].
+- **Đọc kết quả:** học riêng trên top 20 không tốt hơn ranker học trên cả pool. Giữ nền `dlrel`, không nộp bản này.
+
+## 2026-12-30 — ĐĂNG KÝ TRƯỚC `final_dlrel` (V37, pipeline đầy đủ), chạy bằng CPU ở notebook 28
+
+- **Mục đích:** gán nhãn Task 2 cho thứ hạng `dlrel` và tạo gói nộp.
+- **Phương pháp:** như `final_rel27`: thứ hạng thay bằng `dlrel`, nhãn từ stack dùng `q27c`. Mọi cặp test trong danh sách đã có điểm `q27c`.
+- **Quy tắc:** như V36, T2 e2e TB không thấp hơn `final_t2` quá 0.003; thêm một điều kiện: không thấp hơn `final_rel27` (cấu hình chính hiện tại) quá 0.003, tính từ `oof_gold` của hai lượt. Đạt cả hai thì `final_dlrel` thành cấu hình chính và được giao để nộp.
+- **Điều kiện hợp lệ:** mốc `final_full` KHỚP phiên F; pool dựng lại TRÙNG lượt trước.
+- **Vì sao đổi sang CPU:** ở notebook 24, GPU chỉ dùng để mã hóa truy vấn và chấm ít cặp NLI, phần lớn 2,7 giờ là BM25 và LightGBM. Stage mới `retrieval_replay` dựng lại các nhánh truy hồi từ bảng feature của lượt trước, nên khóa cache không đổi.
+- **Đã kiểm tại máy, trên dữ liệu thật:** pool dựng lại trùng cả 765.411 dòng, đúng thứ tự; 180/180 khóa shard của BGE và MiniLM có trong cache của notebook 24; 30/30 cột feature truy hồi trùng (hạng `log1p` lệch tối đa 5e-7 do khác nền tảng).
+- **Trạng thái:** đã cài đặt (`run_final_cpu.py`, `retrieval_replay.py`, `replay_check.py`, notebook 28).
+
+## 2026-12-30 — `final_dlrel` (V37): đẩy notebook 28 (CPU)
+
+- **Nguồn:** kernel riêng tư mới `tennh113/climatecheck-2027-28-v5-30-0-final-dlrel`, bản 1, CPU, sha256 notebook bắt đầu `13af592f`. Input: như notebook 24, với cache và bảng feature lấy từ output notebook 24, thứ hạng từ notebook 26.
+- **Mock-test đạt** (`tests/mock/run_extra.py … final28`, `test_final_rel27.py`): cả 29 thí nghiệm trùng y nguyên lượt notebook 24 có truy hồi thật, cùng CPU; ZIP đúng thứ hạng đã chọn; 0 shard phải chấm lại.
+- **Trạng thái:** đã cài đặt, đã mock-test, đang chạy. Ước tính khoảng 2 giờ, không dùng giờ GPU.
+
+## 2026-12-30 — `srn27` (V39): chốt chi tiết phép dừng giữa kỳ, trước khi có điểm
+
+- **Nền:** `dlrel` (V37 đạt, V38 không đạt).
+- **Cách tính, chốt khi phần 1 còn đang chạy, chưa xem điểm nào:** 15 bài đầu của danh sách được xếp lại trong đúng các vị trí của chúng ở thứ hạng nền, theo hạng trộn với log((P(S) + P(R)) / P(NEI)); bài ở hạng 16–20 của danh sách đứng yên. α lồng fold, lưới như `rel27_mix`. Δ T1 TB ≤ 0 thì dừng.
+- **Mã:** `scripts/rerank_trial/srn27_interim.py`. Thử trên điểm giả: điểm nhiễu thì DỪNG (α = 0 ở mọi fold), điểm bám nhãn thì TIẾP TỤC; α = 0 cho lại đúng T1 của nền (0.4649).
+- **Trạng thái:** đã cài đặt, chờ điểm của phần 1.

@@ -1,10 +1,10 @@
 """Chạy notebook 09 (llm_rel) và 10 (mt2_br) trên dữ liệu mock, dùng output 00-07 và cache 08 của các lượt mock có sẵn.
 
-    py -3.14 tests/mock/run_extra.py <root mock> <tên lượt> <gate|rel|br|seed|ml|ablate|fullseed|source|fac|neg|open|t2|rel27|final27|dlrel> [--base v510D] [--cache v510D]
+    py -3.14 tests/mock/run_extra.py <root mock> <tên lượt> <gate|rel|br|seed|ml|ablate|fullseed|source|fac|neg|open|t2|rel27|final27|final28|dlrel> [--base v510D] [--cache v510D]
   gate: cổng không đạt thì phải dừng sạch · rel: ép qua cổng (REL_REQUIRE_GATE=False) để chạy hết · br: mt2_br · seed: mlft_seed · ml: ml_only · ablate: bỏ từng nhóm · fullseed: mlft_full với seed khác
   source: bỏ từng nguồn truy hồi, chỉ cần output 00 và bảng feature của 08 · fac: giai thừa bốn họ cross-encoder, cùng đầu vào · neg: mlft_neg · open: open_mt · t2: final_t2
   rel27: notebook 22, lượt một; thêm --scores <lượt một> [--quality 1|0] để chạy lượt hai với điểm giả của notebook 23
-  final27: notebook 24, cần --scores <lượt hai đã ĐẠT>"""
+  final27: notebook 24, cần --scores <lượt hai đã ĐẠT> · final28: notebook 28 (CPU), như final27 nhưng gắn thêm bảng feature của lượt có cache"""
 import argparse
 import base64
 import gzip
@@ -110,7 +110,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("root")
     parser.add_argument("name")
-    parser.add_argument("mode", choices=["gate", "rel", "br", "seed", "ml", "ablate", "fullseed", "source", "fac", "neg", "open", "t2", "rel27", "final27", "dlrel"])
+    parser.add_argument("mode", choices=["gate", "rel", "br", "seed", "ml", "ablate", "fullseed", "source", "fac", "neg", "open", "t2", "rel27", "final27", "final28", "dlrel"])
     parser.add_argument("--base", default="v510D")
     parser.add_argument("--cache", default="v510D")
     parser.add_argument("--scores", help="rel27: tên lượt một, để tạo điểm giả của notebook 23")
@@ -127,7 +127,7 @@ def main():
     source_only = args.mode in ("source", "fac", "rel27", "dlrel")
     for n in ("00",) if source_only else ("00", "01", "02", "03", "04", "05", "06"):
         link_tree(root / args.base / "output" / n, inputs / f"nb-{n}")
-    for part in ("v5_store", "submissions") if source_only else ("cc27-cache",):
+    for part in ("v5_store", "submissions") if source_only else ("cc27-cache", "v5_store") if args.mode == "final28" else ("cc27-cache",):
         shutil.copytree(root / args.cache / "output/08" / part, inputs / "nb-08" / part)
     second_translation(run_dir / "mt2.json", root / "data", "ar")
     second_translation(run_dir / "mt2_de.json", root / "data", "de")
@@ -149,13 +149,13 @@ def main():
             path.write_text(json.dumps(found), encoding="utf-8")
             files[lang] = str(path)
         config |= {"OPEN_MT_FILES": files}
-    if args.mode in ("t2", "final27"):  # điểm chấm sẵn của mock: q9c như phiên F; q27c và dlft nghiêng về nhãn thật ở mức khác nhau
+    if args.mode in ("t2", "final27", "final28"):  # điểm chấm sẵn của mock: q9c như phiên F; q27c và dlft nghiêng về nhãn thật ở mức khác nhau
         ready_scores(run_dir / "t2_q9.json", root / "data", 10**9)
         config |= {"T2_Q9_FILE": str(run_dir / "t2_q9.json"), "T2NEW_ANCHOR": {}}
         new_scores(run_dir / "t2_q9.json", inputs / "nb-17-18/labeling")
     if source_only:
         config = {k: v for k, v in config.items() if k in ("EXPECTED_CORPUS", "EXPECTED_TEST_PER_LANGUAGE", "PRIOR_KNN", "INPUT_ROOT", "WORK_DIR", "MT2_FILE", "MT2_DE_FILE")} | {"SOURCE_RUN_ID": ""}
-    if args.mode == "final27":  # thứ hạng đã chọn; một số cặp test chỉ có trong q27c_rel27.jsonl
+    if args.mode in ("final27", "final28"):  # thứ hạng đã chọn; một số cặp test chỉ có trong q27c_rel27.jsonl
         final27_inputs(root / args.scores / "output/submissions/rel27_ranking.json", inputs, root / args.same / "output/submissions/exp_E4_final_full.zip")
     elif args.scores:
         rel27_scores(root / args.scores / "output/submissions/rel27_pairs.json", inputs, root / "data", args.quality)
@@ -163,7 +163,7 @@ def main():
         dlrel_scores(root / args.scores / "output/submissions/rel27_pairs.json", inputs, root / "data", args.quality2)
     config |= {k: json.loads(v) for k, v in (item.split("=", 1) for item in args.set)}
     retrieval = common | NO_LORA | {"DEPTH": 60, "LOCAL_MODELS": models, "BLOCK": 1000, "SPLADE_TERMS": 40}
-    path, = (REPO / "notebooks").glob({"br": "10_*.ipynb", "seed": "11_*.ipynb", "ml": "12_*.ipynb", "ablate": "13_*.ipynb", "fullseed": "14_*.ipynb", "source": "15_*.ipynb", "fac": "16_*.ipynb", "neg": "19_*.ipynb", "open": "20_*.ipynb", "t2": "21_*.ipynb", "rel27": "22_*.ipynb", "final27": "24_*.ipynb", "dlrel": "26_*.ipynb"}.get(args.mode, "09_*.ipynb"))
+    path, = (REPO / "notebooks").glob({"br": "10_*.ipynb", "seed": "11_*.ipynb", "ml": "12_*.ipynb", "ablate": "13_*.ipynb", "fullseed": "14_*.ipynb", "source": "15_*.ipynb", "fac": "16_*.ipynb", "neg": "19_*.ipynb", "open": "20_*.ipynb", "t2": "21_*.ipynb", "rel27": "22_*.ipynb", "final27": "24_*.ipynb", "final28": "28_*.ipynb", "dlrel": "26_*.ipynb"}.get(args.mode, "09_*.ipynb"))
     space = {"__name__": "__main__", "display": print}
     with tempfile.TemporaryDirectory(prefix="cc27-src-") as source:
         for cell in json.loads(path.read_text(encoding="utf-8"))["cells"]:
