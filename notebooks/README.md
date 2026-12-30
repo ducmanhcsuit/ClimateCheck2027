@@ -1,6 +1,6 @@
 # Notebook V5
 
-Hai mươi hai notebook độc lập (chín của pipeline, mười ba lượt riêng 09–21), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
+Hai mươi bảy notebook độc lập (chín của pipeline, mười tám lượt riêng 09–26), mỗi cái là một tệp `.ipynb` tự chứa mã: tải lên Kaggle, gắn Input, **Save & Run All**.
 
 | Notebook | Việc | Input cần gắn | Máy |
 |---|---|---|---|
@@ -26,6 +26,11 @@ Hai mươi hai notebook độc lập (chín của pipeline, mười ba lượt r
 | [`19_exp_mlft_neg`](19_exp_mlft_neg.ipynb) | Thí nghiệm `mlft_neg`: tinh chỉnh MiniLM với negative lấy ở vùng hạng sâu hoặc ở đầu danh sách | 00–06, 08 (phiên D) | GPU |
 | [`20_exp_open_mt`](20_exp_open_mt.ipynb) | Thí nghiệm `open_mt`: 4 cột MiniLM chấm trên bản dịch của mô hình mở Index-Translate-9B | 00–06, 08 (phiên D) | GPU |
 | [`21_exp_final_t2`](21_exp_final_t2.ipynb) | Lượt `final_t2`: thứ hạng `final_full`, nhãn Task 2 dùng Qwen3.6-27B và DeBERTa-v3-large | 00–06, 08 (phiên D), 17, 18 | GPU |
+| [`22_exp_rel27_rank`](22_exp_rel27_rank.ipynb) | Thí nghiệm `rel27`: lượt một xuất danh sách top 20 của `mlft_full`, lượt hai xếp lại bằng điểm của notebook 23 và áp quy tắc nhận | 00, output `08` của phiên D; lượt hai thêm 22 (lượt một), 23 | CPU |
+| [`23_exp_rel27_score`](23_exp_rel27_score.ipynb) | Thí nghiệm `rel27`: Qwen3.6-27B chấm mức bằng chứng 0–9 cho danh sách đó, có điểm dừng giữa kỳ | 00, 17, 22 (lượt một) | GPU |
+| [`24_exp_final_rel27`](24_exp_final_rel27.ipynb) | Lượt `final_rel27`: thứ hạng do notebook 22 chọn, nhãn Task 2 dùng Qwen3.6-27B | 00–06, 08 (phiên D), 17, 18, 22 (lượt hai), 23 (nửa B) | GPU |
+| [`25_exp_dlrel_score`](25_exp_dlrel_score.ipynb) | Thí nghiệm `dlrel`: tinh chỉnh DeBERTa-v3-large để chấm mức liên quan cho top 20 (Task 1) | 00, 08 (phiên D), 22 (lượt một) | GPU |
+| [`26_exp_dlrel_rule`](26_exp_dlrel_rule.ipynb) | Thí nghiệm `dlrel`: thêm điểm đó vào ranker của `rel27` và áp quy tắc nhận | 00, 08 (phiên D), 22 (lượt một), 23, 25 | CPU |
 
 Hướng dẫn chạy từng bước: [`docs/experiments/v5_notebooks.md`](../docs/experiments/v5_notebooks.md).
 

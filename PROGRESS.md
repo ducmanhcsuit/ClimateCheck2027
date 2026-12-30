@@ -4077,3 +4077,196 @@ Quy ước: mỗi lần có kết quả submission hoặc người dùng báo k�
 - **Cấu hình chính:** vẫn là `final_t2`, đã chọn bằng OOF trước khi có điểm này.
 - **Chưa biết:** ID bài nộp, giờ nộp, và bài nào đang được đánh dấu trên bảng xếp hạng.
 - **Trạng thái:** đã nộp.
+
+## 2026-12-28 — Ba phép xếp lại rẻ trên OOF của `final_t2` (đo tại máy, trước khi đăng ký V36)
+
+- **Nguồn:** phân tích tại máy trên `oof_top10` và `oof_gold` của RUN_ID `cc27-v5.23.0-E4-20261228T013313024274Z`. Không phải submission, **không đăng ký trước**, nên chỉ là mô tả.
+- **Phương pháp:** 658 claim có ít nhất một nhãn S/R; T1 như `t1_report`; bootstrap 5.000 lần theo claim, CI 95%. Mốc tái tạo đúng 0.4306 / 0.4614.
+
+| Phép thử | Δ AR | Δ DE | Δ TB |
+|---|---|---|---|
+| Gộp RRF 50-50 top 10 của AR và DE cùng claim | +0.0297 [+0.0192, +0.0405] | +0.0013 [−0.0084, +0.0108] | +0.0155 [+0.0100, +0.0210] |
+| AR dùng thẳng thứ hạng DE | +0.0308 [+0.0134, +0.0480] | – | – |
+| Đẩy bài bị đoán NEI xuống cuối top 10 | – | – | −0.0101 [−0.0146, −0.0058] |
+
+- **Hai phép đầu không dùng để nộp:** dự đoán cho một ngôn ngữ mà đọc claim của ngôn ngữ kia có thể trái luật. Chỉ dùng nếu ban tổ chức cho phép bằng văn bản.
+- **Trạng thái:** đã đo trên OOF, không cài.
+
+## 2026-12-28 — ĐĂNG KÝ TRƯỚC `rel27` (V36): Qwen3.6-27B chấm lại top 20 cho Task 1
+
+- **Nguồn yêu cầu:** người dùng muốn tăng điểm Task 1 để lên đầu bảng xếp hạng, và cho biết còn đủ 30 giờ GPU Kaggle. Ngân sách dưới đây tính theo con số đó.
+- **Trạng thái:** đề xuất. Mục này viết trước khi có mã và trước khi có điểm nào của Qwen3.6-27B cho mức liên quan.
+- **Câu hỏi:** điểm mức bằng chứng 0–9 của Qwen3.6-27B, thêm vào thứ hạng `mlft_full` (thứ hạng của `final_t2`), có tăng T1 OOF không?
+- **Vì sao thử lại:** `llm_rel` (đăng ký 2026-12-24) dừng ở cổng chấm mù. Qwen3.5-9B đạt 0.530 và Qwen3-14B đạt 0.580, dưới ngưỡng 0.60; Opus 5.6 đạt 0.603. Qwen3.6-27B chưa thử, và mô hình này đã hơn bản 9B rõ ở Task 2 (L31).
+- **Đổi quy tắc cổng, nói rõ:** bỏ cổng 400 cặp, thay bằng điểm dừng giữa kỳ đo thẳng Δ T1. Lý do: cổng coi abstract chưa nhãn là sai, trong khi nhiều bài như vậy thật ra liên quan (V20, L23), nên nó đo lệch thứ cần biết. Đây là nới điều kiện chạy, không nới điều kiện nhận.
+
+**Phương pháp**
+- **Danh sách cặp:** top 20 của `mlft_full` cho mọi claim: 780 train × 2 ngôn ngữ (thứ hạng OOF) và 176 test × 2 (trung bình 5 fold), tổng 38.240 cặp. Không bỏ claim thiếu S/R, để "có điểm" không lộ nhãn. Thứ hạng dựng lại từ bảng feature phiên D (RUN_ID `cc27-v5.10.0-E4-20261226T112518166953Z`), mốc phải khớp 0.4306 / 0.4614 trong 0.002.
+- **Mô hình:** `unsloth/Qwen3.6-27B-GGUF`, Q4_K_M, sha256 `5ed60d0a…`; llama.cpp `b13707`; T4 x2, như notebook 17.
+- **Prompt:** nguyên văn thang 0–9 của `rel_gate.py`. Khác lượt cổng ở hai chỗ: claim DE cũng kèm bản dịch Claude (trước chỉ AR), và abstract giữ nguyên tới 1.024 token (trước cắt còn 1.400 ký tự). Điểm = kỳ vọng của chữ số ở token đầu tiên.
+- **Hai ứng viên, đều chỉ xếp lại trong 20 bài của danh sách:**
+  - `rel27`: thêm nhóm 4 cột (điểm thô, z-score, hạng phần trăm, khoảng cách tới điểm cao nhất) vào cả hai ranker của `mlft_full`; seed, fold và siêu tham số giữ nguyên.
+  - `rel27_mix`: `(1 − α)` × hạng phần trăm của `mlft_full` + `α` × hạng phần trăm của LLM; α thuộc {0; 0,1; …; 1}, chọn trên 4 fold rồi áp cho fold còn lại; test dùng α chọn trên cả 5 fold.
+
+**Quy tắc**
+1. **Kiểm máy:** 40 cặp của `q27c` chấm lại bằng prompt Task 2 phải trùng đáp án ≥ 38 và lệch trung bình ≤ 0,02; nếu không thì dừng.
+2. **Dừng giữa kỳ:** sau 40% claim train đầu tiên (thứ tự xáo cố định, AR và DE đi cùng nhau), tính Δ T1 TB của `rel27_mix` với α lồng fold. **Δ ≤ 0 thì dừng.** Điểm này chỉ dùng để dừng, không dùng để nhận.
+3. **Nhận:** so với `mlft_full` trên toàn bộ OOF. Vì có hai ứng viên, dùng CI 97,5% (bootstrap 10.000 lần theo `claim_id`). ĐẠT khi cận dưới của Δ T1 TB > 0 và không ngôn ngữ nào giảm quá 0.003. Cả hai đạt thì lấy bản có Δ TB cao hơn.
+4. **Trước khi nộp:** chạy lại trong pipeline đầy đủ. T2 e2e TB không được thấp hơn `final_t2` quá 0.003. Nhãn của thứ hạng mới dùng stack `q27c`, vì `dlft` không có điểm cho cặp test mới. Việc nộp vẫn cần người dùng duyệt.
+
+**Ngân sách** (ước từ notebook 17: 11.098 cặp trong 5,2 giờ)
+
+| Lượt | Việc | Ước lượng |
+|---|---|---|
+| Notebook 22, CPU | dựng danh sách top 20, sau đó chấm quy tắc | 0 giờ GPU |
+| Notebook 23, phiên 1 | build, kiểm máy, 40% train, điểm dừng, chấm tiếp tới khi hết phiên | ≤ 11 giờ GPU |
+| Notebook 23, phiên 2 | phần còn lại, test, nhãn S/R/N cho cặp test mới | ≈ 9 giờ GPU |
+| Notebook 24 | pipeline đầy đủ và ZIP | ≈ 3 giờ GPU |
+| **Tổng** | | **≈ 23 giờ, dự phòng ≈ 7 giờ** |
+
+Dừng giữa kỳ thì chỉ tốn khoảng 6,5 giờ. Top 30 cần khoảng 27 giờ chỉ để chấm nên không vừa.
+
+- **Kỳ vọng ghi trước:** Δ T1 TB khoảng +0.01 đến +0.03. Đây là suy đoán từ mức tăng của các scorer trước, không phải số đo. Kể cả đạt mức cao, T1 AR trên test (0.4952) vẫn có thể dưới hạng 1 hiện tại (0.5520).
+- **Giới hạn biết trước:** nhãn thiếu, nên bài liên quan mà chưa nhãn bị tính như sai; danh sách của claim train lấy từ mô hình có thấy nhãn của các fold khác, nên việc "có điểm" mang chút thông tin chéo fold trong `rel27` (`rel27_mix` không bị); OOF đã dùng để chọn nhiều cấu hình trước đó.
+- **Không dùng** điểm Codabench hay claim của ngôn ngữ kia ở bất kỳ bước nào.
+
+## 2026-12-28 — `rel27` (V36): mã xong và mock-test đạt; đã có danh sách 38.240 cặp, chưa chấm cặp nào
+
+- **Nguồn kết quả:** notebook 22 lượt một, kernel riêng tư `uyentruong921/climatecheck-2027-22-v5-24-0-rel27-rank`, RUN_ID `cc27-v5.24.0-E4-20261228T074945475990Z`, chỉ CPU, khoảng 20 phút. Không phải submission. Manifest chép vào `outputs/manifests/`.
+- **Phương pháp:** học lại hai ranker của `mlft_full` (10 seed LightGBM và logistic regression) trên bảng feature phiên D, rồi lấy 20 bài đầu mỗi claim.
+- **Hợp lệ:** mốc KHỚP, T1 OOF 0.4304 / 0.4613 so với 0.4306 / 0.4614; 14 trong 1.316 claim có T1 khác lượt gốc. Danh sách đủ 1.912 claim × 20 bài, không trùng, sha256 `eac87178…`.
+- **Mô tả:** recall@20 trên train 0.6294 / 0.6827 (AR / DE). Đây là trần R@20 của mọi cách xếp lại trong danh sách. Có 2.361 cặp test chưa có điểm S/R/N của `q27c`, sẽ chấm ở cuối notebook 23.
+- **Mã:** notebook 22 (v5.24.0) và 23 (v5.25.0). Mock-test đạt: điểm bám nhãn thì ĐẠT, điểm nhiễu thì KHÔNG ĐẠT; dừng giữa kỳ, hết giờ và chạy tiếp đều đúng (`tests/mock/test_rel27.py`, `run_extra.py … rel27`). Prompt 0–9 đã thử với llama-server thật tại máy, 42 cặp, Qwen3-4B.
+- **Hạn mức:** `kaggle quota` lúc 15:09 cho thấy `uyentruong921` còn 10,27 giờ GPU, làm mới 07:00 ngày 2027-01-02 giờ Việt Nam. Phiên GPU chờ người dùng chọn tài khoản.
+- **Trạng thái:** đã cài đặt, đã mock-test. Notebook 24 chưa viết. Chưa có số nào về việc Qwen3.6-27B có giúp Task 1 hay không.
+
+## 2026-12-28 — Đẩy notebook 23 (`rel27`, V36) lên Kaggle, phiên 1
+
+- **Nguồn:** kernel riêng tư mới `uyentruong921/climatecheck-2027-23-v5-25-0-rel27-score`, bản 1, đẩy bằng Kaggle CLI lúc 18:57, T4 x2, bật Internet, sha256 notebook `0bacc9c4…`. Input: output notebook 00, output kernel 17 (v5.19.1) và output kernel 22 (v5.24.0).
+- **Thay đổi so với bản đã mock-test (`c708729a…`):** chỉ một dòng cấu hình, `TIME_BUDGET_HOURS` từ 11,0 xuống 9,5. Lý do: trước khi đẩy, CLI báo tài khoản này còn 10,27 giờ GPU tới 07:00 ngày 2027-01-02 giờ Việt Nam; notebook phải tự dừng trước khi hết hạn mức để giữ phần đã chấm. Quy tắc dừng giữa kỳ và quy tắc nhận không đổi. Không chạy lại mock-test vì mã không đổi.
+- **Ước lượng:** theo tốc độ của notebook 17 (0,66 cặp/giây, build 38 phút), điểm dừng giữa kỳ (12.480 cặp) ở khoảng 6 giờ sau khi bắt đầu chạy.
+- **Trạng thái:** đã đẩy, đang xếp hàng lúc ghi; chưa có số nào.
+
+## 2026-12-28 — Đẩy notebook 23 (v5.25.0) phiên 1 lên Kaggle: `rel27` (V36) đang chạy
+
+- **Nguồn:** người dùng yêu cầu đẩy; CLI đang đăng nhập `tennh113`, còn 30,00 giờ GPU lúc 18:59. Kernel riêng tư `tennh113/climatecheck-2027-23-v5-25-0-rel27-score`, bản 1, đẩy lúc 19:01, T4 x2, giới hạn 11 giờ.
+- **Input:** output notebook 00 (`manhtruong921/climatecheck2027-00`) và dataset riêng tư mới `tennh113/climatecheck-2027-rel27-inputs`. Dataset này chứa `rel27_pairs.json` (sha256 `eac87178…`) và `q27c.jsonl` (sha256 `b6e5acf2…`, trùng manifest notebook 17), vì tài khoản không đọc được kernel riêng tư của `uyentruong921`.
+- **Phép so và quy tắc:** đúng mục đăng ký trước cùng ngày, không đổi.
+- **Trạng thái:** đang chạy, chưa có kết quả.
+
+## 2026-12-28 — `rel27` (V36): chia phần chấm thành hai nửa chạy song song, theo yêu cầu đẩy hết lên hàng đợi
+
+- **Nguồn:** người dùng yêu cầu đẩy hết các bước lên hàng đợi. Lúc đổi chưa có cặp nào được chấm.
+- **Kernel cũ:** `…-23-v5-25-0-rel27-score` (mục ngay trên) vẫn đang xếp hàng, chưa có output và chưa tốn giờ GPU. Đã xóa để khỏi chấm trùng.
+- **Kernel mới, riêng tư, T4 x2, đẩy lúc 19:18** (notebook 23, v5.25.1), cùng Input như trước:
+  - `tennh113/climatecheck-2027-23-v5-25-1-rel27-part-a`: 65% claim train đầu, 20.280 cặp, có điểm dừng giữa kỳ sau 40%.
+  - `tennh113/climatecheck-2027-23-v5-25-1-rel27-part-b`: 35% claim train còn lại và test, 17.960 cặp, cộng 2.361 cặp S/R/N.
+- **Khác đăng ký trước:** nửa B chạy mà không chờ điểm giữa kỳ, nên nếu nửa A dừng thì tối đa khoảng 10 giờ của nửa B là phí. Mô hình, prompt, danh sách cặp, điểm dừng và quy tắc nhận **không đổi**. Nửa A dừng thì không dùng điểm của nửa B để nhận.
+- **Các bước sau** phụ thuộc output nên chưa thể xếp hàng trên Kaggle. Script tại máy (`outputs/rel27/push/chain.sh`) tự đẩy khi bước trước xong: notebook 22 lượt hai (v5.24.1, CPU), rồi notebook 24 (v5.26.0) chỉ khi quy tắc nhận ĐẠT. Không có bước nộp Codabench.
+- **Notebook 24** (`final_rel27`): như notebook 21, thêm thứ hạng đã chọn với nhãn từ stack `q27c`. Mock-test đạt (`tests/mock/test_final_rel27.py`): 28 thí nghiệm của notebook 21 không đổi, ZIP đúng thứ hạng, T1 và T2 khớp phép tính lại.
+- **Dataset riêng tư mới:** `tennh113/climatecheck-2027-t2-dlft-scores` (`dlft.jsonl`, sha256 `b4df6e2b…`, trùng manifest notebook 18), cho notebook 24.
+- **Trạng thái:** đang xếp hàng, chưa có kết quả.
+
+## 2026-12-29 — `rel27` (V36): chấm xong 38.240 cặp; `rel27_mix` KHÔNG ĐẠT, `rel27` chờ notebook 22
+
+- **Nguồn kết quả:** output hai kernel riêng tư `tennh113/climatecheck-2027-23-v5-25-1-rel27-part-a` (RUN_ID `20261228T140107Z`) và `…-part-b` (`20261228T140118Z`), T4 x2, mỗi nửa 9,0 giờ. Không phải submission. Manifest: `outputs/manifests/manifest_rel27-a-…` và `manifest_rel27-b-…`.
+- **Phương pháp:** đúng mục đăng ký trước 2026-12-28 và mục chia hai nửa cùng ngày.
+- **Hợp lệ:** đủ 38.240/38.240 cặp, không trùng, khớp danh sách `eac87178…`; sha256 mọi file khớp manifest. Kiểm máy ĐẠT ở cả hai nửa: 40/40 cùng đáp án, lệch trung bình 0,0031 và 0,0023. Không cặp nào có tổng xác suất chữ số dưới 0,9. Nửa B chấm đủ 2.361 cặp test S/R/N.
+- **Điểm dừng giữa kỳ (267 claim có nhãn S/R):** Δ T1 TB của `rel27_mix` +0.0008, CI 95% [−0.0092, +0.0107], lớn hơn 0 nên chạy tiếp theo quy tắc.
+- **Toàn bộ OOF (658 claim), so với `mlft_full`.** Tính tại máy bằng `rel_blend.py`, mốc tái tạo đúng 0.4304 / 0.4613; notebook 22 lượt hai sẽ in lại số chính thức:
+
+| Bản | Δ AR | Δ DE | Δ TB | CI |
+|---|---|---|---|---|
+| `rel27_mix` (α theo fold 0,2–0,3) | +0.0052 [−0.0023, +0.0129] | +0.0006 [−0.0082, +0.0095] | +0.0029 [−0.0038, +0.0099] | 97,5% |
+| Chỉ xếp theo LLM (mô tả) | −0.0687 [−0.0906, −0.0467] | −0.0720 [−0.0968, −0.0478] | −0.0703 [−0.0909, −0.0499] | 97,5% |
+
+- **Kết luận tạm:** `rel27_mix` KHÔNG ĐẠT vì cận dưới của Δ TB dưới 0. Mức tăng cũng thấp hơn kỳ vọng ghi trước (+0.01 đến +0.03). Chưa có số của `rel27` (thêm 4 cột vào ranker).
+- **Chuỗi tự đẩy:** `chain.sh` bị tắt khi máy khởi động lại lúc 06:52 ngày 2026-12-29. Đã chạy lại lúc 19:17 và đẩy `tennh113/climatecheck-2027-22-v5-24-1-rel27-rule` (CPU, riêng tư). Notebook 24 chỉ được đẩy nếu notebook 22 chọn một thứ hạng mới.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật cho `rel27_mix`; `rel27` đang chạy.
+
+## 2026-12-29 — `rel27` (V36): ĐẠT quy tắc nhận trên OOF; đã đẩy notebook 24
+
+- **Nguồn kết quả:** notebook 22 lượt hai, kernel riêng tư `tennh113/climatecheck-2027-22-v5-24-1-rel27-rule`, RUN_ID `cc27-v5.24.1-E4-20261229T121837263503Z`, CPU, 45 phút. Không phải submission. Manifest chép vào `outputs/manifests/`.
+- **Phương pháp:** đúng mục đăng ký trước 2026-12-28. `rel27` thêm 4 cột điểm của Qwen3.6-27B vào cả hai ranker của `mlft_full`, học lại, rồi chỉ xếp lại trong top 20 của `mlft_full`.
+- **Hợp lệ:** mốc KHỚP (0.4304 / 0.4613); 1.912/1.912 danh sách top 20 dựng lại trùng danh sách đã chấm. T1 tính lại tại máy từ `oof_top10` khớp manifest.
+- **Kết quả, so với `mlft_full` trên 658 claim, CI 97,5%:**
+
+| Bản | T1 AR | T1 DE | Δ AR | Δ DE | Δ TB | Quy tắc |
+|---|---|---|---|---|---|---|
+| **`rel27`** | 0.4397 | 0.4749 | +0.0093 [+0.0018, +0.0170] | +0.0136 [+0.0045, +0.0231] | **+0.0114 [+0.0047, +0.0183]** | **ĐẠT, được chọn** |
+| `rel27_mix` | 0.4356 | 0.4618 | +0.0052 [−0.0023, +0.0129] | +0.0006 [−0.0082, +0.0095] | +0.0029 [−0.0038, +0.0099] | KHÔNG ĐẠT |
+
+- **Kiểm thêm sau khi có số (mô tả):** Δ TB của `rel27` dương ở cả 5 fold (+0.0209, +0.0057, +0.0057, +0.0150, +0.0097). Từng ranker đều tăng: LightGBM TB +0.0110 [+0.0036, +0.0185], logistic regression +0.0106 [+0.0042, +0.0170].
+- **Đọc kết quả:** mức tăng nằm ở đầu thấp của kỳ vọng ghi trước (+0.01 đến +0.03). LLM đứng riêng kém xa ranker nhưng mang tín hiệu bổ sung mà ranker tận dụng được; trộn hạng với một trọng số thì không đủ. Giới hạn như mục đăng ký trước.
+- **Notebook 24:** `tennh113/climatecheck-2027-24-v5-26-0-final-rel27`, T4 x2, ước khoảng 3 giờ GPU, `chain.sh` đẩy lúc 20:04, còn xếp hàng lúc 21:00. Quy tắc: T2 e2e TB không thấp hơn `final_t2` quá 0.003.
+- **Trạng thái:** thứ hạng `rel27` đã kiểm chứng trên OOF; pipeline đầy đủ chưa có kết quả; chưa nộp. Cấu hình chính vẫn là `final_t2`.
+
+## 2026-12-29 — ĐĂNG KÝ TRƯỚC `dlrel` (V37): DeBERTa-v3-large tinh chỉnh cho Task 1, thêm vào `rel27`
+
+- **Nguồn yêu cầu:** người dùng yêu cầu tiếp tục vòng cải thiện và giao file nộp khi có điểm tốt hơn. Mục này viết trước khi có mã và trước khi có điểm nào.
+- **Câu hỏi:** điểm "có bằng chứng" của một cross-encoder lớn, tinh chỉnh trên nhãn S/R của dự án, có tăng T1 OOF khi thêm vào ranker của `rel27` không?
+- **Vì sao thử:** tinh chỉnh MiniLM (33 triệu tham số) làm tăng Task 1 và lặp lại được (L30); DeBERTa-v3-large tinh chỉnh có ích cho Task 2 (L37) nhưng chưa thử cho thứ hạng. Gộp nhiều seed MiniLM thì rẻ hơn, nhưng điểm của hai seed kia nằm ở kernel riêng tư mà tài khoản hiện tại không đọc được.
+
+**Phương pháp**
+- **Mô hình và công thức:** như `dlft` (notebook 18: mô hình, revision, 512 token, batch 8, lr 1e-5, loss có trọng số, bản dịch Claude, seed 27), khác hai chỗ: thêm negative chưa nhãn, và 2 epoch thay vì 3 để vừa ngân sách.
+- **Dữ liệu học:** các cặp có nhãn của 4 fold kia; thêm 2 abstract chưa nhãn cho mỗi cặp S/R, rút ngẫu nhiên (seed cố định theo fold) từ `pool_rank` 21–200 của chính claim đó, gán lớp NEI. Tránh 20 hạng đầu vì nhiều bài ở đó thật ra liên quan (L23).
+- **Chấm:** đúng 38.240 cặp của danh sách `eac87178…`. Claim train chỉ được chấm bởi mô hình không học claim đó; claim test lấy trung bình 5 mô hình. Điểm = log((P(S) + P(R)) / P(NEI)).
+- **Ứng viên duy nhất `dlrel`:** `rel27` cộng nhóm 4 cột của điểm này (thô, z-score, hạng phần trăm, khoảng cách tới điểm cao nhất), học lại hai ranker, chỉ xếp lại trong top 20 như `rel27`.
+
+**Quy tắc**
+1. **Hợp lệ:** đủ 38.240 cặp, xác suất hữu hạn, mọi fold có loss cuối thấp hơn loss đầu; mốc `mlft_full` KHỚP; `rel27` dựng lại lệch không quá 0.002 so với 0.4397 / 0.4749.
+2. **Nhận:** so với `rel27` trên toàn bộ OOF, bootstrap 10.000 lần theo `claim_id`, CI 95%. ĐẠT khi cận dưới của Δ T1 TB > 0 và không ngôn ngữ nào giảm quá 0.003.
+3. **Nếu ĐẠT:** phải chạy pipeline đầy đủ như notebook 24 rồi mới tạo file nộp. Người dùng tự nộp.
+
+- **Ngân sách:** khoảng 4 giờ T4 x2 (suy từ notebook 18: 4.826 cặp × 3 epoch mất 44 phút mỗi fold), rồi khoảng 1 giờ CPU.
+- **Kỳ vọng ghi trước:** Δ T1 TB khoảng 0 đến +0.008; khả năng không đạt cao hơn khả năng đạt, vì các cross-encoder đang có đã trùng nhau một phần (L36).
+- **Giới hạn biết trước:** OOF đã dùng để chọn nhiều cấu hình; một seed; danh sách top 20 mang chút thông tin chéo fold như V36.
+- **Trạng thái:** đề xuất.
+
+## 2026-12-29 — `dlrel` (V37): cài notebook 25 và 26, đẩy notebook 25 lên Kaggle
+
+- **Nguồn:** kernel riêng tư mới `tennh113/climatecheck-2027-25-v5-27-0-dlrel-score`, bản 1, đẩy khoảng 21:56, T4 x2, sha256 notebook bắt đầu `6f7ebe94`. Input: output notebook 00, dataset `climatecheck-2027-rel27-inputs`, output notebook 08 phiên D.
+- **Mã:** `src/climatecheck/labeling/rel_nli_large.py` (notebook 25, v5.27.0), `src/climatecheck/rerank/run_dlrel.py` và các stage `dlrel_*` (notebook 26, v5.28.0).
+- **Mock-test đạt:** `tests/mock/test_dlrel.py` (hạng negative, ranh giới fold, trung bình 5 mô hình ở test, chạy tiếp); `run_extra.py … dlrel` (điểm bám nhãn thì ĐẠT, điểm nhiễu thì KHÔNG ĐẠT, lệch mốc thì không nhận). Phần chọn negative đã chạy trên bảng feature thật: đủ 180 ứng viên cho cả 1.560 claim train.
+- **Bước sau:** `outputs/dlrel/push/chain.sh` tự đẩy notebook 26 (CPU) khi notebook 25 hợp lệ. Pipeline đầy đủ không tự đẩy.
+- **Trạng thái:** đã cài đặt, đã mock-test; notebook 25 đang xếp hàng, chưa có kết quả.
+
+## 2026-12-30 — v5.26.0, `final_rel27` (V36): ĐẠT trong pipeline đầy đủ, thành cấu hình chính (chưa nộp)
+
+- **Nguồn kết quả:** notebook 24, kernel riêng tư `tennh113/climatecheck-2027-24-v5-26-0-final-rel27` bản 1, RUN_ID `cc27-v5.26.0-E4-20261229T144201167900Z`, T4 x2, 2.7 giờ. OOF trên train, không phải submission. Manifest chép vào `outputs/manifests/`.
+- **Phương pháp:** như `final_t2` (notebook 21), khác hai chỗ: thứ hạng Task 1 là `rel27`, và nhãn Task 2 dùng stack chỉ có `q27c` (không có `dlft`, vì `dlft` không có điểm cho cặp test mới).
+- **Hợp lệ:** mốc `final_full` KHỚP phiên F; nhãn tính lại bằng điểm cũ trùng hoàn toàn; `final_t2` của lượt này trùng từng dòng với file đã nộp.
+
+| Bản | T1 AR / DE | T2 e2e AR / DE |
+|---|---|---|
+| `final_t2` (đang nộp) | 0.4306 / 0.4614 | 0.5708 / 0.5825 |
+| **`final_rel27`** | **0.4397 / 0.4749** | 0.5722 / 0.5824 |
+
+- **Quy tắc: ĐẠT.** Δ T2 e2e TB so với `final_t2` +0.0007, CI 95% [−0.0068, +0.0079], cần ≥ −0.003. Đây là không giảm, không phải tăng. Δ T1 TB +0.0114, CI 97,5% [+0.0047, +0.0183] (mục 2026-12-29).
+- **File nộp:** `outputs/nop/final_rel27_v5.26.0.zip`, sha256 `6e5110ae…`. Đã kiểm: 176 claim × 10 bài mỗi ngôn ngữ, không trùng, mọi ID có trong corpus, rank 1–10, thứ hạng khớp notebook 22. Trung bình 1,33 bài mới trong top 10 mỗi claim test so với `final_t2`.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật (OOF), chưa nộp; người dùng tự nộp.
+
+## 2026-12-30 — `dlrel` (V37): notebook 25 chấm xong 38.240 cặp, đã đẩy notebook 26
+
+- **Nguồn kết quả:** kernel `tennh113/climatecheck-2027-25-v5-27-0-dlrel-score`, T4 x2, 3,6 giờ. Manifest chép vào `outputs/manifests/`.
+- **Hợp lệ: ĐẠT.** Đủ 38.240 cặp; loss giảm ở cả 5 fold (đầu 1,14–1,24, cuối 0,15–0,39).
+- **Chuỗi tự đẩy** bị tắt trong đêm, chạy lại lúc 08:40 và đẩy `climatecheck-2027-26-v5-28-0-dlrel-rule` (CPU). Quy tắc không đổi.
+- **Trạng thái:** chờ quy tắc nhận.
+
+## 2026-12-30 — Điểm test của `final_rel27` (v5.26.0): T1 0.5239 / 0.5566, cao nhất tới nay ở cả hai ngôn ngữ
+
+- **Nguồn kết quả:** người dùng tự nộp và gửi ảnh mục Scoring output của Codabench. Ảnh không ghi tên file; hiểu là `final_rel27_v5.26.0.zip` vì vừa được giao, và R@2, R@5, R@10, B-pref đều khác `final_t2`.
+- **Phương pháp:** như mục `final_rel27` cùng ngày (RUN_ID `cc27-v5.26.0-E4-20261229T144201167900Z`).
+
+| Test | T1 | R@2 | R@5 | R@10 | B-pref | T2 e2e | Macro-F1 | Weighted-F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| AR `final_rel27` | **0.523886** | 0.548193 | 0.520683 | 0.545884 | 0.480784 | **0.559614** | 0.708741 | 0.738695 |
+| AR `final_t2` | 0.495151 | 0.530120 | 0.474699 | 0.529353 | 0.446433 | 0.553526 | 0.704743 | 0.730334 |
+| DE `final_rel27` | **0.556597** | 0.602410 | 0.543775 | 0.594741 | 0.485462 | 0.570077 | 0.696062 | 0.718338 |
+| DE `final_t2` | 0.538552 | 0.602410 | 0.516064 | 0.579140 | 0.456593 | **0.571671** | 0.704149 | 0.721343 |
+
+- **So với `final_t2`:** T1 AR +0.0287, DE +0.0180, TB +0.0234; T2 AR +0.0061, DE −0.0016, TB +0.0022.
+- **So với OOF:** cùng chiều ở Task 1 nhưng lớn hơn (+0.0234 so với +0.0114). Test chỉ có 176 claim và không có CI, nên không suy ra mức tăng thật lớn hơn OOF.
+- **So với hạng 1 đã ghi ngày 2026-12-28 (T1 AR 0.5520):** còn cách 0.0281. Chưa xem lại bảng xếp hạng hôm nay.
+- **Chưa biết:** ID bài nộp, giờ nộp, bài nào đang được đánh dấu trên bảng.
+- **Trạng thái:** đã nộp. Cấu hình chính là `final_rel27`, chọn bằng OOF trước khi có điểm này.

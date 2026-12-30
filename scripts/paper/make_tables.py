@@ -48,6 +48,8 @@ RUNS = {  # nhãn -> (file manifest, mô tả)
     "v5.21-E4": ("manifest-cc27-v5.21.0-E4-20261227T212658907935Z.json", "như v5.10-E4, `mlft_full_deep*`: MiniLM tinh chỉnh với negative ở hạng 100–280 thay cho 20–200, seed 127 và 227"),
     "v5.22-E4": ("manifest-cc27-v5.22.0-E4-20261227T223235145802Z.json", "như v5.14-E4, `ml_open`: 4 cột MiniLM chấm trên bản dịch của Index-Translate-9B thay cho bản dịch Claude của `ml_only`; nhãn Task 2 từ NLI, không dùng LLM"),
     "v5.23-E4": ("manifest-cc27-v5.23.0-E4-20261228T013313024274Z.json", "như v5.12-E4, thêm `final_t2`: thứ hạng `final_full` với nhãn Task 2 từ Qwen3.6-27B và DeBERTa-v3-large tinh chỉnh; `final_q27`: chỉ Qwen3.6-27B"),
+    "v5.24-E4": ("manifest-cc27-v5.24.1-E4-20261229T121837263503Z.json", "`mlft_full` học lại từ bảng feature của v5.10-E4; `rel27`: thêm 4 cột điểm mức bằng chứng 0–9 của Qwen3.6-27B vào ranker, chỉ xếp lại trong top 20; `rel27_mix`: trộn hạng, không học lại; không có Task 2"),
+    "v5.26-E4": ("manifest-cc27-v5.26.0-E4-20261229T144201167900Z.json", "như v5.23-E4, thêm `final_rel27`: thứ hạng `rel27` của v5.24-E4 với nhãn Task 2 từ Qwen3.6-27B"),
 }
 # (nhãn so sánh, run mới, thí nghiệm mới, run mốc, thí nghiệm mốc)
 PAIRS = [
@@ -180,6 +182,9 @@ PAIRS = [
     ("Negative ở hạng 100–280, `mlft_full_deep227` so với `mlft_full_s227` (cùng seed, khác lượt)", "v5.21-E4", "mlft_full_deep227", "v5.16-E4", "mlft_full_s227"),
     ("Chỉ thêm 4 cột MiniLM trên bản dịch của mô hình mở, `ml_open` so với `br_s10` (phép so chính, đăng ký ở CI 97,5%)", "v5.22-E4", "ml_open", "v5.22-E4", "br_s10"),
     ("Bản dịch của mô hình mở so với bản dịch Claude, `ml_open` so với `ml_only`", "v5.22-E4", "ml_open", "v5.22-E4", "ml_only"),
+    ("Điểm mức bằng chứng của Qwen3.6-27B làm feature, `rel27` so với `mlft_full` (đăng ký ở CI 97,5%)", "v5.24-E4", "rel27", "v5.24-E4", "mlft_full"),
+    ("Trộn hạng với Qwen3.6-27B, `rel27_mix` so với `mlft_full` (đăng ký ở CI 97,5%)", "v5.24-E4", "rel27_mix", "v5.24-E4", "mlft_full"),
+    ("Lượt gộp `final_rel27` so với `final_t2`", "v5.26-E4", "final_rel27", "v5.26-E4", "final_t2"),
 ]
 SAMPLES, SEED = 10_000, 27
 SUB = ["t1", "r2", "r5", "r10", "bpref", "t2", "macro_f1", "weighted_f1"]
@@ -256,7 +261,7 @@ for run, m in manifests.items():
         a, d, t2 = e["t1_oof_A"]["ar"], e["t1_oof_A"]["de"], e["t2_oof_e2e"]
         score = next((r for r in test if r["run"] == run and r["experiment"] == name), None)
         rows.append([f"{run} `{name}`", *[f"{x['mean']:.4f}" for x in (a, d)], f"{a['r@10']:.4f} / {d['r@10']:.4f}",
-                     f"{a['bpref']:.4f} / {d['bpref']:.4f}", f"{t2['ar']['macro_f1']:.4f}", f"{t2['de']['macro_f1']:.4f}",
+                     f"{a['bpref']:.4f} / {d['bpref']:.4f}", *[f"{t2[k]['macro_f1']:.4f}" if t2 else "—" for k in ("ar", "de")],
                      f"{float(score['ar_t1']):.4f}" if score else "—"])
 out += ["## T3. Kết quả OOF (5 fold theo claim) và Task 1 AR trên test", "",
         table(["Run / thí nghiệm", "T1 AR", "T1 DE", "R@10 AR / DE", "B-pref AR / DE", "T2 e2e AR", "T2 e2e DE", "Test T1 AR"], rows), ""]
@@ -279,6 +284,8 @@ out += ["## T4. So sánh ghép cặp OOF Task 1", "",
 
 rows = []
 for run, m in manifests.items():
+    if "pool" not in m["validation"]:  # lượt chỉ học lại ranker từ bảng feature có sẵn, không dựng pool
+        continue
     v, pool = m["validation"], m["validation"]["pool"]
     cascade = v.get("stage1_recall") or v["cascade_recall"]
     final = pool.get("pool_recall_final") or {k: c["280"] for k, c in pool["candidate_recall_curve"].items()}
