@@ -51,6 +51,14 @@ RUNS = {  # nhãn -> (file manifest, mô tả)
     "v5.24-E4": ("manifest-cc27-v5.24.1-E4-20261229T121837263503Z.json", "`mlft_full` học lại từ bảng feature của v5.10-E4; `rel27`: thêm 4 cột điểm mức bằng chứng 0–9 của Qwen3.6-27B vào ranker, chỉ xếp lại trong top 20; `rel27_mix`: trộn hạng, không học lại; không có Task 2"),
     "v5.26-E4": ("manifest-cc27-v5.26.0-E4-20261229T144201167900Z.json", "như v5.23-E4, thêm `final_rel27`: thứ hạng `rel27` của v5.24-E4 với nhãn Task 2 từ Qwen3.6-27B"),
     "v5.28-E4": ("manifest-cc27-v5.28.0-E4-20261230T014119846685Z.json", "như v5.24-E4, `dlrel`: thêm vào `rel27` 4 cột điểm của DeBERTa-v3-large tinh chỉnh, chỉ xếp lại trong top 20; không có Task 2"),
+    "v5.30-E4": ("manifest-cc27-v5.30.1-E4-20261230T063703852427Z.json", "như v5.26-E4, `final_dlrel`: thứ hạng `dlrel` của v5.28-E4 với nhãn Task 2 từ Qwen3.6-27B; năm thí nghiệm nền đọc lại từ v5.26-E4, chạy bằng CPU"),
+    "v5.31-E4": ("manifest-cc27-v5.31.0-E4-20261230T163912718121Z.json", "như v5.28-E4, thêm hai seed tinh chỉnh DeBERTa (127, 227); `dlrel3` dùng trung bình ba seed; chạy tại máy (lightgbm 4.7.0), không có Task 2"),
+    "v5.30-E4b": ("manifest-cc27-v5.30.1-E4-20261230T180153639072Z.json", "như v5.30-E4, `final_dlrel3`: thứ hạng `dlrel3` của v5.31-E4 với nhãn Task 2 từ Qwen3.6-27B; chạy bằng CPU"),
+    "v5.33-E4": ("manifest-cc27-v5.33.0-E4-20261230T193805437376Z.json", "như v5.31-E4, `mbrel`: thêm vào `dlrel3` 4 cột điểm của ModernBERT-large tinh chỉnh; chạy tại máy, không có Task 2"),
+    "v5.35-E4": ("manifest-cc27-v5.35.0-E4-20261230T235541166600Z.json", "như v5.31-E4, `dlhard`: thêm vào `dlrel3` 4 cột điểm của DeBERTa-v3-large học với negative trong top 20; chạy tại máy, không có Task 2"),
+    "v5.40-E4": ("manifest-cc27-v5.40.0-E4-20261231T085923973933Z.json", "như v5.31-E4, `dl50`: thêm vào `dlrel3` 4 cột điểm của DeBERTa-v3-large chấm top 50, xếp lại trong 50 bài; chạy tại máy, không có Task 2"),
+    "v5.41-E4": ("manifest-cc27-v5.41.0-E4-20261231T094949469789Z.json", "như v5.31-E4, `bi`: ranker thấy thêm điểm của cùng bài từ claim ở ngôn ngữ kia, một thứ hạng chung cho AR và DE; `bi_de_rows`, `bi_ar_rows`, `bi_de20` là bản mô tả; không có Task 2"),
+    "v5.43-E4": ("manifest-cc27-v5.43.0-E4-20261231T152758770314Z.json", "như v5.31-E4, `dl4`: thêm hai log-odds từ DeBERTa bốn lớp (S, R, NEI, chưa chấm), hai seed; thứ hạng riêng từng ngôn ngữ; không có Task 2"),
 }
 # (nhãn so sánh, run mới, thí nghiệm mới, run mốc, thí nghiệm mốc)
 PAIRS = [
@@ -188,6 +196,17 @@ PAIRS = [
     ("Lượt gộp `final_rel27` so với `final_t2`", "v5.26-E4", "final_rel27", "v5.26-E4", "final_t2"),
     ("Thêm điểm DeBERTa-v3-large tinh chỉnh, `dlrel` so với `rel27`", "v5.28-E4", "dlrel", "v5.28-E4", "rel27"),
     ("`dlrel` so với `mlft_full`", "v5.28-E4", "dlrel", "v5.28-E4", "mlft_full"),
+    ("Lượt gộp `final_dlrel` so với `final_rel27`", "v5.30-E4", "final_dlrel", "v5.26-E4", "final_rel27"),
+    ("Lượt gộp `final_dlrel3` so với `final_dlrel`", "v5.30-E4b", "final_dlrel3", "v5.30-E4", "final_dlrel"),
+    ("Trung bình ba seed DeBERTa, `dlrel3` so với `dlrel`", "v5.31-E4", "dlrel3", "v5.31-E4", "dlrel"),
+    ("`dlrel3` so với `rel27`", "v5.31-E4", "dlrel3", "v5.31-E4", "rel27"),
+    ("Lặp lại `dlrel` với seed 127, so với `rel27`", "v5.31-E4", "dlrel_s127", "v5.31-E4", "rel27"),
+    ("Lặp lại `dlrel` với seed 227, so với `rel27`", "v5.31-E4", "dlrel_s227", "v5.31-E4", "rel27"),
+    ("Thêm điểm ModernBERT-large, `mbrel` so với `dlrel3`", "v5.33-E4", "mbrel", "v5.33-E4", "dlrel3"),
+    ("Negative trong top 20, `dlhard` so với `dlrel3`", "v5.35-E4", "dlhard", "v5.35-E4", "dlrel3"),
+    ("DeBERTa chấm top 50, `dl50` so với `dlrel3`", "v5.40-E4", "dl50", "v5.40-E4", "dlrel3"),
+    ("Dùng cả claim AR và DE, `bi` so với `dlrel3` cùng ngôn ngữ (mốc đăng ký là cột DE)", "v5.41-E4", "bi", "v5.31-E4", "dlrel3"),
+    ("Thêm xác suất bốn lớp, `dl4` so với `dlrel3` (mốc đăng ký là cột DE)", "v5.43-E4", "dl4", "v5.31-E4", "dlrel3"),
 ]
 SAMPLES, SEED = 10_000, 27
 SUB = ["t1", "r2", "r5", "r10", "bpref", "t2", "macro_f1", "weighted_f1"]
@@ -252,7 +271,8 @@ out += ["## T1. Dữ liệu", "", table(["Đại lượng", "Giá trị"], [
 
 detail = [r for r in test if r["ar_r2"]]
 out += ["## T2. Kết quả test trên Codabench (các submission có điểm chi tiết)", "",
-        "Không có CI: chỉ có điểm tổng hợp, không có nhãn test. Không dùng bảng này để chọn cấu hình.", ""]
+        "Không có CI: chỉ có điểm tổng hợp, không có nhãn test. Không dùng bảng này để chọn cấu hình.", "",
+        "Bài có đuôi `_arde` hoặc `_dl4t2`: phần AR là dự đoán của hệ thống DE (đọc claim DE), không phải kết quả của hệ thống AR.", ""]
 for lang in ("ar", "de"):
     out += [f"**{lang.upper()}**", "", table(
         ["Run / thí nghiệm", "ID", "Task 1", "R@2", "R@5", "R@10", "B-pref", "Task 2 e2e", "Macro-F1 judged", "Weighted-F1 judged"],

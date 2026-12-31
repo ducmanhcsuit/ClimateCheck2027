@@ -4371,3 +4371,616 @@ Dừng giữa kỳ thì chỉ tốn khoảng 6,5 giờ. Top 30 cần khoảng 27
 - **Cách tính, chốt khi phần 1 còn đang chạy, chưa xem điểm nào:** 15 bài đầu của danh sách được xếp lại trong đúng các vị trí của chúng ở thứ hạng nền, theo hạng trộn với log((P(S) + P(R)) / P(NEI)); bài ở hạng 16–20 của danh sách đứng yên. α lồng fold, lưới như `rel27_mix`. Δ T1 TB ≤ 0 thì dừng.
 - **Mã:** `scripts/rerank_trial/srn27_interim.py`. Thử trên điểm giả: điểm nhiễu thì DỪNG (α = 0 ở mọi fold), điểm bám nhãn thì TIẾP TỤC; α = 0 cho lại đúng T1 của nền (0.4649).
 - **Trạng thái:** đã cài đặt, chờ điểm của phần 1.
+
+## 2026-12-30 — `final_dlrel` (V37): notebook 28 bản 1 LỖI, sửa thành v5.30.1 và đẩy bản 2
+
+- **Bản 1 (v5.30.0), `RUN_ID` `cc27-v5.30.0-E4-20261230T024153241676Z`:** dừng ở stage `task2` sau 3,8 giờ, `KeyError: 'final'`. Không có gói nộp, không dùng số nào.
+- **Nguyên nhân:** pool dựng lại trùng, nhưng LightGBM học lại trên máy CPU của Kaggle cho thứ hạng hơi khác máy T4 (`mlft` 0.4219 / 0.4603 so với 0.4227 / 0.4602). Một cặp test (DE, `cc27_0457`) lọt vào top 10 của `final` mà chưa có điểm chấm sẵn, nên `final` bị bỏ và quy tắc `final_full` không tính được.
+- **Lưu ý cho paper:** học lại ranker trên loại máy khác không cho đúng từng số; chênh T1 cỡ 0.001.
+- **Sửa (v5.30.1):** stage `experiments_replay` đọc lại thứ hạng của 5 thí nghiệm từ gói của notebook 24 thay vì học lại; `replay_labels_check` bắt buộc T2 của chúng trùng lượt trước.
+- **Khác `final_rel27` ở một điểm, chốt trước khi có kết quả:** cặp test vào top 10 của thứ hạng mới mà chưa có điểm NLI (khoảng 80 cặp) được chấm thêm, thay vì để trống và lấp bằng trung vị.
+- **Đã kiểm:** dữ liệu giả, 8/8 thí nghiệm trùng lượt gốc; dữ liệu thật tại máy, T1 của 5 thứ hạng đọc lại trùng manifest notebook 24.
+- **Trạng thái:** đang chạy, cùng kernel, bản 2, sha256 notebook bắt đầu `4afc09ab`; ước khoảng 1 giờ CPU. Quy tắc nhận không đổi.
+
+## 2026-12-30 — `srn27` (V39): DỪNG ở điểm giữa kỳ, không chạy phần 2
+
+- **Nguồn:** notebook 27 phần 1 (v5.29.0), `run_id` `20261230T015657Z`, T4 x2, xong 13:49. Manifest đã chép vào `outputs/manifests/`.
+- **Hợp lệ:** kiểm máy 40/40 cùng đáp án; thiếu đáp án 0/9.820 cặp; chấm 9.820/20.389 cặp, đủ 375/780 claim, trong đó 316 claim có nhãn S/R.
+- **Kết quả, đúng phép tính đã chốt trước** (`scripts/rerank_trial/srn27_interim.py`, nền `dlrel`, α lồng fold): Δ T1 AR −0.0044 [−0.0104, +0.0015], DE −0.0039 [−0.0099, +0.0018], TB **−0.0041**, CI 95% [−0.0088, +0.0003]. Δ TB ≤ 0 nên DỪNG.
+- **Mô tả:** α tốt nhất trên cả 316 claim là 0.1, chỉ hơn nền 0.0012 (0.4443 so với 0.4431, chọn trên chính dữ liệu đó). Xếp 15 bài chỉ theo điểm này: 0.3944.
+- **Đọc kết quả:** trên cặp có nhãn, prompt S/R/NEI tách tốt hơn prompt 0–9 (bảng cùng ngày), nhưng không chuyển thành T1 khi trộn hạng vào `dlrel`. Hai lý do có thể, chưa kiểm: `dlrel` đã học đúng ranh giới S/R với NEI, và T1 còn chịu ảnh hưởng của bài chưa nhãn.
+- **Giới hạn:** phép dừng dùng trộn hạng tuyến tính. Ở V36, `rel27_mix` không đạt nhưng `rel27` (làm feature) đạt, nên kết quả này không chứng minh điểm S/R/NEI vô ích khi làm feature. Vẫn dừng vì quy tắc đặt trước như vậy.
+- **Giờ GPU:** phần 2 (khoảng 5 giờ) không dùng tới.
+
+## 2026-12-30 — v5.30.1, `final_dlrel` (V37): ĐẠT, thành cấu hình chính (chưa nộp)
+
+- **Nguồn:** notebook 28 bản 2, CPU, `RUN_ID` `cc27-v5.30.1-E4-20261230T063703852427Z`, xong 15:19. Manifest đã chép vào `outputs/manifests/`.
+- **Phương pháp:** thứ hạng `dlrel` (notebook 26), nhãn Task 2 từ stack dùng `q27c`. So với `final_rel27`: đổi thứ hạng, và 83 cặp test mới được chấm NLI thay vì để trống.
+- **Hợp lệ:** mốc `final_full` KHỚP phiên F; tính lại nhãn cũ TRÙNG; T2 của 5 thí nghiệm đọc lại lệch 0; `final_t2` của lượt này trùng từng dòng với notebook 24.
+
+| OOF | AR | DE | TB |
+|---|---|---|---|
+| T1 | 0.4469 | 0.4828 | 0.4649 |
+| T2 e2e (macro-F1) | 0.5755 | 0.5888 | 0.5822 |
+| Δ T2 so với `final_t2` | +0.0047 | +0.0063 | +0.0055, CI 95% [−0.0021, +0.0130] |
+| Δ T2 so với `final_rel27` | +0.0032 | +0.0064 | +0.0048, CI 95% [−0.0013, +0.0111] |
+
+- **Quy tắc:** cả hai Δ T2 TB ≥ −0.003, nên ĐẠT. CI đều chứa 0, nên không nói Task 2 tăng.
+- **Gói nộp:** `outputs/nop/final_dlrel_v5.30.1.zip`, sha256 `d438c57c…`. Đã kiểm: 176 claim × 10 bài mỗi ngôn ngữ, không trùng, ID có trong corpus, hạng 1–10, đúng thứ hạng `dlrel`, nhãn hợp lệ. So với `final_rel27`: đổi 197 / 201 bài trong top 10 (khoảng 1,13 bài mỗi claim) và 16 / 16 nhãn trên cặp chung.
+- **Thời gian:** 1,7 giờ CPU, trong đó 1,4 giờ chấm NLI; không dùng GPU.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật; giao người dùng để nộp.
+
+## 2026-12-30 — ĐĂNG KÝ TRƯỚC `dlrel3` (V40): trung bình ba seed DeBERTa-v3-large trong `dlrel`
+
+- **Nguồn yêu cầu:** người dùng yêu cầu tiếp tục cải thiện và cho biết còn nhiều hạn mức GPU (2026-12-30). Viết trước khi chạy, chưa có điểm của seed mới.
+- **Câu hỏi:** (a) mức tăng của `dlrel` có lặp lại với seed tinh chỉnh khác không; (b) lấy trung bình ba seed có tốt hơn một seed không?
+- **Phương pháp:** chạy lại đúng notebook 25 (v5.27.0, cùng công thức, cùng danh sách `eac87178…`) với `SEED` 127 và 227. Seed đổi cả thứ tự học, dropout lẫn negative được rút; cách chia fold giữ nguyên.
+- **Ứng viên duy nhất `dlrel3`:** thay điểm một seed bằng trung bình cộng của ba điểm log((P(S) + P(R)) / P(NEI)) ở seed 27, 127, 227; vẫn 4 cột, vẫn học lại hai ranker và chỉ xếp lại trong top 20.
+- **Mô tả thêm, không dùng để chọn:** `dlrel_s127`, `dlrel_s227` (mỗi seed đứng một mình trong ranker), so với `rel27`, CI 95%. Đây là phép lặp lại cho L41. **Không chọn seed tốt nhất trong ba seed.**
+
+**Quy tắc**
+1. **Hợp lệ:** cả hai lượt chấm đủ 38.240 cặp, `valid` và `complete`; mốc `mlft_full`, `rel27`, `dlrel` đều KHỚP (lệch không quá 0.002).
+2. **Để viết trong paper rằng trung bình seed làm tăng T1:** cận dưới CI 95% của Δ T1 TB so với `dlrel` > 0 (bootstrap 10.000 lần theo `claim_id`).
+3. **Để nộp:** Δ T1 TB so với `dlrel` > 0 và không ngôn ngữ nào giảm quá 0.003. Ngưỡng này thấp hơn các lần trước, có chủ ý và đặt trước: trung bình seed không thêm tham số nào để chọn và chủ yếu giảm nhiễu, còn mức tăng kỳ vọng nhỏ hơn độ phân giải của OOF.
+4. Nếu qua mục 3: chạy notebook 28 cho thứ hạng mới; T2 e2e TB không thấp hơn `final_dlrel` quá 0.003 thì giao người dùng nộp.
+
+- **Kỳ vọng ghi trước:** Δ T1 TB khoảng 0 đến +0.004.
+- **Ngân sách:** 2 × khoảng 3,6 giờ T4 x2, song song; rồi khoảng 1,5 giờ CPU cho quy tắc và 1,7 giờ CPU cho gói nộp.
+- **Trạng thái:** đề xuất.
+
+## 2026-12-30 — `dlrel3` (V40): đẩy hai seed của notebook 25
+
+- **Nguồn:** kernel riêng tư mới `bchhong113/climatecheck-2027-25-v5-27-0-dlrel-score-s127` và `…-s227`, bản 1, T4 x2, đẩy khoảng 16:15. Notebook giống hệt bản đã chạy cho V37, chỉ thêm `SEED` trong ô CONFIG.
+- **Tài khoản:** máy đang đăng nhập `bchhong113`, khác các lượt V36–V39 (`tennh113`). Tài khoản này đọc được cả ba Input.
+- **Trạng thái:** đang xếp hàng.
+
+## 2026-12-30 — Điểm test của `final_dlrel` (v5.30.1): T1 0.5243 / 0.5623, T2 0.5562 / 0.5705
+
+- **Nguồn kết quả:** người dùng tự nộp và gửi ảnh mục Scoring output của Codabench. Ảnh không ghi tên file; hiểu là `final_dlrel_v5.30.1.zip` vì đó là gói vừa được giao và mọi chỉ số đều khác `final_rel27`.
+- **Phương pháp:** như mục `final_dlrel` cùng ngày (RUN_ID `cc27-v5.30.1-E4-20261230T063703852427Z`). Thay đổi so với `final_rel27`: thêm 4 cột điểm DeBERTa-v3-large tinh chỉnh vào ranker của top 20.
+
+| Test | T1 | R@2 | R@5 | R@10 | B-pref | T2 e2e | Macro-F1 | Weighted-F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| AR `final_dlrel` | **0.524257** | 0.575301 | 0.508635 | 0.540663 | 0.472430 | 0.556244 | 0.709808 | 0.742901 |
+| AR `final_rel27` | 0.523886 | 0.548193 | 0.520683 | 0.545884 | 0.480784 | **0.559614** | 0.708741 | 0.738695 |
+| DE `final_dlrel` | **0.562284** | 0.626506 | 0.538755 | 0.593330 | 0.490546 | 0.570461 | 0.702420 | 0.726058 |
+| DE `final_rel27` | 0.556597 | 0.602410 | 0.543775 | 0.594741 | 0.485462 | 0.570077 | 0.696062 | 0.718338 |
+
+- **So với `final_rel27`:** T1 AR +0.0004, DE +0.0057, TB +0.0030; T2 AR −0.0034, DE +0.0004, TB −0.0015.
+- **So với OOF:** T1 cùng chiều nhưng nhỏ hơn (+0.0030 so với +0.0076). Ở AR, phần tăng chỉ đến từ R@2 (+0.0271); R@5, R@10 và B-pref đều giảm, nên coi như không đổi. Test có 176 claim và không có CI, nên số này không bác bỏ cũng không xác nhận kết quả OOF.
+- **So với hạng 1 đã ghi ngày 2026-12-28 (T1 AR 0.5520):** còn cách 0.0277. Chưa xem lại bảng xếp hạng hôm nay.
+- **Chưa biết:** ID bài nộp, giờ nộp, bài nào đang được đánh dấu trên bảng.
+- **Trạng thái:** đã nộp. Cấu hình chính vẫn là `final_dlrel`, chọn bằng OOF trước khi có điểm này. Quy tắc của `dlrel3` (V40) không đổi theo điểm này.
+
+## 2026-12-30 — `dlrel3` (V40): cài quy tắc, thử trên mock
+
+- **Mã:** `run_dlrel3.py` với ba stage `dlrel3_config`, `dlrel3_table`, `dlrel3_rule` (v5.31.0). Kiểm tra: `tests/mock/test_dlrel3.py`.
+- **Đã thử:** bảng feature thật, điểm seed 127 và 227 **giả** (seed 27 cộng nhiễu), thay bước học ranker bằng xếp theo cột điểm. Cả nhánh ĐẠT lẫn KHÔNG ĐẠT chạy đúng: Δ khớp phép tính lại, thứ hạng chỉ đổi trong top 20, file thứ hạng chỉ xuất khi đạt. Các con số của lượt thử không có ý nghĩa.
+- **Nơi chạy quy tắc:** tại máy, vì tài khoản Kaggle hiện tại không đọc được một Input. Phiên bản thư viện khác lượt gốc, nên ba dòng MỐC phải KHỚP mới dùng.
+- **Trạng thái:** đã cài đặt, đã mock-test; chờ điểm hai seed.
+
+## 2026-12-30 — Dựng lại các mốc của `dlrel` tại máy
+
+- **Nguồn:** chạy lại `run_dlrel.py` (v5.28.0) tại máy, đủ 10 seed LightGBM, để kiểm môi trường trước khi có điểm V40. Thư viện: lightgbm 4.7.0, numpy 2.4.4, scikit-learn 1.8.0 (lượt gốc 4.6.0, 2.1.3, 1.6.1).
+- **Kết quả:** `mlft_full` 0.4305 / 0.4615, `rel27` 0.4399 / 0.4750, `dlrel` 0.4458 / 0.4824; gốc là 0.4306 / 0.4614, 0.4397 / 0.4749, 0.4469 / 0.4828. Cả ba lệch không quá 0.002.
+- **`dlrel` so với `rel27` ở lượt này, CI 95%:** TB +0.0067 [+0.0006, +0.0127], AR +0.0059 [−0.0016, +0.0136], DE +0.0074 [−0.0004, +0.0151]. Vẫn ĐẠT, nhưng cận dưới của DE nay dưới 0: kết luận riêng từng ngôn ngữ sát ngưỡng và phụ thuộc môi trường.
+- **Hệ quả:** quy tắc V40 chạy tại máy được, khoảng 80 phút.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật.
+
+## 2026-12-30 — ĐĂNG KÝ TRƯỚC `mbrel` (V41): cross-encoder tinh chỉnh thứ hai, kiến trúc khác
+
+- **Nguồn yêu cầu:** người dùng yêu cầu tiếp tục cải thiện và cho biết còn nhiều hạn mức GPU. Viết trước khi có mã và trước khi biết kết quả V40.
+- **Câu hỏi:** một cross-encoder tinh chỉnh cùng công thức nhưng khác kiến trúc và khác dữ liệu tiền huấn luyện có thêm tín hiệu cho Task 1 khi đã có `dlrel` không? V40 chỉ giảm nhiễu của cùng một mô hình; V41 thử lỗi có khác nhau giữa hai mô hình không.
+- **Mô hình:** `tasksource/ModernBERT-large-nli`, commit `ca476cb923a8637073d4ceb0f19f7fc236e260d4`, Apache-2.0, ba lớp entailment/neutral/contradiction. Chọn vì là ModernBERT-large có sẵn đầu NLI ba lớp nên giữ nguyên được công thức; không thử mô hình nào khác trên dữ liệu này.
+- **Công thức:** giữ nguyên của `dlrel` (512 token, 2 epoch, batch 8, LR 1e-5, 2 negative chưa nhãn hạng 21–200 cho mỗi cặp S/R, seed 27, 5 fold theo `claim_id`, cùng danh sách `eac87178…`). Không dò tham số. LR này chọn cho DeBERTa nên có thể không tốt nhất cho ModernBERT; chấp nhận.
+- **Nền so sánh:** `dlrel3` nếu V40 qua mức để nộp, nếu không thì `dlrel`.
+- **Ứng viên duy nhất `mbrel`:** nền cộng 4 cột (điểm, z, hạng, khoảng cách tới điểm cao nhất) của mô hình mới; học lại hai ranker, chỉ xếp lại trong top 20.
+
+**Quy tắc**
+1. **Hợp lệ:** đủ 38.240 cặp, loss giảm ở cả 5 fold, các mốc KHỚP (lệch không quá 0.002).
+2. **Để viết trong paper là tăng T1:** cận dưới CI 95% của Δ T1 TB so với nền > 0 (bootstrap 10.000 lần theo `claim_id`), không ngôn ngữ nào giảm quá 0.003.
+3. **Để nộp:** Δ T1 TB so với nền ≥ +0.003 và không ngôn ngữ nào giảm quá 0.003. Chặt hơn V40 vì ở đây có thêm feature; ngưỡng vẫn thấp hơn độ phân giải của OOF nên có thể nhận nhầm.
+4. Nếu qua mục 3: chạy notebook 28; T2 e2e TB không thấp hơn bản nộp gần nhất quá 0.003 thì giao người dùng nộp.
+
+- **Mô tả thêm, không dùng để chọn:** chỉ xếp top 20 theo mô hình mới; tương quan với điểm `dlrel`.
+- **Kỳ vọng ghi trước:** Δ T1 TB khoảng 0 đến +0.005.
+- **Lưu ý:** V36–V41 dùng chung một bộ OOF để quyết định, nên các mức tăng cộng dồn có thể lạc quan.
+- **Trạng thái:** đề xuất.
+
+## 2026-12-30 — `mbrel` (V41): cài notebook 29 và quy tắc, chờ GPU
+
+- **Mã:** `labeling/rel_nli_modern.py` (v5.32.0) gọi lại nguyên phần chọn cặp, huấn luyện và chấm của notebook 25, chỉ đổi mô hình và tắt `reference_compile`; notebook `29_exp_mbrel_score`. Quy tắc: `run_mbrel.py` với `mbrel_config`, `mbrel_table`, `mbrel_rule` (v5.33.0).
+- **Đã thử:** `tests/mock/test_mbrel.py` trên bảng feature thật với điểm **giả**, cả nhánh ĐẠT và KHÔNG ĐẠT, cả hai nền có thể có. Lượt huấn luyện thử 240 cặp trên GPU của máy đang chạy.
+- **Lịch:** tự đẩy lên Kaggle (`bchhong113`, kernel riêng tư mới, T4 x2) khi hai seed của V40 chạy xong.
+- **Trạng thái:** đã cài đặt, đã mock-test phần quy tắc; chưa chạy thật.
+
+## 2026-12-30 — `dlrel3` (V40) có đủ điểm hai seed; `mbrel` (V41) đã đẩy lên Kaggle
+
+- **V40, nguồn:** output kernel `bchhong113/climatecheck-2027-25-v5-27-0-dlrel-score-s127` và `…-s227`, T4 x2. Cả hai **hợp lệ**: đủ 38.240 cặp, đúng danh sách `eac87178…`, loss giảm ở cả 5 fold (cuối 0,14–0,28 ở seed 127; 0,16–0,28 ở seed 227). Quy tắc bắt đầu chạy tại máy lúc 23:39.
+- **V41:** kernel riêng tư mới `bchhong113/climatecheck-2027-29-v5-32-0-mbrel-score`, bản 1, T4 x2, đẩy 23:43. Trước khi đẩy: huấn luyện thử 60 bước trên 240 cặp thật ở GPU của máy, loss 1,16 → 0,64, bị ngắt trước khi ghi điểm vì phiên làm việc đóng; bước chấm được thử riêng và cho đúng thứ tự nhãn; đường chạy trọn vẹn đạt `tests/mock/test_mbrel_score.py` với mô hình tí hon.
+- **Trạng thái:** cả hai đang chạy.
+
+## 2026-12-31 — `dlrel3` (V40): ĐẠT mức để nộp, KHÔNG đạt mức để viết là tăng
+
+- **Nguồn kết quả:** `run_dlrel3.py` (v5.31.0) tại máy, CPU, 75 phút, RUN_ID `cc27-v5.31.0-E4-20261230T163912718121Z`; điểm từ kernel `…-s127` và `…-s227`. Phương pháp và quy tắc như đăng ký 2026-12-30.
+- **Hợp lệ: ĐẠT.** Ba mốc KHỚP: `mlft_full` 0.4305 / 0.4615, `rel27` 0.4399 / 0.4750, `dlrel` 0.4458 / 0.4824. Tương quan điểm giữa các seed 0,89.
+
+| So với | Cấu hình | T1 AR / DE | Δ AR | Δ DE | Δ TB, CI 95% |
+|---|---|---|---:|---:|---|
+| `dlrel` | **`dlrel3`** | 0.4503 / 0.4831 | +0.0045 [−0.0007, +0.0096] | +0.0006 [−0.0044, +0.0058] | +0.0026 [−0.0011, +0.0062] |
+| `rel27` | `dlrel3` | 0.4503 / 0.4831 | +0.0104 [+0.0027, +0.0183] | +0.0081 [−0.0001, +0.0161] | +0.0092 [+0.0030, +0.0154] |
+| `rel27` | `dlrel` (seed 27) | 0.4458 / 0.4824 | +0.0059 [−0.0016, +0.0136] | +0.0074 [−0.0004, +0.0151] | +0.0067 [+0.0006, +0.0127] |
+| `rel27` | `dlrel_s127` | 0.4507 / 0.4796 | +0.0108 [+0.0035, +0.0181] | +0.0046 [−0.0039, +0.0130] | +0.0077 [+0.0012, +0.0141] |
+| `rel27` | `dlrel_s227` | 0.4483 / 0.4805 | +0.0084 [+0.0013, +0.0158] | +0.0055 [−0.0023, +0.0133] | +0.0070 [+0.0010, +0.0129] |
+
+- **Câu hỏi (a):** mức tăng của `dlrel` **lặp lại ở cả hai seed mới**, cận dưới TB đều trên 0. L41 mạnh hơn.
+- **Câu hỏi (b):** trung bình ba seed hơn một seed +0.0026, trong khoảng kỳ vọng ghi trước, nhưng CI chứa 0 nên **không viết là tăng**. Δ TB theo fold: −0.0033, +0.0024, +0.0018, +0.0100, +0.0018; phần lớn đến từ một fold.
+- **Quyết định:** Δ TB > 0 và không ngôn ngữ nào giảm, nên làm gói nộp. Nền của V41 là `dlrel3`, chốt khi notebook 29 còn đang chạy và chưa có điểm.
+- **Gói nộp:** kernel riêng tư `bchhong113/climatecheck-2027-28-v5-30-1-final-dlrel3`, CPU; thứ hạng đưa lên bằng dataset riêng tư `bchhong113/climatecheck-2027-dlrel3-ranking`. Bản 1 và 2 dừng ngay ở bước kiểm Input do gắn thiếu (lỗi thao tác); bản 3 đang chạy.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật; chờ gói nộp.
+
+## 2026-12-31 — `final_dlrel3`: ĐẠT, đã giao gói nộp
+
+- **Nguồn kết quả:** kernel riêng tư `bchhong113/climatecheck-2027-28-v5-30-1-final-dlrel3`, bản 3, CPU, 1,8 giờ, RUN_ID `cc27-v5.30.1-E4-20261230T180153639072Z`. Mã giống hệt lượt `final_dlrel`, chỉ đổi file thứ hạng sang `dlrel3` (V40).
+
+| | AR | DE | TB, CI 95% |
+|---|---:|---:|---|
+| T1 OOF | 0.4503 | 0.4831 | |
+| T2 e2e OOF | 0.5815 | 0.5883 | |
+| Δ T2 so với `final_t2` | +0.0107 | +0.0058 | +0.0083 [+0.0011, +0.0155] |
+| Δ T2 so với `final_dlrel` | +0.0060 | −0.0005 | +0.0028 [−0.0016, +0.0072] |
+
+- **Quy tắc:** Δ T2 TB so với `final_dlrel` không thấp hơn −0.003, nên ĐẠT. T1 của `final_dlrel3` tính tại máy, của `final_dlrel` tính trên Kaggle (0.4469 / 0.4828); so cùng môi trường thì Δ T1 TB +0.0026 (V40).
+- **Gói nộp:** `outputs/nop/final_dlrel3_v5.30.1.zip`, sha256 `d66a4ecf…`. Đã kiểm: 176 claim × 10 bài mỗi ngôn ngữ, không trùng, ID có trong corpus, đúng thứ hạng `dlrel3`, nhãn hợp lệ; `final_t2` trong cùng gói trùng bản đã nộp. So với `final_dlrel`: đổi 82 / 74 bài trong top 10 và 13 / 6 nhãn trên cặp chung.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật; giao người dùng để nộp.
+
+## 2026-12-31 — `mbrel` (V41): chấm điểm xong, hợp lệ
+
+- **Nguồn:** kernel `bchhong113/climatecheck-2027-29-v5-32-0-mbrel-score`, bản 1, T4 x2, 2,2 giờ. Đủ 38.240 cặp; loss giảm ở cả 5 fold (đầu 0,90–0,96, cuối 0,08–0,13).
+- **Trạng thái:** quy tắc nhận (v5.33.0) đang chạy tại máy.
+
+## 2026-12-31 — `mbrel` (V41): KHÔNG ĐẠT
+
+- **Nguồn kết quả:** `run_mbrel.py` (v5.33.0) tại máy, CPU, RUN_ID `cc27-v5.33.0-E4-20261230T193805437376Z`. Nền `dlrel3`. Ba mốc KHỚP.
+- **Kết quả:** T1 OOF 0.4505 / 0.4833. So với `dlrel3`, CI 95%: TB **+0.0002 [−0.0038, +0.0044]**, AR +0.0002 [−0.0054, +0.0061], DE +0.0002 [−0.0051, +0.0058]. Theo fold: −0.0006, +0.0027, +0.0036, −0.0032, −0.0013. Cần ≥ +0.003 để nộp, nên không làm gói nộp.
+- **Mô tả:** chỉ xếp top 20 theo `mbrel` được 0.3854 / 0.4193, ngang `dlrel` (0.3866 / 0.4170). Tương quan với điểm `dlrel3` 0,78, thấp hơn giữa hai seed (0,89), nhưng phần khác nhau đó không giúp xếp hạng.
+- **Ghi thêm, không dùng để chọn:** riêng LightGBM có thêm `mbrel` được 0.4521 / 0.4877 (không có: 0.4467 / 0.4810), nhưng mức tăng mất khi trung bình với logistic regression. Không chuyển sang chỉ dùng LightGBM vì như vậy là chọn theo kết quả.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật; không vào cấu hình chính.
+
+## 2026-12-31 — Task 1 mất điểm ở đâu trong top 20 (mô tả, tại máy)
+
+- **Nguồn:** phân tích OOF trên thứ hạng `dlrel3`, 658 claim mỗi ngôn ngữ, không đăng ký trước.
+
+| Thay đổi giả định (dùng nhãn thật) | T1 AR | T1 DE |
+|---|---:|---:|
+| `dlrel3` | 0.4503 | 0.4831 |
+| Đẩy mọi bài NEI xuống cuối | 0.4648 | 0.5037 |
+| Bỏ mọi bài chưa có nhãn | 0.6364 | 0.6853 |
+| Xếp hoàn hảo trong top 20 | 0.6597 | 0.7125 |
+
+- **Thành phần theo hạng (AR / DE):** hạng 1–2 có 66,6% / 64,8% bài chưa nhãn, 30,3% / 31,8% S/R, 3,0% / 3,4% NEI; hạng 3–5 có 81,9% / 79,0% chưa nhãn.
+- **Đọc kết quả:** gần như toàn bộ phần mất đến từ các bài chưa nhãn đứng trên bài S/R, không từ việc nhầm S/R với NEI. Bài chưa nhãn không chắc là không liên quan; thước đo tính chúng là không liên quan. Hướng cải thiện phải nhắm vào "bài S/R đã gán nhãn" đối với "bài chưa nhãn cùng nằm trong top 20".
+
+## 2026-12-31 — ĐĂNG KÝ TRƯỚC `dlhard` (V42): negative lấy ngay trong top 20
+
+- **Lý do:** `dlrel` và `mbrel` học negative chưa nhãn ở hạng 21–200 để tránh false negative, nên chưa từng thấy loại bài phải phân biệt khi chấm. Phân tích ở mục trên và L39 (MiniLM: negative `deep` kém `top`) cùng gợi ý negative gần hơn. Viết trước khi có mã và trước khi có điểm.
+- **Phương pháp:** đúng mô hình, công thức và seed 27 của `dlrel` (notebook 25). Thay đổi duy nhất: 2 negative chưa nhãn cho mỗi cặp S/R được rút từ **danh sách top 20 `eac87178…` của chính claim đó**, thay cho hạng 21–200 của pool. Vẫn 5 fold theo `claim_id`; không dò tham số.
+- **Ứng viên duy nhất `dlhard`:** `dlrel3` cộng 4 cột của mô hình mới; học lại hai ranker, chỉ xếp lại trong top 20.
+- **Quy tắc:** như V41. Hợp lệ: đủ 38.240 cặp, loss giảm ở cả 5 fold, ba mốc KHỚP. Để viết là tăng: cận dưới CI 95% của Δ T1 TB so với `dlrel3` > 0. Để nộp: Δ T1 TB ≥ +0.003, không ngôn ngữ nào giảm quá 0.003, rồi T2 e2e TB không thấp hơn `final_dlrel3` quá 0.003.
+- **Kỳ vọng ghi trước:** Δ T1 TB khoảng 0 đến +0.010. Rủi ro: một phần negative thật ra liên quan, nên mô hình có thể học nhiễu.
+- **Lưu ý khi viết paper:** nếu tăng, đó có thể là do học được đặc điểm của **việc chọn bài để gán nhãn**, không chắc là xếp bằng chứng tốt hơn. V36–V42 dùng chung một bộ OOF.
+- **Trạng thái:** đề xuất.
+
+## 2026-12-31 — `dlhard` (V42): đã đẩy lên Kaggle
+
+- **Mã:** notebook 30, `labeling/rel_nli_hard.py` (v5.34.0) và `run_dlhard.py` (v5.35.0); quy tắc dùng lại hai stage của V41, nay nhận tên qua `NEW_NAME`. Đạt `tests/mock/test_dlhard.py` (negative chỉ nằm trong danh sách của claim, đúng ranh giới fold) và `tests/mock/test_mbrel.py`.
+- **Nguồn:** kernel riêng tư mới `bchhong113/climatecheck-2027-30-v5-34-0-dlhard-score`, bản 1, T4 x2.
+- **Trạng thái:** đang chạy; quy tắc tự chạy tại máy khi có điểm.
+
+## 2026-12-31 — `dlhard` (V42): chấm điểm xong, hợp lệ
+
+- **Nguồn:** kernel `bchhong113/climatecheck-2027-30-v5-34-0-dlhard-score`, bản 1, T4 x2, 3,6 giờ. Đủ 38.240 cặp; loss giảm ở cả 5 fold (đầu 1,47–1,87, cuối 0,36–0,47, cao hơn `dlrel` vì negative khó hơn). Tương quan với điểm `dlrel3`: 0,75.
+- **Trạng thái:** quy tắc nhận (v5.35.0) đang chạy tại máy.
+
+## 2026-12-31 — `dlhard` (V42): KHÔNG ĐẠT
+
+- **Nguồn kết quả:** `run_dlhard.py` (v5.35.0) tại máy, CPU, RUN_ID `cc27-v5.35.0-E4-20261230T235541166600Z`. Nền `dlrel3`. Ba mốc KHỚP.
+- **Kết quả:** T1 OOF 0.4503 / 0.4821. So với `dlrel3`, CI 95%: TB **−0.0005 [−0.0041, +0.0032]**, AR −0.0001 [−0.0048, +0.0049], DE −0.0009 [−0.0059, +0.0041]. Theo fold: +0.0027, +0.0009, +0.0013, −0.0062, −0.0010. Không làm gói nộp.
+- **Mô tả:** chỉ xếp top 20 theo `dlhard` được 0.3485 / 0.3731, **thấp hơn** `dlrel` (0.3866 / 0.4170), dù mô hình được học đúng loại bài phải phân biệt. Hợp với rủi ro đã ghi trước (nhiều bài chưa nhãn trong top 20 thật ra liên quan, nên nhãn học bị nhiễu), nhưng chưa kiểm chứng nguyên nhân.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật; không vào cấu hình chính.
+
+## 2026-12-31 — Tách bài S/R khỏi bài chưa nhãn trong top 20 (mô tả, tại máy)
+
+- **Phương pháp:** AUC trong từng claim, chỉ so bài S/R với bài chưa nhãn trong top 20, OOF. Có xét 80 cột số đầu của bảng feature, nên không phải mọi cột.
+- **Kết quả (AR / DE):** thứ hạng `dlrel3` 0,780 / 0,783. Cột đơn lẻ tốt nhất trong các cột đã xét 0,638 / 0,640 (`br_rrf`). Số lần abstract được gán nhãn cho claim khác 0,552 / 0,556, và ranker đã có tín hiệu này (`PriorIndex`).
+- **Đọc kết quả:** chưa thấy cột nào bị bỏ quên. Từ sau `dlrel`, cả bốn hướng thử (`stage2`, `srn27` ở giữa kỳ, `mbrel`, `dlhard`) đều không vượt nền; riêng trung bình seed được +0.0026 với CI chứa 0. Hướng thêm mô hình chấm trên top 20 có vẻ đã bão hòa trên OOF này.
+- **Hệ quả:** cấu hình chính là `final_dlrel3`.
+
+## 2026-12-31 — Điểm test của `final_dlrel3` (v5.30.1): T1 0.5239 / 0.5563, T2 0.5601 / 0.5705, không hơn `final_dlrel` ở Task 1
+
+- **Nguồn kết quả:** người dùng tự nộp và gửi ảnh mục Scoring output của Codabench. Ảnh không ghi tên file; hiểu là `final_dlrel3` vì đó là gói vừa được giao và mọi chỉ số đều khác các bài trước.
+- **Phương pháp:** như mục `final_dlrel3` cùng ngày (RUN_ID `cc27-v5.30.1-E4-20261230T180153639072Z`). Thay đổi so với `final_dlrel`: điểm DeBERTa là trung bình ba seed.
+
+| Test | T1 | R@2 | R@5 | R@10 | B-pref | T2 e2e | Macro-F1 | Weighted-F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| AR `final_dlrel3` | 0.523863 | 0.563253 | 0.511948 | 0.545489 | 0.474764 | **0.560077** | 0.711283 | 0.740666 |
+| AR `final_dlrel` | **0.524257** | 0.575301 | 0.508635 | 0.540663 | 0.472430 | 0.556244 | 0.709808 | 0.742901 |
+| DE `final_dlrel3` | 0.556339 | 0.617470 | 0.534237 | 0.586529 | 0.487121 | **0.570468** | 0.701732 | 0.724509 |
+| DE `final_dlrel` | **0.562284** | 0.626506 | 0.538755 | 0.593330 | 0.490546 | 0.570461 | 0.702420 | 0.726058 |
+
+- **So với `final_dlrel`:** T1 AR −0.0004, DE −0.0059, TB −0.0032; T2 AR +0.0038, DE +0.0000, TB +0.0019.
+- **So với OOF:** Task 1 ngược chiều (OOF TB +0.0026, CI [−0.0011, +0.0062] đã chứa 0). Test 176 claim, không có CI.
+- **Đọc kết quả:** ba bài `final_rel27`, `final_dlrel`, `final_dlrel3` có T1 AR trên test trong khoảng 0.5239–0.5243, tức Task 1 tiếng Ả Rập trên test không đổi từ `final_rel27`. Mức tăng OOF của DeBERTa ở AR (L41) không thấy trên test.
+- **Chưa biết:** ID bài nộp, giờ nộp, bài nào đang được đánh dấu trên bảng.
+- **Trạng thái:** đã nộp. Theo quy tắc chọn trên dev, cấu hình chính vẫn là `final_dlrel3`; không đổi theo điểm này.
+
+## 2026-12-31 — Đọc lại bảng xếp hạng, và AR dùng thứ hạng DE đo trên `final_dlrel3` (mô tả, tại máy)
+
+- **Nguồn:** API công khai của Codabench, đọc sáng 2026-12-31; phân tích OOF trên thứ hạng `dlrel3` (RUN_ID `cc27-v5.31.0-E4-20261230T163912718121Z`), 658 claim, bootstrap 10.000 lần theo `claim_id`, seed 27, CI 95%. Không phải submission, không đăng ký trước.
+- **Bảng xếp hạng Task 1:** AR 0.5583 (1211142), 0.5520 (1142546), 0.5286 (1211023), **0.5239 (1212037, trùng điểm `final_dlrel3`)**; DE 0.5637, 0.5612, **0.5563**. Bài đang hiện của nhóm đứng thứ 4 ở AR và thứ 3 ở DE.
+- **Hạn nộp:** API ghi phase Testing đóng lúc 2027-01-04T00:00Z, tức 07:00 ngày 2027-01-04 giờ Việt Nam.
+
+| Phép thử | T1 AR | Δ so với AR hiện tại |
+|---|---:|---|
+| AR dùng thẳng thứ hạng DE | 0.4831 | +0.0327 [+0.0154, +0.0499] |
+| Gộp RRF 50-50 top 20 của AR và DE, k = 6 | 0.4756 | +0.0253 [+0.0139, +0.0371] |
+| Như trên, k = 60 | 0.4674 | +0.0170 [+0.0057, +0.0286] |
+
+- **Đọc kết quả:** chênh AR–DE vẫn còn nguyên sau V36–V40. Hai ngôn ngữ dùng chung gold, nên nộp thứ hạng DE của `final_dlrel3` cho AR sẽ cho T1 test AR đúng 0.5563.
+- **Không dùng để nộp:** giữ quyết định ngày 2026-12-28, chỉ dùng claim của ngôn ngữ kia nếu ban tổ chức cho phép bằng văn bản (V7). Chưa rõ thư hỏi đã gửi chưa.
+- **Trạng thái:** đã đo trên OOF, không cài.
+
+## 2026-12-31 — ĐĂNG KÝ TRƯỚC `lw27` (V43): Qwen3.6-27B xếp cả 20 bài trong một lần đọc
+
+- **Nguồn yêu cầu:** người dùng muốn tăng Task 1 mạnh nhất và đồng ý chạy khoảng 14 giờ T4 x2. Viết trước khi có mã và trước khi có điểm.
+- **Câu hỏi:** khi LLM thấy cả 20 bài cùng lúc, thứ tự nó đưa ra có thêm tín hiệu cho Task 1 so với `dlrel3` không? Ở V36 LLM chấm từng cặp riêng lẻ nên không so sánh được các bài với nhau. Phân tích cùng ngày cho thấy điểm mất chủ yếu do bài chưa nhãn đứng trên bài S/R trong top 20.
+- **Mô hình và máy:** đúng Qwen3.6-27B Q4_K_M, llama.cpp `b13707`, T4 x2 như V36. Kiểm máy bằng 40 cặp `q27c` như V36.
+- **Đầu vào mỗi lượt:** claim gốc, bản dịch Claude của chính claim đó, và 20 bài của danh sách `eac87178…`. Không dùng claim của ngôn ngữ kia, không đưa nhãn hay điểm vào prompt. Bài dài hơn 1.400 ký tự giữ 600 ký tự đầu và 800 ký tự cuối (hằng số có sẵn của `rel_gate.py`).
+- **Thứ tự đưa vào:** xáo ngẫu nhiên theo từng claim và ngôn ngữ, seed 27, để điểm không chép lại thứ hạng nền. Chỉ một lần xáo, nên lệch theo vị trí sẽ thành nhiễu; chấp nhận.
+- **Đầu ra:** 20 chữ cái A–T từ nhiều bằng chứng nhất tới ít nhất, temperature 0, ép định dạng bằng grammar. Chữ lặp thì giữ lần đầu; chữ thiếu thì thêm vào cuối theo thứ tự đưa vào.
+- **Ứng viên duy nhất `lw27`:** `dlrel3` cộng 4 cột: vị trí trong thứ tự (1 là đầu, 0 là cuối), log xác suất được chọn đầu tiên, z-score và khoảng cách tới giá trị cao nhất của log xác suất đó. Học lại hai ranker, chỉ xếp lại trong top 20. Không thử prompt khác.
+
+**Hai phần và điểm dừng**
+- Phần A: 40% claim train đầu theo thứ tự xáo sẵn (312 claim, 624 danh sách). Phần B: train còn lại và test (1.288 danh sách), chỉ đẩy khi phần A qua điểm dừng.
+- **Điểm dừng, tính tại máy** (`scripts/rerank_trial/lw27_interim.py`): logistic regression (`C=1`, `class_weight="balanced"`, 5 fold theo `claim_id`) học S/R trên các bài trong danh sách. Bản không có `lw27` dùng ba cột: hạng phần trăm của `dlrel3`, z-score điểm `rel27`, z-score điểm `dlrel3`; bản có `lw27` thêm vị trí và z-score log xác suất. Δ T1 TB giữa hai bản ≤ 0 thì DỪNG. Chỉ dùng để dừng. Không dùng trộn hạng như V36 và V39, vì ở V36 trộn hạng không đạt mà làm feature lại đạt.
+
+**Quy tắc**
+1. **Hợp lệ:** đủ 1.912 danh sách, kiểm máy đạt, không quá 5% danh sách có chữ thiếu hoặc lặp, ba mốc KHỚP.
+2. **Để viết là tăng:** cận dưới CI 95% của Δ T1 TB so với `dlrel3` > 0, không ngôn ngữ nào giảm quá 0.003.
+3. **Để nộp:** Δ T1 TB ≥ +0.003, không ngôn ngữ nào giảm quá 0.003, rồi T2 e2e TB không thấp hơn `final_dlrel3` quá 0.003.
+
+- **Kỳ vọng ghi trước:** Δ T1 TB khoảng +0.005 đến +0.015; đây là phỏng đoán. Bằng chứng ngoài trái chiều (`docs/research/2026-12-23/04_he_thong_thang_giai.md`, `docs/research/2026-12-24/README.md`).
+- **Ngân sách ước lượng:** A khoảng 4,5 giờ, B khoảng 9 giờ T4 x2, rồi khoảng 1 giờ CPU tại máy.
+- **Lưu ý:** V36–V43 dùng chung một bộ OOF để quyết định.
+- **Trạng thái:** đề xuất.
+
+## 2026-12-31 — `lw27` (V43): cài notebook 31 và quy tắc, đẩy phần A lên Kaggle
+
+- **Nguồn:** kernel riêng tư mới `manhtruong142/climatecheck-2027-31-v5-36-0-lw27-part-a`, bản 1, T4 x2, sha256 notebook `f3479d78…`; Input là output notebook 00 và `rel27-inputs` (trùng sha256 với bản tại máy). CLI báo tài khoản đang đăng nhập còn 24,54 giờ GPU lúc đẩy.
+- **Mã:** `labeling/rel_list_large.py` (v5.36.0); quy tắc `run_lw27.py` với `lw27_config`, `lw27_table` và `mbrel_rule` dùng lại (v5.37.0); điểm dừng `scripts/rerank_trial/lw27_interim.py`. Viết xong trước khi có điểm.
+- **Đã thử:** `tests/mock/test_lw27.py` ĐẠT; quy tắc chạy đúng cả nhánh ĐẠT và KHÔNG ĐẠT trên bảng feature thật với điểm giả (`tests/mock/test_mbrel.py … lw27`); điểm dừng với điểm giả thuần nhiễu cho Δ TB +0.0000. Chạy thật tại máy với Qwen3.5-9B trên 6 danh sách: 6/6 hợp lệ, chỉ để kiểm định dạng, không tính T1.
+- **Độ dài prompt cả 1.912 danh sách** (tokenizer Qwen3, gần đúng): trung bình 5.465 token, dài nhất 6.506, vừa slot 12.288.
+- **Chuỗi tự động tại máy** (`outputs/lw27/chay.sh`): chờ phần A, tính điểm dừng, chỉ đẩy phần B khi TIẾP TỤC, rồi chạy quy tắc. Không nộp Codabench.
+- **Trạng thái:** đã cài đặt, đã mock-test; phần A đang chạy, chưa có số.
+
+## 2026-12-31 — ĐĂNG KÝ TRƯỚC `arde` (V44): AR dùng thứ hạng và nhãn tính từ claim DE song song
+
+- **Nguồn yêu cầu:** người dùng yêu cầu triển khai và viết "ok rồi" về việc chờ phép ban tổ chức (V7). Repo chưa có bản sao thư trả lời; ngày, người trả lời và nguyên văn chưa rõ.
+- **Đã biết trước khi đăng ký:** Task 1 của phép này đã đo cùng ngày trên `dlrel3`: T1 AR 0.4831, Δ +0.0327 [+0.0154, +0.0499]. Điểm test DE của `final_dlrel3` cũng đã biết (0.5563 / 0.5705). Vì vậy chỉ phần Task 2 trên OOF là chưa thấy số.
+- **Ứng viên duy nhất `final_dlrel3_arde`:** với mỗi `claim_id`, top 10 và nhãn Task 2 của AR chép nguyên từ dự đoán DE của `final_dlrel3`. Dự đoán DE không đổi. Không học lại, không trộn hạng, không dò trọng số (RRF 50-50 đã đo thấp hơn chép thẳng).
+- **Quy tắc để nộp:** (1) gold train AR và DE trùng nhau ở mọi claim, và danh sách claim test hai ngôn ngữ trùng nhau; (2) cận dưới CI 95% của Δ T1 AR > 0; (3) T2 e2e TB không thấp hơn `final_dlrel3` quá 0.003; (4) có văn bản cho phép của ban tổ chức.
+- **Trạng thái:** đề xuất.
+
+## 2026-12-31 — `arde` (V44): ĐẠT phần đo được, đã tạo gói nộp, chưa nộp
+
+- **Nguồn kết quả:** `scripts/rerank_trial/ar_from_de.py` (v5.38.0) tại máy, CPU, đọc output notebook 28 của `final_dlrel3` (RUN_ID `cc27-v5.30.1-E4-20261230T180153639072Z`). T1 và T2 hai ngôn ngữ tái tạo khớp manifest. Bootstrap 10.000 lần theo claim, seed 27, CI 95%. Không phải submission.
+
+| OOF, AR | `final_dlrel3` | `final_dlrel3_arde` | Δ |
+|---|---:|---:|---|
+| Task 1 (658 claim) | 0.4503 | 0.4831 | +0.0327 [+0.0152, +0.0507] |
+| Task 2 e2e Macro-F1 (780 claim) | 0.5815 | 0.5883 | +0.0068 [−0.0093, +0.0234] |
+
+- **Theo quy tắc:** gold train AR và DE trùng ở mọi claim, 176 claim test trùng `claim_id`; cận dưới CI của Δ T1 AR > 0; T2 TB +0.0034. Ba điều kiện đo được đều ĐẠT. CI của T2 chứa 0, nên không viết là T2 tăng. Điều kiện (4), văn bản cho phép, **chưa thấy trong repo**.
+- **Trên test:** cả 176 claim AR đổi dự đoán, trung bình 3,57 bài mới trong top 10. Nếu gold test hai ngôn ngữ cũng dùng chung như train thì điểm AR sẽ bằng điểm DE đã có của `final_dlrel3`: T1 0.5563 (từ 0.5239), T2 0.5705 (từ 0.5601). Đây là suy ra, chưa phải kết quả nộp.
+- **Gói nộp:** `outputs/nop/final_dlrel3_arde_v5.38.0.zip`, sha256 `100185b1…`. `predictions_de.csv` giống từng byte gói `final_dlrel3`; `predictions_ar.csv` giống `predictions_de.csv`.
+- **Lỗi đã sửa khi cài:** bản đầu chia Recall cho số bài liên quan thay vì min(R, K); bước đối chiếu manifest chặn lại trước khi in kết quả.
+- **Kiểm tra:** `tests/mock/test_arde.py` ĐẠT.
+- **Phải công khai khi viết paper:** bài AR này không dùng claim AR; nó là dự đoán của hệ thống DE. Kết quả hệ thống tiếng Ả Rập vẫn báo cáo bằng `final_dlrel3` không ghép.
+- **Bước tiếp theo:** nếu `lw27` (V43) đạt, chạy lại script trên output mới của notebook 28.
+- **Trạng thái:** đã cài đặt, đã mock-test, đã đo trên OOF; chưa nộp. Cấu hình chính vẫn là `final_dlrel3`.
+
+## 2026-12-31 — Điểm test của `final_dlrel3_arde` (v5.38.0): AR T1 0.5563, T2 0.5705, trùng DE như dự kiến
+
+- **Nguồn kết quả:** người dùng tự nộp và dán phần điểm của Codabench. Nội dung dán không ghi tên file; hiểu là `outputs/nop/final_dlrel3_arde_v5.38.0.zip` vì DE trùng `final_dlrel3` và AR trùng DE ở cả tám chỉ số.
+- **Phương pháp:** như mục `arde` (V44) cùng ngày. Thay đổi duy nhất so với `final_dlrel3`: top 10 và nhãn AR chép từ dự đoán DE.
+
+| Test | T1 | R@2 | R@5 | R@10 | B-pref | T2 e2e | Macro-F1 | Weighted-F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| AR `final_dlrel3_arde` | **0.556339** | 0.617470 | 0.534237 | 0.586529 | 0.487121 | **0.570468** | 0.701732 | 0.724509 |
+| AR `final_dlrel3` | 0.523863 | 0.563253 | 0.511948 | 0.545489 | 0.474764 | 0.560077 | 0.711283 | 0.740666 |
+| DE (cả hai bài) | 0.556339 | 0.617470 | 0.534237 | 0.586529 | 0.487121 | 0.570468 | 0.701732 | 0.724509 |
+
+- **So với `final_dlrel3`, AR:** T1 +0.0325, T2 e2e +0.0104; Macro-F1 −0.0096 và Weighted-F1 −0.0162. DE không đổi.
+- **So với OOF:** T1 gần như trùng mức OOF (+0.0327). Test 176 claim, không có CI.
+- **Đọc kết quả:** điểm giống hệt nhau phù hợp với việc gold test của AR và DE dùng chung. T1 và T2 test AR này cao nhất trong các bài đã ghi, nhưng là điểm của hệ thống DE.
+- **Bảng xếp hạng** (API công khai của Codabench, đọc ngay sau đó): bài đang hiện có cùng điểm là ID 1212430. AR T1 hạng 2 (sau 0.5583), AR T2 hạng 3 (sau 0.5816 và 0.5736), DE T1 hạng 3 (sau 0.5637 và 0.5612), DE T2 hạng 3 (sau 0.5920 và 0.5893).
+- **Chưa biết:** giờ nộp, và văn bản cho phép của ban tổ chức (V7).
+- **Trạng thái:** đã nộp. Mốc nghiên cứu và nền của `lw27` vẫn là `final_dlrel3`/`dlrel3`, không đổi theo điểm này.
+
+## 2026-12-31 — Bài đúng nằm ở hạng nào (mô tả, tại máy, DE, `final_dlrel3`)
+
+- **Nguồn:** `oof_gold` và `oof_top10` của RUN_ID `cc27-v5.30.1-E4-20261230T180153639072Z`, 658 claim DE, 1.850 cặp S/R. Không phải submission, không đăng ký trước.
+- **Vị trí bài S/R:** hạng 1–10 54,4%, 11–20 12,5%, 21–50 13,9%, 51 trở xuống 6,8%, ngoài pool 12,4%.
+- **Trần của R@10 nếu xếp hoàn hảo:** trong top 20 là 0.683, trong top 50 là 0.813, cả pool 0.880; hiện tại 0.579.
+- **Đọc kết quả:** Qwen3.6-27B và DeBERTa chỉ chấm top 20, nên 13,9% số bài S/R ở hạng 21–50 chưa có điểm của hai mô hình này.
+
+## 2026-12-31 — ĐĂNG KÝ TRƯỚC `dl50` (V45): DeBERTa-v3-large chấm top 50 thay vì top 20
+
+- **Nguồn yêu cầu:** người dùng đồng ý triển khai DeBERTa chấm hạng 21–50. Viết trước khi có điểm nào của hạng 21–50.
+- **Câu hỏi:** cho DeBERTa chấm thêm hạng 21–50 và cho phép các bài đó lên top 10 có tăng Task 1 so với `dlrel3` không?
+- **Danh sách:** 20 bài của `eac87178…` cộng 30 bài kế tiếp theo thứ hạng `mlft_full` dựng lại tại máy; 1.912 danh sách, 95.600 cặp.
+- **Mô hình:** đúng công thức `dlrel` (V37), seed 27, 5 fold theo `claim_id`, không dò tham số. Trọng số các lượt cũ không được lưu nên phải tinh chỉnh lại. Lượt mới chấm **cả 50 bài**, để điểm hạng 1–20 và 21–50 đến từ cùng một mô hình.
+- **Ứng viên duy nhất `dl50`:** `dlrel3` cộng 4 cột (điểm, z-score, hạng, khoảng cách tới điểm cao nhất; tính trong 50 bài), học lại hai ranker, xếp lại trong **50** bài. Hạng 21–50 vẫn không có điểm `rel27` và `dlrel3`.
+
+**Quy tắc**
+1. **Hợp lệ:** đủ 95.600 cặp, loss giảm ở cả 5 fold, ba mốc KHỚP.
+2. **Để viết là tăng:** cận dưới CI 95% của Δ T1 TB so với `dlrel3` > 0, không ngôn ngữ nào giảm quá 0.003.
+3. **Để nộp:** Δ T1 TB ≥ +0.003, không ngôn ngữ nào giảm quá 0.003, và Δ T1 DE > 0 vì bài nộp hiện dùng dự đoán DE cho cả hai ngôn ngữ (V44). Sau đó T2 e2e TB không thấp hơn `final_dlrel3` quá 0.003; cặp test mới trong top 10 phải được Qwen3.6-27B chấm S/R/NEI trước (một lượt GPU ngắn).
+
+- **Mô tả kèm theo, không dùng để quyết định:** cùng ranker nhưng chỉ xếp trong top 20, để tách phần tăng do thêm một seed khỏi phần tăng do mở rộng danh sách.
+- **Kỳ vọng ghi trước:** Δ T1 TB khoảng +0.002 đến +0.008, là phỏng đoán. Rủi ro: tỷ lệ bài S/R ở hạng 21–50 thấp nên dễ kéo thêm bài sai; `dlrel3_free` (không giới hạn top 20) không hơn `dlrel3`.
+- **Nếu có tăng:** mới cân nhắc Qwen3.6-27B cho hạng 21–50 (khoảng 27 giờ, đăng ký riêng). Ghép với `lw27` (V43) cũng cần đăng ký riêng.
+- **Ngân sách ước lượng:** 4,5 giờ T4 x2, rồi khoảng 1 giờ CPU tại máy. V36–V45 dùng chung một bộ OOF để quyết định.
+- **Trạng thái:** đề xuất.
+
+## 2026-12-31 — `dl50` (V45): cài notebook 32 và quy tắc, đã đẩy lên Kaggle
+
+- **Nguồn:** kernel riêng tư mới `manhtruong142/climatecheck-2027-32-v5-39-0-dl50-score`, bản 1, T4 x2, sha256 notebook `e8cfcd73…`, bắt đầu 11:52. Input: output notebook 00 và 08 (phiên D), dataset riêng tư mới `manhtruong142/climatecheck-2027-dl50-inputs` (`dl50_pairs.json`, sha256 `cae98d46…`, tải lại trùng).
+- **Danh sách top 50:** dựng tại máy bằng mã notebook 22 với `REL27_POOL=50` (RUN_ID `cc27-v5.24.1-E4-20261231T043751170349Z`, mốc `mlft_full` KHỚP). Top 20 dựng lại trùng tập bài với `eac87178…` ở 1.838/1.912 danh sách; mọi danh sách đều giữ nguyên 20 bài của `eac87178…` rồi mới thêm 30 bài. Recall@50 trên train 0.7710 / 0.8134.
+- **Mã:** `labeling/rel_nli_deep.py` (v5.39.0); quy tắc `run_dl50.py` với `dl50_config`, `dl50_table`, `dl50_rule` (v5.40.0). `mbrel_rule` sửa một dòng để xếp trong 50 bài khi có `NEW_LISTS`.
+- **Đã thử:** `tests/mock/test_dl50.py` ĐẠT; quy tắc chạy đúng cả nhánh ĐẠT và KHÔNG ĐẠT trên bảng feature thật với điểm giả; chạy lại `lw27` và `dlhard` sau khi sửa `mbrel_rule`, ĐẠT; `build_notebooks.py --check` khớp.
+- **Chuỗi tự động tại máy** (`outputs/dl50/chay.sh`): chờ notebook 32, tải điểm, chạy quy tắc khi không có lượt học ranker `lw27` nào đang chạy. Không nộp Codabench.
+- **Trạng thái:** đã cài đặt, đã mock-test; đang chạy, chưa có số.
+
+## 2026-12-31 — `lw27` (V43): DỪNG ở điểm giữa kỳ, không chạy phần B
+
+- **Nguồn:** output kernel `manhtruong142/climatecheck-2027-31-v5-36-0-lw27-part-a` bản 1 (chạy từ 09:56, xong trước 13:13), RUN_ID `20261231T025516Z`; điểm dừng tính tại máy. Không phải submission. Manifest: `outputs/manifests/manifest_lw27-a-v5.36.0-20261231T025516Z.json`; `lw27.jsonl` sha256 `df2d5b65…`.
+- **Phương pháp:** đúng như đăng ký, không đổi gì sau khi có điểm.
+- **Hợp lệ phần A:** đủ 624/624 danh sách; 5 danh sách có chữ lặp hoặc thiếu (0,8%, ngưỡng 5%); kiểm máy 40/40 cùng đáp án.
+- **Điểm dừng** (267 claim có nhãn S/R, logistic regression 5 fold):
+
+| T1 | AR | DE | TB |
+|---|---:|---:|---:|
+| Ba cột (hạng `dlrel3`, `rel27`, `dlrel3`) | 0.4359 | 0.4681 | |
+| Thêm hai cột `lw27` | 0.4350 | 0.4654 | |
+| Δ, CI 95% mô tả | −0.0009 [−0.0095, +0.0081] | −0.0027 [−0.0110, +0.0056] | **−0.0018 [−0.0081, +0.0048]** |
+
+- **Quyết định:** Δ TB ≤ 0, **DỪNG** theo đăng ký. Không đẩy phần B, không chạy ranker, không thử prompt khác.
+- **Kiểm tra thêm sau khi có kết quả** (mô tả, không đăng ký; để loại trừ lỗi đọc điểm), cùng 267 claim, chỉ xếp theo một điểm trong top 20:
+
+| | AUC S/R với bài còn lại, AR / DE | T1 AR / DE |
+|---|---:|---:|
+| Ngẫu nhiên (một lần) | | 0.2154 / 0.2349 |
+| `lw27` đảo ngược | | 0.1372 / 0.1644 |
+| `lw27`, thứ tự | 0.6290 / 0.6141 | 0.3285 / 0.3385 |
+| `lw27`, log xác suất chữ đầu | 0.6462 / 0.6378 | 0.3291 / 0.3596 |
+| `rel27` (từng cặp, cùng mô hình) | 0.6718 / 0.6704 | 0.3511 / 0.3807 |
+| `dlrel` (một seed) | 0.7044 / 0.6972 | 0.3615 / 0.4017 |
+| `dlrel3` (ranker đầy đủ) | 0.7765 / 0.7722 | 0.4355 / 0.4698 |
+
+- **Đọc kết quả:** điểm không bị ngược chiều: `lw27` hơn ngẫu nhiên rõ, đảo ngược thì kém hẳn. Nhưng nó thấp hơn chính mô hình đó khi chấm từng cặp ở cả hai ngôn ngữ, và không thêm gì ở phép thử giữa kỳ. Tương quan với thứ tự đưa vào khoảng 0,1, nên lệch theo vị trí có nhưng nhỏ.
+- **Không được viết** rằng xếp cả danh sách bằng LLM vô ích nói chung: mới một prompt, một lần xáo, không cho mô hình suy luận, 40% claim train, và CI còn chứa mức tăng khoảng +0.005. Chưa thử làm feature trong ranker đầy đủ.
+- **Kỳ vọng ghi trước** (+0.005 đến +0.015) không xảy ra.
+- **Ngân sách:** không dùng khoảng 9 giờ GPU của phần B.
+- **Bước tiếp theo:** chờ `dl50` (V45); việc ghép `dl50` với `lw27` không còn đặt ra.
+- **Trạng thái:** đã kiểm chứng một phần trên dữ liệu thật, đã dừng. Cấu hình chính vẫn là `final_dlrel3`.
+
+## 2026-12-31 — `dl50` (V45): KHÔNG ĐẠT, mở rộng lên top 50 không tăng Task 1
+
+- **Nguồn kết quả:** điểm từ kernel `manhtruong142/climatecheck-2027-32-v5-39-0-dl50-score` bản 1 (RUN_ID `20261231T045317Z`, 242,8 phút, T4 x2; `dl50.jsonl` sha256 `9ff73f9a…`); quy tắc `run_dl50.py` (v5.40.0) tại máy, CPU, 15:59–16:44, RUN_ID `cc27-v5.40.0-E4-20261231T085923973933Z`. Không phải submission. Hai manifest đã chép vào `outputs/manifests/`.
+- **Phương pháp:** đúng như đăng ký, không đổi gì sau khi có điểm. Thay đổi so với `dlrel3`: thêm 4 cột điểm DeBERTa-v3-large chấm top 50 (một seed, 27) và xếp lại trong 50 bài thay vì 20.
+- **Hợp lệ:** đủ 95.600 cặp, loss giảm ở cả 5 fold, ba mốc KHỚP. Tương quan với điểm `dlrel3` trong top 20: 0,95.
+
+| T1 OOF | AR | DE | TB |
+|---|---:|---:|---:|
+| `dlrel3` | 0.4503 | 0.4831 | |
+| `dl50` | 0.4444 | 0.4821 | |
+| Δ, CI 95% | **−0.0059 [−0.0114, −0.0006]** | −0.0009 [−0.0071, +0.0054] | **−0.0034 [−0.0077, +0.0009]** |
+
+- **Quy tắc:** để viết là tăng KHÔNG ĐẠT; để nộp KHÔNG ĐẠT (cả ba điều kiện về Task 1). Không chạy phần T2, không chấm thêm cặp test, không tạo gói nộp.
+- **Mô tả, không dùng để quyết định:**
+  - Cùng ranker, mở từ top 20 lên top 50: TB +0.0002 [−0.0013, +0.0018]. Phần giảm đến từ việc thêm 4 cột và học lại: chỉ xếp trong top 20 đã là TB −0.0036 [−0.0076, +0.0005].
+  - Bài hạng 21–50 lọt top 10: 0,31 bài mỗi danh sách train; trong 482 lượt có 6 Supports, 1 Refutes, 6 NEI và 469 chưa nhãn.
+  - Chỉ xếp top 20 theo `dl50`: 0.3899 / 0.4151, ngang `dlrel` (0.3866 / 0.4170).
+  - R@2 AR 0.3556 → 0.3397, DE 0.3693 → 0.3723; R@10 0.5395 → 0.5329 và 0.5792 → 0.5759.
+  - Δ TB so với `dlrel3` theo fold: −0.0018, +0.0038, −0.0120, −0.0054, −0.0017.
+- **Đọc kết quả:** 13,9% số bài S/R nằm ở hạng 21–50, nhưng hệ thống hiện tại không nhận ra được chúng: hầu như chỉ kéo lên bài chưa nhãn. Hai giải thích chưa kiểm chứng: (a) công thức `dlrel` lấy negative ở hạng 21–200, nên mô hình được dạy rằng bài ở vùng này là sai; (b) bốn cột mới trùng thông tin với ba seed đã có nên chỉ thêm nhiễu.
+- **Kỳ vọng ghi trước** (+0.002 đến +0.008) không xảy ra.
+- **Hệ quả theo đăng ký:** không cân nhắc Qwen3.6-27B cho hạng 21–50 (khoảng 27 giờ GPU).
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật, không nhận, không nộp. Cấu hình chính vẫn là `final_dlrel3`.
+
+## 2026-12-31 — Dùng cả hai bản AR và DE của một claim cho một thứ hạng chung (thăm dò tại máy, không đăng ký trước)
+
+- **Nguồn yêu cầu:** người dùng muốn cải thiện tiếp để lên hạng 1. Phân tích OOF trên thứ hạng `dlrel3`, 658 claim; T1 tính cho một thứ hạng chung, so với thứ hạng DE (0.4831, cũng là thứ hạng đang nộp cho cả hai ngôn ngữ). Không phải submission.
+- **Recall S/R:** top 20 của DE 0.683; hợp hai danh sách (trung bình 26,7 bài) 0.737.
+
+| Phép thử | T1 | Δ so với DE, CI 95% |
+|---|---:|---|
+| RRF k = 3, trọng số AR 0,2 | 0.4865 | +0.0035 [−0.0006, +0.0078] |
+| RRF k = 3, trọng số AR 0,35 / 0,5 | 0.4844 / 0.4789 | +0.0013 / −0.0042 |
+| RRF k = 10 hoặc 60, trọng số AR 0,2–0,5 | 0.4677–0.4831 | −0.0154 đến +0.0001 |
+| Logistic, chỉ cột DE | 0.4832 | +0.0001 [−0.0020, +0.0022] |
+| Logistic, cột DE và AR | 0.4848 | +0.0017 [−0.0056, +0.0092] |
+| Logistic, cột DE và thứ hạng AR | 0.4867 | +0.0037 [−0.0035, +0.0111] |
+
+- **Đọc kết quả:** mười hai phép thử, không phép nào có CI loại 0; số tốt nhất trong bảng bị chọn sau khi xem nên lạc quan. Đủ lý do để thử một lần ở ranker đầy đủ, chưa đủ để nộp.
+- **Trạng thái:** đã đo trên OOF, không cài.
+
+## 2026-12-31 — ĐĂNG KÝ TRƯỚC `bi` (V46): ranker thấy điểm của cả hai bản ngôn ngữ, một thứ hạng cho mỗi claim_id
+
+- **Viết trước khi có kết quả của ranker này**, nhưng sau bảng thăm dò ở mục trên.
+- **Câu hỏi:** ranker đầy đủ của `dlrel3`, khi mỗi dòng (claim, bài) có thêm điểm của cùng bài đó tính từ claim ở ngôn ngữ kia, có xếp tốt hơn thứ hạng DE của `dlrel3` không?
+- **Ứng viên duy nhất `bi`:** cột của `dlrel3` cộng (a) cột cùng tên của dòng ngôn ngữ kia cho mọi scorer cross-encoder, mọi cột gộp truy hồi, `rel27` và `dlrel3`; (b) trung bình hai ngôn ngữ của điểm `rel27` và `dlrel3`. Học lại hai ranker như cũ (LightGBM 10 seed và logistic regression, 5 fold theo `claim_id`, không dò tham số). Điểm cuối của một bài là trung bình hạng phần trăm ở hai dòng AR và DE; bài vắng ở pool một ngôn ngữ nhận 0 ở ngôn ngữ đó. Xếp trong hợp hai danh sách top 20 của `eac87178…`. Một thứ hạng dùng cho cả AR và DE.
+- **Mốc:** thứ hạng DE của `dlrel3` đọc từ `rel27_ranking.json` đã lưu (T1 0.4831).
+
+**Quy tắc**
+1. **Hợp lệ:** mốc tính lại lệch không quá 0.0005; feature nhìn sang ngôn ngữ kia không mang nhãn (nhãn chỉ dùng để học, fold theo `claim_id` nên AR và DE của một claim luôn cùng fold).
+2. **Để viết là tăng:** cận dưới CI 95% của Δ T1 > 0.
+3. **Để nộp:** Δ T1 ≥ +0.003, rồi T2 e2e không thấp hơn DE của `final_dlrel3` quá 0.003.
+
+- **Mô tả kèm theo, không dùng để quyết định:** chỉ dòng DE, chỉ dòng AR, chỉ xếp trong top 20 của DE.
+- **Luật cuộc thi:** cách này đọc claim của cả hai ngôn ngữ, cùng loại với `arde` (V44), nên cần cùng sự cho phép của ban tổ chức (V7). Repo vẫn chưa có văn bản.
+- **Lưu ý:** V36–V46 dùng chung một bộ OOF để quyết định.
+- **Ngân sách ước lượng:** 20–30 phút CPU tại máy. **Trạng thái:** đề xuất.
+
+## 2026-12-31 — Nhãn Task 2: hệ đang nộp thiếu DeBERTa (thăm dò tại máy, không đăng ký trước)
+
+- **Nguồn:** OOF của `final_dlrel3`, claim DE, 3.023 cặp có nhãn, cùng thứ hạng đang nộp; logistic regression trên log xác suất (`C=0.1`, `class_weight="balanced"`, 5 fold). Mốc: T2 e2e 0.5883. Không phải submission.
+- **Bối cảnh:** `final_t2` dùng `q27c + dlft`, nhưng từ `final_rel27` stack chỉ còn `q27c`, vì `dlft` không có điểm cho các cặp test mới.
+
+| Bộ gán nhãn (DE) | T2 e2e | Δ so với hệ hiện tại, CI 95% |
+|---|---:|---|
+| `q27c` | 0.5901 | +0.0017 [−0.0055, +0.0091] |
+| `q27c + dlft` | 0.5978 | +0.0095 [+0.0010, +0.0186] |
+| `q27c` + xác suất của `dlrel3` | 0.5949 | +0.0066 [−0.0021, +0.0162] |
+| `q27c + dlft` + `dlrel3` | 0.5937 | +0.0054 [−0.0040, +0.0151] |
+| `q27c + dlft` của cả AR và DE | 0.5952 | [−0.0021, +0.0163] |
+
+- **Đọc kết quả:** thêm một DeBERTa vào nhãn có vẻ giúp, khoảng +0.005 đến +0.010; năm phép thử cùng lúc nên số tốt nhất lạc quan. Điểm từ claim AR không thêm gì cho nhãn DE.
+- **Trạng thái:** đã đo trên OOF, chưa cài.
+
+## 2026-12-31 — ĐĂNG KÝ TRƯỚC `dl4` (V47): DeBERTa-v3-large học bốn lớp, dùng cho cả hai task
+
+- **Viết trước khi có điểm nào của mô hình này và trước khi có kết quả V46.**
+- **Câu hỏi:** `dlrel` gộp bài NEI (đã chấm) và bài chưa chấm vào một lớp. Tách riêng lớp "chưa chấm" có cho thêm tín hiệu về Task 1, và một bộ xác suất S/R/NEI dùng được cho Task 2, không?
+- **Lý do thử:** gần như toàn bộ phần mất của Task 1 do bài chưa chấm đứng trên bài S/R. Đội thắng 2026 cho reranker học "đã được chấm" (`docs/research/2026-12-23/04_he_thong_thang_giai.md`); dự án chưa đo mục tiêu này.
+- **Mô hình:** đúng mô hình, cặp học, 5 fold và công thức của `dlrel` (V37); chỉ khác là negative chưa nhãn mang lớp thứ tư. Đầu phân loại lớp thứ tư khởi tạo bằng hàng neutral. Hai seed 27 và 127, lấy trung bình xác suất. Không dò tham số.
+- **Cặp được chấm:** hợp hai danh sách top 20 của AR và DE cho cả hai ngôn ngữ, cộng mọi cặp train có nhãn.
+
+**Task 1, ứng viên duy nhất:** nền là thứ hạng theo quy tắc V46 (`bi` nếu V46 đạt mức để nộp, nếu không thì `dlrel3` DE). Thêm 8 cột: log[(S+R)/(NEI+chưa chấm)] và log[(S+R+NEI)/chưa chấm], mỗi số có giá trị, z-score, hạng và khoảng cách tới giá trị cao nhất. Học lại hai ranker.
+- Để viết là tăng: cận dưới CI 95% của Δ T1 so với nền > 0. Để nộp: Δ T1 ≥ +0.003.
+
+**Task 2, ứng viên duy nhất:** trên thứ hạng Task 1 được chọn, logistic như bảng trên (`C=0.1`) với log xác suất `q27c` và log P(S, R, NEI | đã chấm) của `dl4`. Mốc là cùng logistic đó chỉ với `q27c`.
+- Để viết là tăng: cận dưới CI 95% của Δ T2 e2e > 0. Để nộp: Δ ≥ +0.003 so với cả mốc và nhãn hiện tại.
+
+- **Kỳ vọng ghi trước, là phỏng đoán:** Task 1 +0.000 đến +0.005; Task 2 +0.003 đến +0.010.
+- **Ngân sách ước lượng:** khoảng 4 giờ T4 x2 mỗi seed, hai seed song song. **Trạng thái:** đã cài đặt, đã mock-test (`tests/mock/test_dl4.py` ĐẠT).
+
+## 2026-12-31 — `dl4` (V47): đẩy hai seed của notebook 33 lên Kaggle
+
+- **Nguồn:** hai kernel riêng tư mới `manhtruong142/climatecheck-2027-33-v5-42-0-dl4-score-s27` (sha256 notebook `bb92f385…`) và `…-s127` (`2f50b425…`), bản 1, T4 x2, đẩy khoảng 17:00. Input: output notebook 00, 08 (phiên D) và `rel27-inputs`. CLI báo tài khoản còn 17,43 giờ GPU lúc 16:53.
+- **Mã:** `labeling/rel_nli_four.py` (v5.42.0). `tests/mock/test_dl4.py` ĐẠT: ba lớp cũ của đầu phân loại giữ nguyên, cặp học trùng notebook 25, mỗi cặp train chỉ do mô hình không học claim đó chấm.
+- **Chuỗi tự động:** `outputs/dl4/cho.sh` chỉ chờ và tải điểm. Quy tắc V47 chưa cài.
+- **Trạng thái:** đang chạy, chưa có số.
+
+## 2026-12-31 — Gói `final_dlrel_arde`: dự đoán DE của `final_dlrel` cho cả AR và DE (đã tạo, chưa nộp)
+
+- **Nguồn yêu cầu:** người dùng đồng ý tạo gói để tự quyết định có nộp không.
+- **Được chọn theo điểm Codabench, trái quy tắc "chọn trên dev":** lý do duy nhất là điểm test DE của `final_dlrel` (0.5623) cao hơn `final_dlrel3` (0.5563) và cao hơn bài AR đứng đầu ở lần đọc gần nhất (0.5583). Trên OOF, `final_dlrel` thấp hơn `final_dlrel3`: DE 0.4828 so với 0.4831, TB −0.0026 (CI chứa 0). Phải ghi rõ điều này nếu dùng trong paper. Cấu hình chính và nền nghiên cứu vẫn là `final_dlrel3`.
+- **Phương pháp:** như `arde` (V44), nguồn là `final_dlrel` (RUN_ID `cc27-v5.30.1-E4-20261230T063703852427Z`); không học lại, không đổi dự đoán DE.
+- **OOF:** T1 AR 0.4469 → 0.4828, Δ +0.0360 [+0.0187, +0.0537]; T2 e2e AR 0.5755 → 0.5888, Δ +0.0134 [−0.0032, +0.0302].
+- **Điểm test suy ra** (DE đã có điểm, gold hai ngôn ngữ dùng chung): T1 0.562284, T2 0.570461 cho cả hai ngôn ngữ. So với bài đang nộp: T1 +0.0059, T2 −0.000007.
+- **Gói:** `outputs/nop/final_dlrel_arde_v5.38.0.zip`, sha256 `b7fc8eaf…`. Đã kiểm: 176 claim, 10 bài mỗi claim, DE giống từng byte `final_dlrel_v5.30.1.zip`, AR giống DE. Manifest đã chép vào `outputs/manifests/`.
+- **Còn thiếu:** văn bản cho phép dùng claim ngôn ngữ kia (V7).
+- **Trạng thái:** đã tạo, chưa nộp.
+
+## 2026-12-31 — Điểm test của `final_dlrel_arde` (v5.38.0): T1 0.5623 ở cả hai ngôn ngữ, đứng đầu Task 1 AR lúc 17:02
+
+- **Nguồn kết quả:** người dùng tự nộp và dán phần điểm; ID 1213069 (API công khai của Codabench, nộp lúc 17:00 giờ Việt Nam). Gói `outputs/nop/final_dlrel_arde_v5.38.0.zip`.
+- **Phương pháp:** dự đoán DE của `final_dlrel` cho cả AR và DE. Thay đổi so với `final_dlrel3_arde`: điểm DeBERTa một seed thay vì trung bình ba seed. **Bản này được chọn theo điểm test DE đã biết, không phải theo OOF** (xem mục tạo gói cùng ngày).
+
+| Test (AR = DE) | T1 | R@2 | R@5 | R@10 | B-pref | T2 e2e | Macro-F1 | Weighted-F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `final_dlrel_arde` | **0.562284** | 0.626506 | 0.538755 | 0.593330 | 0.490546 | 0.570461 | 0.702420 | 0.726058 |
+| `final_dlrel3_arde` | 0.556339 | 0.617470 | 0.534237 | 0.586529 | 0.487121 | **0.570468** | 0.701732 | 0.724509 |
+
+- **Đúng như suy ra trước khi nộp** ở cả tám chỉ số, vì gold AR và DE dùng chung.
+- **Bảng xếp hạng lúc 17:02:** AR T1 **hạng 1** (sau đó 0.5583, 0.5520); DE T1 hạng 2 (sau 0.5637); AR T2 hạng 3 (sau 0.5816, 0.5736); DE T2 hạng 3 (sau 0.5920, 0.5893).
+- **Đọc kết quả:** không phải bằng chứng `final_dlrel` tốt hơn `final_dlrel3`; OOF cho thấy ngược lại, trong khoảng nhiễu.
+- **Chưa biết:** văn bản cho phép của ban tổ chức (V7).
+- **Trạng thái:** đã nộp. Nền nghiên cứu vẫn là `final_dlrel3`.
+
+## 2026-12-31 — `bi` (V46): KHÔNG ĐẠT, trung bình hai ngôn ngữ thấp hơn thứ hạng DE
+
+- **Nguồn kết quả:** `run_bi.py` (v5.41.0) tại máy, CPU, 16:49–17:07, RUN_ID `cc27-v5.41.0-E4-20261231T094949469789Z`. Không phải submission. Manifest đã chép vào `outputs/manifests/`.
+- **Phương pháp:** đúng như đăng ký, không đổi gì sau khi có điểm. 102 cột nhìn sang ngôn ngữ kia; 56,1% số dòng có bản đối ứng. Mốc `dlrel3` DE KHỚP (0.4831).
+
+| Bản | T1 | Δ so với `dlrel3` DE, CI 95% |
+|---|---:|---|
+| **`bi`** (ứng viên: trung bình dòng AR và DE) | 0.4730 | **−0.0101 [−0.0225, +0.0023]** |
+| Mô tả: chỉ dòng DE | 0.4883 | +0.0053 [−0.0042, +0.0149] |
+| Mô tả: chỉ dòng AR | 0.4662 | −0.0169 [−0.0310, −0.0024] |
+| Mô tả: `bi`, chỉ xếp trong top 20 của DE | 0.4774 | −0.0057 [−0.0165, +0.0051] |
+
+- **Quy tắc:** để viết là tăng KHÔNG ĐẠT; để nộp KHÔNG ĐẠT.
+- **Đọc kết quả:** dòng AR vẫn yếu hơn dù đã thấy điểm của claim DE, nên lấy trung bình 50-50 kéo kết quả xuống. Với claim AR, nhìn thêm điểm DE đưa T1 từ 0.4503 (`dlrel3`) lên 0.4662, vẫn thấp hơn dùng thẳng thứ hạng DE (0.4831).
+- **Bản chỉ dùng dòng DE không được nhận:** nó là bản mô tả, tốt nhất trong bốn bản và được thấy sau, CI chứa 0, và fold 4 giảm 0.0112. Muốn dùng phải có bằng chứng mới.
+- **Hệ quả:** nền Task 1 của V47 là `dlrel3` DE, theo đúng đăng ký.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật, không nhận, không nộp.
+
+## 2026-12-31 — `dl4` (V47): đã cài mã tính hai quy tắc, viết trước khi có điểm
+
+- **Nguồn:** ghi khoảng 20:50, khi seed 27 còn chạy trên Kaggle và chưa tải điểm nào về.
+- **Task 1:** `src/climatecheck/rerank/run_dl4.py` (v5.43.0; stage `dl4_config`, `dl4_table`, `dl4_rule`). **Task 2:** `scripts/rerank_trial/t2_dl4.py`.
+- **Chi tiết đăng ký chưa nói rõ, chốt ở đây:** cột `dl4` chỉ lấy điểm của cặp nằm trong top 20 của chính dòng (ngôn ngữ, claim), như `dlrel3`. Tệp điểm còn có mọi cặp train có nhãn; dùng cả chúng thì việc "có điểm" sẽ lộ nhãn. Trung bình hai seed lấy trên xác suất, trước khi tính log. CI của Task 2 lấy mẫu lại theo claim, 5000 lần, seed 27.
+- **Kiểm mã Task 2:** thay `dl4` bằng `dlft` cho lại đúng số thăm dò đã biết (0.5978; +0.0095 so với nhãn hiện tại). Đây không phải kết quả của `dl4`.
+- **Trạng thái:** đã cài đặt; phần Task 1 đang chạy thử bằng điểm giả.
+
+## 2026-12-31 — `dl4` (V47): seed 27 xong; seed 127 lỗi ở fold 2, đang chạy lại riêng fold đó
+
+- **Nguồn:** log của hai kernel notebook 33 trên Kaggle, tải về 20:44 và 21:01.
+- **Seed 27:** hợp lệ, 53.538/53.538 cặp, 215 phút.
+- **Seed 127:** fold 0, 1, 3, 4 xong; fold 2 dừng quanh bước 1.756/2.722 vì hết bộ nhớ GPU (`CUDA out of memory`, fold thứ hai trong cùng process).
+- **Xử lý:** kernel riêng tư mới `…-dl4-score-s127-f2` (sha256 notebook `669220d5…`), đẩy khoảng 21:05: chỉ `FOLDS=[2]`, cùng seed, dữ liệu và công thức; thêm `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, chỉ đổi cách cấp phát bộ nhớ. Năm fold sẽ gộp tại máy bằng chính `rel_nli_four.py`; thử cách gộp này với seed 27 cho lại đúng nội dung tệp của Kaggle.
+- **Mã Task 1:** bỏ hai cấu hình `mlft_full` và `rel27` khỏi lượt tính để nhanh hơn; quy tắc chỉ so `dl4` với `dlrel3`, và mốc `dlrel3` vẫn được dựng lại và kiểm.
+- **Chưa xem điểm của seed 27 trên hai quy tắc**; đợi đủ hai seed như đăng ký.
+
+## 2026-12-31 — `dl4` (V47), Task 2: ĐẠT cả hai mức; đã tạo gói, chưa nộp
+
+- **Nguồn kết quả:** `scripts/rerank_trial/t2_dl4.py` tại máy, 22:28, trên điểm hai seed của notebook 33. Không phải submission. Fold 2 của seed 127 chạy lại xong lúc 22:27; sau khi gộp, cả hai seed hợp lệ (53.538 cặp mỗi seed).
+- **Phương pháp:** đúng đăng ký, trên thứ hạng `dlrel3` DE: logistic (`C=0.1`, cân lớp, 5 fold) với log xác suất `q27c` và log P(S, R, NEI | đã chấm) của `dl4`. 3.023 cặp, 780 claim train. Nếu Task 1 của `dl4` đạt thì phải tính lại trên thứ hạng mới.
+
+| Nhãn (OOF, DE) | T2 e2e | Δ của `q27c`+`dl4` so với dòng này, CI 95% |
+|---|---:|---|
+| Hiện tại | 0.5883 | +0.0115 [+0.0035, +0.0199] |
+| Mốc: chỉ `q27c` | 0.5901 | +0.0097 [+0.0019, +0.0177] |
+| Mô tả: chỉ `dl4` | 0.5726 | |
+| **`q27c` + `dl4`** | **0.5998** | |
+
+- Δ theo fold so với mốc: −0.0062, +0.0079, +0.0303, +0.0068, +0.0121; phần lớn mức tăng đến từ fold 2.
+- **Quy tắc:** để viết là tăng ĐẠT; để nộp ĐẠT.
+- **Mô tả, trên thứ hạng `final_dlrel` (đang nộp):** 0.5888 → 0.5999, +0.0111 [+0.0028, +0.0196].
+- **Lưu ý:** trước đó đã thăm dò `q27c` + `dlft` trên cùng tập (0.5978), nên ý tưởng thêm một DeBERTa không hoàn toàn mới với dữ liệu này; chưa so trực tiếp `dl4` với `dlft`.
+- **Gói (AR = DE), giữ nguyên từng dòng thứ hạng của gói nguồn, chỉ đổi nhãn:** `final_dlrel_dl4t2_v5.43.0.zip` (sha256 `2824970d…`, 124/1.760 nhãn đổi) và `final_dlrel3_dl4t2_v5.43.0.zip` (`b9cdeb2e…`, 126 nhãn đổi). Logistic cuối học trên toàn bộ claim train DE. Bản theo đăng ký là `final_dlrel3_dl4t2`; bản `final_dlrel_dl4t2` dùng thứ hạng đã được chọn theo điểm Codabench (xem mục `final_dlrel_arde`).
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật, chưa nộp. Task 1 của `dl4` đang tính.
+
+## 2026-12-31 — Điểm test của `final_dlrel_dl4t2` (v5.43.0): T1 giữ nguyên, T2 không tăng (0.5701)
+
+- **Nguồn kết quả:** người dùng tự nộp và dán phần điểm; ID 1214605 theo bảng xếp hạng công khai lúc 23:02 giờ Việt Nam. Người dùng không ghi tên gói; suy ra là `outputs/nop/final_dlrel_dl4t2_v5.43.0.zip` vì năm chỉ số Task 1 trùng thứ hạng `final_dlrel` và chỉ ba chỉ số Task 2 đổi.
+- **Phương pháp:** thứ hạng của bài 1213069 giữ nguyên từng dòng; nhãn Task 2 từ logistic `q27c` + `dl4` (124/1.760 nhãn đổi).
+
+| Test (AR = DE) | T1 | T2 | Macro-F1 | Weighted-F1 |
+|---|---:|---:|---:|---:|
+| `final_dlrel_arde` (1213069) | 0.562284 | 0.570461 | 0.702420 | 0.726058 |
+| `final_dlrel_dl4t2` (1214605) | 0.562284 | 0.570136 | 0.702027 | 0.725940 |
+
+- **So với kỳ vọng:** OOF tăng +0.0111 [+0.0028, +0.0196]; test −0.0003. Test chỉ có 176 claim so với 780 claim train; nếu độ nhiễu mỗi claim như nhau thì sai số chuẩn của Δ trên test khoảng 0.009, nên số này không bác bỏ mức tăng ở OOF, nhưng cũng không xác nhận nó.
+- **Bảng xếp hạng lúc 23:02:** AR T1 **hạng 1** (sau đó 0.5583, 0.5520); DE T1 hạng 2 (sau 0.5637); AR T2 hạng 3 (sau 0.5816, 0.5736); DE T2 hạng 3 (sau 0.5920, 0.5893). Không đổi so với 17:02.
+- **Trạng thái:** đã nộp. Không đổi cách chọn nhãn theo điểm này.
+
+## 2026-12-31 — `dl4` (V47), Task 1: KHÔNG ĐẠT
+
+- **Nguồn kết quả:** `run_dl4.py` (v5.43.0) tại máy, CPU, 22:27–23:05, manifest `manifest-cc27-v5.43.0-E4-20261231T152758770314Z.json` (đã chép vào `outputs/manifests/`). Không phải submission.
+- **Phương pháp:** đúng đăng ký: `dlrel3` thêm 8 cột từ hai log-odds của `dl4` (trung bình hai seed), học lại hai ranker, xếp lại trong top 20 của mỗi ngôn ngữ. Mốc `dlrel3` DE KHỚP (0.4831).
+
+| T1 OOF | `dlrel3` | `dl4` | Δ, CI 95% |
+|---|---:|---:|---|
+| **DE (quy tắc)** | 0.4831 | 0.4777 | **−0.0053 [−0.0113, +0.0005]** |
+| Mô tả: AR | 0.4503 | 0.4516 | +0.0013 [−0.0039, +0.0067] |
+| Mô tả: TB | | | −0.0020 [−0.0063, +0.0024] |
+
+- Theo fold (DE): +0.0046, −0.0128, −0.0111, −0.0089, +0.0018. Cả bốn chỉ số thành phần của DE đều giảm.
+- **Quy tắc:** để viết là tăng KHÔNG ĐẠT; để nộp KHÔNG ĐẠT.
+- **Đọc kết quả:** tách lớp "chưa chấm" không cho ranker thêm tín hiệu dùng được: log-odds S/R của `dl4` tương quan 0.92 với điểm `dlrel3`.
+- **Hệ quả:** thứ hạng nền vẫn là `dlrel3` DE, nên kết quả Task 2 của V47 giữ nguyên, không cần tính lại. Cả bốn hướng Task 1 gần nhất (V43, V45, V46, V47) đều không đạt.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật, không nhận cho Task 1.

@@ -27,7 +27,9 @@ def csv(folder, name):
 
 
 # 1. Các thí nghiệm của notebook 21 không đổi.
-for n in O["experiments"]:
+shared = [n for n in O["experiments"] if n in E["experiments"]]  # notebook 28 chỉ đọc lại một phần
+assert len(shared) >= 7
+for n in shared:
     assert E["experiments"][n]["per_claim_t1_A"] == O["experiments"][n]["per_claim_t1_A"] and E["experiments"][n]["t2_oof_e2e"] == O["experiments"][n]["t2_oof_e2e"], n
     if O["experiments"][n]["archive"]:
         assert csv(new, n) == csv(old, n), n
@@ -63,4 +65,4 @@ for lang in ("ar", "de"):
 r = E["validation"]["final_rel27_rule"]
 avg = np.mean([f1["final_rel27", lang] - f1["final_t2", lang] for lang in ("ar", "de")])
 assert abs(avg - r["t2_avg_delta"]) < 1e-9 and r["accepted"] == (avg >= -.003)
-print(f"{len(O['experiments'])} thí nghiệm của notebook 21 không đổi; ZIP đúng thứ hạng, {used} nhãn dùng điểm bổ sung; T1, T2 và quy tắc khớp\nĐẠT")
+print(f"{len(shared)} thí nghiệm của notebook 21 không đổi; ZIP đúng thứ hạng, {used} nhãn dùng điểm bổ sung; T1, T2 và quy tắc khớp\nĐẠT")

@@ -33,6 +33,11 @@ Hai mươi tám notebook độc lập (chín của pipeline, mười chín lư�
 | [`26_exp_dlrel_rule`](26_exp_dlrel_rule.ipynb) | Thí nghiệm `dlrel`: thêm điểm đó vào ranker của `rel27` và áp quy tắc nhận | 00, 08 (phiên D), 22 (lượt một), 23, 25 | CPU |
 | [`27_exp_srn27_score`](27_exp_srn27_score.ipynb) | Thí nghiệm `srn27`: xác suất S/R/NEI của Qwen3.6-27B cho top 15 của claim train (Task 1) | 00, 17, 22 (lượt một) | GPU |
 | [`28_exp_final_cpu`](28_exp_final_cpu.ipynb) | Gói nộp cho thứ hạng của notebook 26 (`final_dlrel`), không cần GPU: truy hồi dựng lại từ bảng feature, điểm lấy từ cache | 00–06, 17, 18, 23 (nửa B), 24, 26 | CPU |
+| [`29_exp_mbrel_score`](29_exp_mbrel_score.ipynb) | Như notebook 25 nhưng tinh chỉnh ModernBERT-large, chấm top 20 cho Task 1 (V41) | 00, 08 (phiên D), 22 | T4 x2, ≈ 4 giờ (ước lượng) |
+| [`30_exp_dlhard_score`](30_exp_dlhard_score.ipynb) | Như notebook 25 nhưng negative chưa nhãn lấy trong top 20 của claim (V42) | 00, 08 (phiên D), 22 | T4 x2, ≈ 4 giờ (ước lượng) |
+| [`31_exp_lw27_score`](31_exp_lw27_score.ipynb) | Qwen3.6-27B xếp cả 20 bài của một claim trong một lượt (V43), hai phần A và B; đã dừng sau phần A | 00, 17, 22 | T4 x2, ≈ 13,5 giờ (ước lượng) |
+| [`32_exp_dl50_score`](32_exp_dl50_score.ipynb) | Như notebook 25 nhưng DeBERTa chấm top 50 của mọi claim (V45) | 00, 08 (phiên D), `dl50_pairs.json` | T4 x2, ≈ 4,5 giờ (ước lượng) |
+| [`33_exp_dl4_score`](33_exp_dl4_score.ipynb) | DeBERTa học bốn lớp (S, R, NEI, chưa chấm) cho cả hai task, hai seed (V47) | 00, 08 (phiên D), 22 | T4 x2, 3,6 giờ (seed 27); seed 127 phải chạy lại một fold |
 
 Hướng dẫn chạy từng bước: [`docs/experiments/v5_notebooks.md`](../docs/experiments/v5_notebooks.md).
 

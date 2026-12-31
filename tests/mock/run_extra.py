@@ -4,7 +4,7 @@
   gate: cổng không đạt thì phải dừng sạch · rel: ép qua cổng (REL_REQUIRE_GATE=False) để chạy hết · br: mt2_br · seed: mlft_seed · ml: ml_only · ablate: bỏ từng nhóm · fullseed: mlft_full với seed khác
   source: bỏ từng nguồn truy hồi, chỉ cần output 00 và bảng feature của 08 · fac: giai thừa bốn họ cross-encoder, cùng đầu vào · neg: mlft_neg · open: open_mt · t2: final_t2
   rel27: notebook 22, lượt một; thêm --scores <lượt một> [--quality 1|0] để chạy lượt hai với điểm giả của notebook 23
-  final27: notebook 24, cần --scores <lượt hai đã ĐẠT> · final28: notebook 28 (CPU), như final27 nhưng gắn thêm bảng feature của lượt có cache"""
+  final27: notebook 24, cần --scores <lượt hai đã ĐẠT> · final28: notebook 28 (CPU), như final27, nhưng --cache là một lượt final27 (gắn cả cache, bảng feature và submissions)"""
 import argparse
 import base64
 import gzip
@@ -127,8 +127,8 @@ def main():
     source_only = args.mode in ("source", "fac", "rel27", "dlrel")
     for n in ("00",) if source_only else ("00", "01", "02", "03", "04", "05", "06"):
         link_tree(root / args.base / "output" / n, inputs / f"nb-{n}")
-    for part in ("v5_store", "submissions") if source_only else ("cc27-cache", "v5_store") if args.mode == "final28" else ("cc27-cache",):
-        shutil.copytree(root / args.cache / "output/08" / part, inputs / "nb-08" / part)
+    for part in ("v5_store", "submissions") if source_only else ("cc27-cache", "v5_store", "submissions") if args.mode == "final28" else ("cc27-cache",):
+        shutil.copytree(root / args.cache / ("output" if args.mode == "final28" else "output/08") / part, inputs / "nb-08" / part)
     second_translation(run_dir / "mt2.json", root / "data", "ar")
     second_translation(run_dir / "mt2_de.json", root / "data", "de")
     common = {"INPUT_ROOT": str(inputs), "WORK_DIR": str(work), "MT2_FILE": str(run_dir / "mt2.json")}
