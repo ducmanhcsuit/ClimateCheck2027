@@ -272,7 +272,7 @@ out += ["## T1. Dữ liệu", "", table(["Đại lượng", "Giá trị"], [
 detail = [r for r in test if r["ar_r2"]]
 out += ["## T2. Kết quả test trên Codabench (các submission có điểm chi tiết)", "",
         "Không có CI: chỉ có điểm tổng hợp, không có nhãn test. Không dùng bảng này để chọn cấu hình.", "",
-        "Bài có đuôi `_arde` hoặc `_dl4t2`: phần AR là dự đoán của hệ thống DE (đọc claim DE), không phải kết quả của hệ thống AR.", ""]
+        "Bài có đuôi `_arde` hoặc `_dl4t2`: phần AR là dự đoán của hệ thống DE (đọc claim DE), không phải kết quả của hệ thống AR. Bài `_bide`: phần AR chép từ bài `_dl4t2`, phần DE đọc claim của cả hai ngôn ngữ.", ""]
 for lang in ("ar", "de"):
     out += [f"**{lang.upper()}**", "", table(
         ["Run / thí nghiệm", "ID", "Task 1", "R@2", "R@5", "R@10", "B-pref", "Task 2 e2e", "Macro-F1 judged", "Weighted-F1 judged"],

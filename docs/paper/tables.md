@@ -22,7 +22,7 @@ Claim train có ít nhất một cặp Supports/Refutes (dùng để tính OOF T
 
 Không có CI: chỉ có điểm tổng hợp, không có nhãn test. Không dùng bảng này để chọn cấu hình.
 
-Bài có đuôi `_arde` hoặc `_dl4t2`: phần AR là dự đoán của hệ thống DE (đọc claim DE), không phải kết quả của hệ thống AR.
+Bài có đuôi `_arde` hoặc `_dl4t2`: phần AR là dự đoán của hệ thống DE (đọc claim DE), không phải kết quả của hệ thống AR. Bài `_bide`: phần AR chép từ bài `_dl4t2`, phần DE đọc claim của cả hai ngôn ngữ.
 
 **AR**
 
@@ -54,6 +54,7 @@ Bài có đuôi `_arde` hoặc `_dl4t2`: phần AR là dự đoán của hệ th
 | v5.38-arde `final_dlrel3_arde` | 1212430 | 0.5563 | 0.6175 | 0.5342 | 0.5865 | 0.4871 | 0.5705 | 0.7017 | 0.7245 |
 | v5.38-arde `final_dlrel_arde` | 1213069 | 0.5623 | 0.6265 | 0.5388 | 0.5933 | 0.4905 | 0.5705 | 0.7024 | 0.7261 |
 | v5.43-dl4t2 `final_dlrel_dl4t2` | 1214605 | 0.5623 | 0.6265 | 0.5388 | 0.5933 | 0.4905 | 0.5701 | 0.7020 | 0.7259 |
+| v5.44-bide `final_dlrel_bide` | 1216800 | 0.5623 | 0.6265 | 0.5388 | 0.5933 | 0.4905 | 0.5701 | 0.7020 | 0.7259 |
 
 **DE**
 
@@ -85,6 +86,7 @@ Bài có đuôi `_arde` hoặc `_dl4t2`: phần AR là dự đoán của hệ th
 | v5.38-arde `final_dlrel3_arde` | 1212430 | 0.5563 | 0.6175 | 0.5342 | 0.5865 | 0.4871 | 0.5705 | 0.7017 | 0.7245 |
 | v5.38-arde `final_dlrel_arde` | 1213069 | 0.5623 | 0.6265 | 0.5388 | 0.5933 | 0.4905 | 0.5705 | 0.7024 | 0.7261 |
 | v5.43-dl4t2 `final_dlrel_dl4t2` | 1214605 | 0.5623 | 0.6265 | 0.5388 | 0.5933 | 0.4905 | 0.5701 | 0.7020 | 0.7259 |
+| v5.44-bide `final_dlrel_bide` | 1216800 | 0.5601 | 0.6054 | 0.5429 | 0.5876 | 0.5043 | 0.5696 | 0.7008 | 0.7297 |
 
 ## T3. Kết quả OOF (5 fold theo claim) và Task 1 AR trên test
 
@@ -1089,4 +1091,4 @@ Thư viện: torch 2.11.0+cu130, transformers 5.20.2, huggingface-hub 1.33.0, to
 | v5.41-E4 | cc27-v5.41.0-E4-20261231T094949469789Z | f7d0e6f55fbae690 |
 | v5.43-E4 | cc27-v5.43.0-E4-20261231T152758770314Z | b0d113a382ab9c78 |
 
-Codabench: `docs/paper/data/codabench.csv`, 104 submission có điểm (chép từ `PROGRESS.md`, không gồm bài nộp lại).
+Codabench: `docs/paper/data/codabench.csv`, 105 submission có điểm (chép từ `PROGRESS.md`, không gồm bài nộp lại).

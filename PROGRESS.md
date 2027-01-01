@@ -4984,3 +4984,111 @@ Dừng giữa kỳ thì chỉ tốn khoảng 6,5 giờ. Top 30 cần khoảng 27
 - **Đọc kết quả:** tách lớp "chưa chấm" không cho ranker thêm tín hiệu dùng được: log-odds S/R của `dl4` tương quan 0.92 với điểm `dlrel3`.
 - **Hệ quả:** thứ hạng nền vẫn là `dlrel3` DE, nên kết quả Task 2 của V47 giữ nguyên, không cần tính lại. Cả bốn hướng Task 1 gần nhất (V43, V45, V46, V47) đều không đạt.
 - **Trạng thái:** đã kiểm chứng trên dữ liệu thật, không nhận cho Task 1.
+
+## 2027-01-01 — ĐĂNG KÝ TRƯỚC `cl_t2` (V48), bước thử: Claude gán nhãn mù các cặp Task 2 khó
+
+- **Viết trước khi rút mẫu và trước khi đọc cặp nào.**
+- **Nguồn:** người dùng yêu cầu "Cải tiến lên top 1 all task". Task 2 còn kém hạng 1 là 0.012 (AR) và 0.022 (DE).
+- **Phân tích trước đó (OOF DE, `final_dlrel3`, T2 e2e 0.5883):** nếu mọi nhãn trong top 10 đều đúng thì được 0.7082. Sửa đúng ngẫu nhiên 10% / 20% / 30% số nhãn sai cho 0.600 / 0.612 / 0.623. Cần khoảng +0.02 trở lên, tức sửa đúng ròng chừng 20–30% số nhãn sai.
+- **Câu hỏi:** trên các cặp mà `q27c` + `dl4` phân vân nhất, Claude có đúng hơn hẳn không?
+- **Mẫu:** cặp train có nhãn trong top 10 DE; lấy một phần ba có xác suất cao nhất (OOF của `q27c` + `dl4`) thấp nhất; rút 160 cặp, seed 27. Khoảng 16 cặp khác, khác claim, kèm đáp án làm ví dụ mẫu.
+- **Người chấm:** Claude Opus 5.6 trong phiên này, một lượt, thấy claim gốc, bản dịch Claude và abstract; không thấy nhãn, hạng, điểm mô hình. Ghi đáp án xong mới mở khóa, không sửa.
+- **Cổng:** ĐẠT khi tỷ lệ đúng cao hơn `q27c` + `dl4` ít nhất 0.05 **và** macro-F1 cao hơn. ĐẠT thì đề xuất chấm bản đủ (tốn hạn mức Claude của người dùng, phải hỏi trước). KHÔNG ĐẠT thì dừng hướng này, không rút thêm mẫu.
+- **Giới hạn:** mốc bị chọn ở vùng nó yếu, nên mức chênh ở đây không suy ra cho mọi cặp; 160 cặp có sai số chuẩn khoảng 0.04.
+- **Mã:** `scripts/rerank_trial/t2_claude_pilot.py`; đề và khóa ở `outputs/claude_t2/`.
+
+## 2027-01-01 — `cl_t2` (V48), bước thử: cổng KHÔNG ĐẠT, dừng hướng dùng Claude gán nhãn Task 2
+
+- **Nguồn kết quả:** Claude Opus 5.6 chấm mù 160 cặp trong phiên Claude Code trên máy, một lượt. Tệp đáp án khóa trước khi mở khóa: sha256 `6f27f265…` (bản chép: `docs/paper/data/t2_claude_pilot_answers.txt`). Không phải submission, không dùng GPU.
+- **Phương pháp:** đúng như đăng ký.
+
+| Trên 160 cặp khó | Tỷ lệ đúng | macro-F1 | Claude hơn, CI 95% |
+|---|---:|---:|---|
+| **Claude Opus 5.6** | 0.606 | 0.569 | |
+| `q27c` + `dl4` (OOF) | 0.575 | 0.565 | +0.031 [−0.044, +0.108] |
+| `q27c` | 0.525 | 0.514 | +0.081 [0.000, +0.164] |
+
+- **Quy tắc:** cần Δ ≥ 0.05 và macro-F1 cao hơn. **KHÔNG ĐẠT.** Không rút thêm mẫu, không chấm bản đủ.
+- **Đọc kết quả:** lỗi nhiều nhất của Claude là gán Supports hoặc Refutes cho 39 trên 68 cặp gold NEI. Đọc đề thấy nhiều cặp mà ranh giới S / NEI của gold khó đoán (nhận xét của người chấm, chưa kiểm bằng người).
+- **Tính thêm, thăm dò, trên thứ hạng `dlrel3` DE:** thêm bộ điểm nhãn đã có vào `q27c` + `dl4` (0.5998) không giúp: thêm `dlft` +0.0001 [−0.0025, +0.0030]; thêm `q9c` −0.0042 [−0.0088, +0.0005]; thêm cả `dlft`, `q9c`, `q4ft` −0.0046 [−0.0094, +0.0001].
+- **Hệ quả:** không có căn cứ để kỳ vọng thêm +0.02 cho Task 2 bằng cách đổi bộ gán nhãn.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật, không nhận.
+
+## 2027-01-01 — ĐĂNG KÝ TRƯỚC `bi_refold` (V49): kiểm lại bản "chỉ dòng DE" của V46 trên ba cách chia fold mới
+
+- **Viết trước khi có số nào của lượt này.** Vì sao có lượt này: V46 không đạt, nhưng bản mô tả `bi_de_rows` (ranker thấy điểm của cả hai ngôn ngữ, chỉ lấy dòng DE) có Δ T1 DE +0.0053 [−0.0042, +0.0149]. Mục V46 ghi "muốn dùng phải có bằng chứng mới".
+- **Thăm dò đã xem trước khi đăng ký (không dùng để nhận):** gộp hạng nghịch đảo (k = 10) các thứ hạng OOF DE đã có. `dlrel3` với `mbrel` +0.0005, `dl4` −0.0007, `dlhard` −0.0005, `dl50` −0.0022, `bi_de_rows` +0.0045 [−0.0014, +0.0100]; gộp cả chín danh sách +0.0026 [−0.0033, +0.0087]. Không cách nào có cận dưới trên 0.
+- **Cách làm:** giữ nguyên mọi cột điểm, chia lại 658 claim thành 5 fold theo `claim_id` bằng ba seed 1, 2, 3; dựng lại cột prior theo fold mới; học lại cả hai ranker (LightGBM 5 seed và logistic regression) cho **cả** `dlrel3` lẫn `bi_rows` trên cùng cách chia. `bi_de` xếp trong hợp hai danh sách top 20 như V46; nền `dlrel3` xếp trong top 20 của DE.
+- **Quy tắc để đưa thành gói nộp thử cho riêng DE:** Δ T1 DE trung bình ba cách chia ≥ +0.003 **và** Δ > 0 ở cả ba. Thứ hạng AR đang nộp giữ nguyên trong mọi trường hợp.
+- **Không bao giờ viết là "tăng" từ lượt này:** vẫn là 658 claim cũ và ứng viên được chọn sau khi thấy kết quả, nên lượt này chỉ loại được nhiễu do cách chia fold và do seed, không loại được nhiễu do mẫu claim.
+- **Hạn chế:** điểm các cross-encoder vẫn là OOF theo cách chia cũ (cùng kiểu xếp chồng như các lượt trước).
+- **Luật cuộc thi:** đọc claim cả hai ngôn ngữ, cần cùng sự cho phép như V44.
+- **Ngân sách ước lượng:** khoảng 1–1,5 giờ CPU tại máy. **Trạng thái:** đề xuất.
+
+## 2027-01-01 — `bi_refold` (V49): ĐẠT quy tắc nộp thử cho DE, chưa đủ để nói là tăng; đã tạo gói, chưa nộp
+
+- **Nguồn kết quả:** `scripts/rerank_trial/bi_refold.py` tại máy, CPU, ba cách chia fold. Không phải submission.
+- **Phương pháp:** đúng như đăng ký. Lần chạy đầu dừng trước khi học vì lỗi gán vào mảng chỉ đọc, đã sửa; không có số nào trước khi sửa.
+
+| Cách chia | `dlrel3` DE | `bi_de` | Δ T1 DE |
+|---|---:|---:|---:|
+| seed 1 | 0.4792 | 0.4814 | +0.0022 |
+| seed 2 | 0.4837 | 0.4871 | +0.0033 |
+| seed 3 | 0.4783 | 0.4872 | +0.0088 |
+| **Trung bình** | | | **+0.0048 [−0.0037, +0.0135]** |
+
+- **Quy tắc:** trung bình ≥ +0.003 và cả ba cách chia đều dương: **ĐẠT**. CI vẫn chứa 0, và ứng viên được chọn sau khi thấy kết quả V46, nên không viết là tăng.
+- **Task 2 (tính thêm, trên thứ hạng OOF của V46):** T2 e2e DE 0.5998 → 0.6046, CI 95% của Δ [−0.0048, +0.0139]; không thấy giảm.
+- **Gói:** `outputs/nop/final_dlrel_bide_v5.44.0.zip`, sha256 `bde7c718…`, tạo bằng `scripts/rerank_trial/bi_refold_zip.py` (chạy lại cho cùng sha256). AR giữ nguyên từng byte của gói 1214605. DE: trung bình điểm test của ba cách chia, trung bình 1,58 bài mới trong top 10 mỗi claim. Cách gộp điểm test này đăng ký chưa nói, được chốt sau khi có kết quả OOF và trước khi có điểm test.
+- **Nhãn:** logistic `q27c` + `dl4` như V47; 100 trên 1.760 cặp chỉ có điểm `q27c` ở claim AR nên dùng điểm đó.
+- **Bảng xếp hạng cùng ngày (API công khai):** Task 1 DE 0.5637 / 0.5623 (ta) / 0.5612; Task 1 AR ta đứng đầu 0.5623 / 0.5583. Task 2: AR 0.5816 / 0.5736 / 0.5701 (ta); DE 0.5920 / 0.5893 / 0.5701 (ta).
+- **Trạng thái:** đã kiểm chứng trên OOF, đã tạo gói, chưa nộp.
+
+## 2027-01-01 — Điểm test của `final_dlrel_bide` (V49, ID 1216800): Task 1 DE giảm 0.0022, không lên hạng 1
+
+- **Nguồn kết quả:** người dùng tự nộp và gửi điểm Codabench. Tin nhắn không ghi tên gói; hiểu là `final_dlrel_bide_v5.44.0.zip` vì vừa được giao và phần AR trùng bài 1214605 ở cả tám chỉ số. ID và hạng đọc từ API bảng xếp hạng công khai.
+- **Thay đổi so với 1214605:** chỉ phần DE (thứ hạng `bi_de` trung bình ba cách chia fold, nhãn `q27c` + `dl4`).
+
+| Test | T1 | R@2 | R@5 | R@10 | B-pref | T2 e2e | Macro-F1 | Weighted-F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| AR | 0.562284 | 0.626506 | 0.538755 | 0.593330 | 0.490546 | 0.570136 | 0.702027 | 0.725940 |
+| DE | 0.560058 | 0.605422 | 0.542871 | 0.587608 | 0.504330 | 0.569628 | 0.700784 | 0.729666 |
+| Δ DE so với 1214605 | −0.002226 | −0.021084 | +0.004116 | −0.005722 | +0.013784 | −0.000508 | −0.001243 | +0.003726 |
+
+- **Hạng lúc ghi:** Task 1 AR hạng 1 (0.5623, sau là 0.5583); Task 1 DE từ hạng 2 xuống hạng 3 (0.5637 / 0.5612 / 0.5601); Task 2 AR hạng 3 (0.5816 / 0.5736 / 0.5701); Task 2 DE từ hạng 3 xuống hạng 4 (0.5920 / 0.5893 / 0.5763 / 0.5696). Bài 0.5763 (ID 1216764) là bài mới trên bảng; với điểm cũ 0.5701 ta cũng đứng thứ 4.
+- **Đọc kết quả:** OOF dự đoán +0.0048 [−0.0037, +0.0135], test cho −0.0022. Số test nằm trong khoảng nhiễu nên không kết luận `bi_de` kém hơn, nhưng cũng không có bằng chứng nó tốt hơn. R@2 giảm, B-pref tăng.
+- **Hệ quả:** theo quy tắc của dự án, điểm Codabench không được dùng để chọn cấu hình. Nếu nộp lại 1214605 để lấy lại hạng DE thì đó là chọn theo test và phải ghi rõ trong paper. Việc này chờ người dùng quyết định.
+- **Trạng thái:** đã nộp.
+
+## 2027-01-01 — Nhãn Task 2: thêm ngữ cảnh và chỉnh lệch lớp cho `q27c` + `dl4` (thăm dò tại máy, không đăng ký trước)
+
+- **Nguồn:** OOF DE của `final_dlrel3`, 3.023 cặp có nhãn, 1.335 cặp trong top 10; logistic 5 fold, CI 95% bootstrap theo claim. Mốc T2 e2e 0.5998. Không phải submission.
+- **Không cách nào tăng rõ:** chỉnh lệch lớp lồng fold −0.0027; chỉ học trong top 10 −0.0110; không cân lớp −0.0112; thêm prior −0.0040; thêm điểm các bài khác cùng claim −0.0013; thêm `rel27` và `dlrel` +0.0009; thêm `nliFT` −0.0006; thêm tất cả −0.0077; ExtraTrees +0.0013 [−0.0056, +0.0082]; trung bình mốc với ExtraTrees +0.0016 [−0.0015, +0.0045].
+- **Đọc kết quả:** bộ ghép nhãn đã bão hòa với các điểm hiện có; muốn tăng phải có nguồn điểm mới.
+
+## 2027-01-01 — ĐĂNG KÝ TRƯỚC `icl` (V50): LLM xem 6 ví dụ train có nhãn trước khi gán nhãn Task 2
+
+- **Viết trước khi chấm cặp nào.** Chưa từng thử: mọi LLM gán nhãn tới nay đều không có ví dụ.
+- **Lý do:** lỗi nhiều nhất là ranh giới S / NEI, vốn theo thói quen của người gán nhãn. Ví dụ từ claim gần nghĩa có thể cho mô hình thấy thói quen đó.
+- **Cách làm:** prompt của `q9c`, chèn 6 ví dụ trước câu hỏi. Ví dụ lấy từ claim train **khác fold** với claim đang chấm; với mỗi lớp S, R, NEI lấy 2 cặp từ 2 claim gần nhất (cosine TF-IDF 1–2 gram trên bản dịch tiếng Anh), trong một claim lấy `abstract_id` nhỏ nhất. Thứ tự 6 ví dụ xáo theo seed 27 và `claim_id`. Mỗi ví dụ gồm claim tiếng Anh, tiêu đề và phần đầu 40 token cùng 120 token cuối của abstract, và đáp án. Không dùng claim tiếng Anh gốc của cuộc thi.
+- **Bước thử tại máy (cổng):** Qwen3.5-9B, 1.335 cặp DE có nhãn trong top 10 OOF của `final_dlrel3`. So `icl9` với `q9c` trên cùng cặp: logistic trên log xác suất, 5 fold theo `claim_id`, macro-F1.
+- **Cổng QUA khi** Δ macro-F1 ≥ +0.015 **và** thêm `icl9` vào `q27c` + `dl4` không làm T2 e2e giảm. Qua thì đăng ký lượt Qwen3.6-27B trên Kaggle; không qua thì dừng.
+- **Hợp lệ:** đáp án A/B/C thiếu ở không quá 1% số cặp.
+- **Ngân sách:** khoảng 30–40 phút GPU của máy. **Trạng thái:** đề xuất.
+
+## 2027-01-01 — `icl` (V50), bước thử: cổng KHÔNG ĐẠT, ví dụ có nhãn không giúp LLM gán nhãn Task 2
+
+- **Nguồn kết quả:** `scripts/llm_gate/t2_icl.py` tại máy, Qwen3.5-9B Q4_K_M, llama.cpp, 1.335 cặp DE trong top 10 OOF của `final_dlrel3`, 1,15 cặp/giây. Không phải submission, không dùng giờ Kaggle.
+- **Phương pháp:** đúng như đăng ký. Hợp lệ: không cặp nào thiếu đáp án.
+
+| macro-F1 trên 1.335 cặp, logistic 5 fold | Điểm | Δ, CI 95% |
+|---|---:|---|
+| `q9c` (không ví dụ) | 0.6676 | |
+| **`icl9`** (6 ví dụ) | 0.6579 | **−0.0097 [−0.0335, +0.0137]** |
+| `q27c` + `dl4` | 0.7298 | |
+| `q27c` + `dl4` + `icl9` | 0.7233 | −0.0065 [−0.0195, +0.0066] |
+
+- **T2 e2e (cách tính chốt sau khi có điểm, vì `icl9` chỉ có ở cặp trong top 10):** ghép hai tầng, mốc 0.5998; thêm `icl9` 0.5856; cùng cách ghép mà không thêm gì 0.5948. Không tăng.
+- **Quy tắc:** cần Δ ≥ +0.015 và T2 e2e không giảm. **KHÔNG ĐẠT** cả hai, nên không chạy Qwen3.6-27B trên Kaggle.
+- **Đọc kết quả:** ví dụ đẩy mô hình về phía Supports: gold NEI bị gán S tăng từ 79 lên 133. Có thể vì ví dụ gần theo chủ đề mà không cho thấy ranh giới S / NEI; chưa kiểm. Chỉ thử một cách chọn ví dụ, một mô hình 9B, nên không kết luận chung về cách dùng ví dụ.
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật, không nhận.
