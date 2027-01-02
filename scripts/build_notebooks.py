@@ -469,6 +469,17 @@ NOTEBOOKS = {
         notes="Đăng ký trước hai seed 27 và 127, mỗi seed một phiên; không dò tham số.",
         config=[("SEED", 27, "27 hoặc 127"), ("TIME_BUDGET_HOURS", 7.0, "hết giờ thì dừng, giữ các fold đã xong"), ("LIMIT", 0, "> 0: chỉ để thử mã")],
         show="from climatecheck.labeling.inputs import summary\nsummary(work)"),
+    "34_exp_gm31_score": dict(
+        title="34 · Thí nghiệm gm31: LLM lớn thứ hai chấm điểm", module="climatecheck.labeling.rel_llm_second", gpu=True,
+        requires=["pyarrow>=14"], data=[*(n for n in LABELING_DATA if "t2_q9" not in n), "climatecheck/rerank/stages/rel_gate.py"],
+        inputs=["Output notebook 00, đúng bản đã gắn cho notebook 08", "Output lượt một của notebook 22 (`rel27_pairs.json`)", "*(khi chạy tiếp)* output cũ của chính notebook này"],
+        purpose="Gemma 4 31B (4-bit, llama.cpp) chấm mức bằng chứng 0–9 cho top 20 của mọi claim tiếng Đức, cùng prompt với notebook 23, làm feature cho Task 1.",
+        outputs=[("labeling/gm31.jsonl", "điểm của tới 19.120 cặp"), ("labeling/gm31_check.jsonl", "40 cặp chung của hai nửa, để so máy"),
+                 ("labeling/manifest_gm31.json", "mô hình, prompt, điều kiện hợp lệ, sha256")],
+        time="≈ 5 giờ GPU T4 x2 mỗi nửa (ước lượng)",
+        notes="Chạy hai nửa song song ở hai kernel. Hết giờ thì gắn output làm Input và chạy lại. Quy tắc nhận chạy tại máy: `scripts/rerank_trial/gm31.py`.",
+        config=[("PART", "A", "\"A\" và \"B\": hai nửa không chồng nhau"), ("TIME_BUDGET_HOURS", 9.5, "hết giờ thì dừng, giữ phần đã chấm"), ("WORKERS", 4, "số cặp chấm song song"), ("LIMIT", 0, "> 0: chỉ để thử mã, số claim mỗi tập")],
+        show="from climatecheck.labeling.inputs import summary\nsummary(work)"),
 }
 SHOW = {"branches": "from climatecheck.common.launch import branch_table\nbranch_table(work)",
         "verdict": "from climatecheck.common.launch import submission_table\nfrom climatecheck.rerank.session import verdict\nverdict(work)\nsubmission_table(work)",

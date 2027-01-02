@@ -5092,3 +5092,78 @@ Dừng giữa kỳ thì chỉ tốn khoảng 6,5 giờ. Top 30 cần khoảng 27
 - **Quy tắc:** cần Δ ≥ +0.015 và T2 e2e không giảm. **KHÔNG ĐẠT** cả hai, nên không chạy Qwen3.6-27B trên Kaggle.
 - **Đọc kết quả:** ví dụ đẩy mô hình về phía Supports: gold NEI bị gán S tăng từ 79 lên 133. Có thể vì ví dụ gần theo chủ đề mà không cho thấy ranh giới S / NEI; chưa kiểm. Chỉ thử một cách chọn ví dụ, một mô hình 9B, nên không kết luận chung về cách dùng ví dụ.
 - **Trạng thái:** đã kiểm chứng trên dữ liệu thật, không nhận.
+
+## 2027-01-02 — Bài đang hiện trên bảng xếp hạng là 1216802, không phải 1216800 (đọc API công khai lúc 15:36)
+
+- **Nguồn:** API bảng xếp hạng công khai của Codabench. Không phải người dùng báo; gói nộp **suy ra** từ điểm.
+- **Bài 1216802** (tài khoản của nhóm, nộp 10:53 ngày 2027-01-01 giờ Việt Nam): cả 16 chỉ số trùng `final_dlrel_dl4t2` (1214605) ở bốn chữ số: T1 0.5623, T2 0.5701 ở cả hai ngôn ngữ. Nhiều khả năng là nộp lại gói đó sau khi `final_dlrel_bide` (1216800) cho T1 DE thấp hơn.
+- **Hệ quả cho paper:** nếu đúng, bài tính hạng được **chọn theo điểm Codabench** ở cả hai ngôn ngữ; phải ghi rõ. README còn ghi 1216800, chưa sửa vì chờ người dùng xác nhận.
+- **Hạng lúc đọc:** T1 AR hạng 1 (0.5623; sau là 0.5583); T1 DE hạng 2 (0.5637 / 0.5623 / 0.5612); T2 AR hạng 3 (0.5816 / 0.5736 / 0.5701); T2 DE hạng 4 (0.5920 / 0.5893 / 0.5827 / 0.5701).
+- **Hạn:** phase Testing đóng 2027-01-04T00:00Z, tức 07:00 ngày 2027-01-04 giờ Việt Nam.
+
+## 2027-01-02 — ĐĂNG KÝ TRƯỚC `gm31` (V51): LLM lớn thứ hai, khác họ, chấm mức bằng chứng cho Task 1 DE
+
+- **Viết trước khi có mã và trước khi có điểm nào của mô hình này.**
+- **Nguồn yêu cầu:** người dùng muốn lên hạng 1 ở DE, và đồng ý chạy hai kernel (khoảng 9–10 giờ GPU T4 x2).
+- **Câu hỏi:** khi ranker đã có điểm của Qwen3.6-27B và DeBERTa-v3-large, điểm 0–9 của một LLM cùng cỡ nhưng khác họ có còn làm tăng T1 DE không?
+- **Lý do thử:** L40 là mức tăng OOF lớn nhất gần đây nhưng mới có một LLM. Các lượt sau (V41–V47) thêm cross-encoder, prompt khác hoặc cách đọc khác của chính Qwen; chưa lượt nào thêm LLM lớn khác họ.
+
+**Phương pháp**
+- **Mô hình:** `unsloth/gemma-4-31B-it-GGUF`, Q4_K_M, revision `c1ac76e9…`, sha256 `38bd64c8…`, 18,3 GB, Apache 2.0; llama.cpp `b13707`; tắt suy nghĩ. Chọn vì khác họ, dense, cỡ gần 27B và vừa T4 x2; không thử mô hình nào khác.
+- **Cặp:** phần DE của danh sách `eac87178…`: 956 claim × 20 bài = 19.120 cặp. Prompt, claim gốc kèm bản dịch Claude, giới hạn 1.024 token và cách tính điểm (kỳ vọng của chữ số đầu tiên) giữ nguyên của V36.
+- **Chỉ đọc claim tiếng Đức.** Dòng AR để trống ở cột mới khi học ranker; không tạo thứ hạng AR.
+- **Ứng viên duy nhất `gm31`:** `dlrel3` cộng 4 cột như mọi scorer khác (thô, z-score, hạng phần trăm, khoảng cách tới điểm cao nhất); học lại hai ranker, 5 fold cũ, không dò tham số; chỉ xếp lại trong top 20 DE.
+- **Mốc:** `dlrel3` DE, T1 OOF 0.4831, 658 claim.
+
+**Quy tắc**
+1. **Hợp lệ:** đủ 19.120 cặp; tổng xác suất mười chữ số dưới 0,9 ở không quá 1% số cặp; 40 cặp chung chấm ở cả hai kernel trùng chữ số cao nhất ≥ 38 và lệch điểm trung bình ≤ 0,05; mốc tính lại lệch không quá 0.0005.
+2. **Để nộp:** Δ T1 DE ≥ +0.003 **và** T2 e2e DE với nhãn `q27c` + `dl4` không thấp hơn mốc cùng cách gán nhãn (0.5998) quá 0.003.
+3. **Để viết là tăng:** cận dưới CI 95% của Δ T1 DE > 0 (bootstrap 10.000 lần theo `claim_id`).
+4. **Không đạt thì dừng**, không thử lại với mô hình, prompt hay cách gộp khác trong lượt này.
+
+- **Không có điểm dừng giữa kỳ**, khác V36: hai nửa chạy song song nên dừng sớm không tiết kiệm bao nhiêu.
+- **Gói nộp nếu đạt:** chỉ đổi DE; AR giữ nguyên từng byte của gói `final_dlrel_dl4t2`. Người dùng tự nộp.
+- **Kỳ vọng ghi trước:** Δ T1 DE 0 đến +0.005; khả năng không đạt cao hơn khả năng đạt.
+- **Giới hạn biết trước:** V36–V51 dùng chung 658 claim để quyết định; một mô hình, một prompt. Bài DE đang hiện (0.5623) là `dlrel` một seed được chọn theo test, còn nền ở đây là `dlrel3` (test 0.5563), nên đạt quy tắc vẫn có thể thấp hơn bài đang hiện.
+- **Ngân sách ước lượng:** hai kernel × khoảng 5 giờ T4 x2, rồi khoảng 30 phút CPU tại máy. **Trạng thái:** đề xuất.
+
+## 2027-01-02 — `gm31` (V51): cài notebook 34 và script quy tắc; sửa hai điểm của đăng ký trước khi có điểm nào của bản 31B
+
+- **Nguồn:** thử tại máy với `gemma-4-E2B-it` Q4_K_M (bản nhỏ cùng họ, chỉ để thử mã), llama.cpp `b13707`, 40 cặp thật. Không dùng nhãn, không dùng điểm này cho kết quả.
+- **Thấy gì:** (a) llama-server bỏ `<bos>` khi dựng khuôn nên mã phải tự thêm; (b) với kênh suy nghĩ rỗng ở cuối prompt, bản E2B không trả lời bằng chữ số, còn khi bỏ kênh đó thì tổng xác suất chữ số ≥ 0,9999. Khuôn gốc của bản 31B **có** chèn kênh này, của E2B thì không, nên chưa biết bản 31B sẽ ra sao; (c) chạy lại hai lần trên cùng máy, điểm lệch trung bình 0,087 và chữ số cao nhất trùng 36/40; `--swa-full` so với chế độ thường cũng chừng đó (0,087; 37/40).
+- **Sửa đăng ký 1, khuôn prompt:** dùng khuôn gốc trước. Nếu quá 2 trong 40 cặp chung có tổng xác suất chữ số dưới 0,9 thì chuyển sang khuôn không có kênh rỗng; vẫn hỏng thì dừng. Quyết định này không nhìn nhãn. Hai nửa phải dùng cùng một khuôn.
+- **Sửa đăng ký 2, ngưỡng so hai máy:** từ trùng ≥ 38 và lệch ≤ 0,05 thành trùng ≥ 32 và lệch ≤ 0,2. Ngưỡng cũ chặt hơn cả nhiễu chạy lại trên một máy.
+- **Quy tắc để nộp và để viết là tăng không đổi.**
+- **Mã:** `src/climatecheck/labeling/rel_llm_second.py` (notebook 34, v5.45.0), `scripts/rerank_trial/gm31.py` (v5.46.0). `tests/mock/test_gm31.py` ĐẠT.
+- **Trạng thái:** đã cài đặt, phần chấm đã mock-test; chưa có điểm.
+
+## 2027-01-02 — `gm31` (V51): đã đẩy hai kernel notebook 34 lên Kaggle
+
+- **Nguồn:** hai kernel riêng tư mới `manhtruong921/climatecheck-2027-34-v5-45-0-gm31-part-a` (sha256 notebook `e8d8a633…`) và `…-part-b` (`887a0b06…`), bản 1, T4 x2, đẩy 15:59. Input: output notebook 00 và `rel27-inputs`. CLI báo tài khoản còn 30,00 giờ GPU trước khi đẩy.
+- **Chuỗi tự động:** `outputs/gm31/cho.sh` chờ, tải điểm, chạy quy tắc, chỉ tạo gói khi ĐẠT. Không có bước nộp Codabench.
+- **Trạng thái:** đang chạy hoặc xếp hàng, chưa có số.
+
+## 2027-01-02 — Người dùng xác nhận bài 1216802 là `final_dlrel_dl4t2` nộp lại; đã sửa README
+
+- **Nguồn:** người dùng báo. Xác nhận phần suy ra ở mục "Bài đang hiện trên bảng xếp hạng là 1216802" cùng ngày: gói `outputs/nop/final_dlrel_dl4t2_v5.43.0.zip` (sha256 `2824970d…`), lần đầu nộp là 1214605.
+- **Hệ quả cho paper:** thứ hạng của bài tính hạng được chọn theo điểm Codabench ở hai chỗ: `dlrel` thay `dlrel3`, và nộp lại gói này thay cho `final_dlrel_bide` (1216800). Phải ghi rõ cả hai. Hệ thống chính của paper vẫn là `final_dlrel3`.
+- **Kiểm:** chạy lại `ar_from_de.py` và `t2_dl4_zip.py` từ các tệp điểm đã lưu cho đúng sha256 của gói. Mọi cặp DE trong gói có điểm `q27c` và `dl4` trên claim DE, nên phần DE không đọc claim AR khi dự đoán.
+- **README:** đổi bài đang nộp, bảng điểm, cách chọn cấu hình và phần chạy lại tại máy. `codabench.csv` không thêm dòng, vì cùng gói và điểm trùng bài 1214605.
+- **`gm31` (V51):** lúc 16:45 cả hai kernel vẫn xếp hàng, chưa có điểm.
+
+## 2027-01-02 — `gm31` (V51): KHÔNG ĐẠT, điểm của Gemma 4 31B không làm tăng Task 1 DE; không tạo gói nộp
+
+- **Nguồn kết quả:** hai kernel notebook 34 (v5.45.0) chạy 18:08–22:35, 268 và 258 phút T4 x2; `scripts/rerank_trial/gm31.py` (v5.46.0) tại máy, CPU, 22:36–22:49. Không phải submission. Manifest: `outputs/manifests/manifest_gm31-a-…` và `manifest_gm31-b-v5.45.0-20270102T110620Z.json`.
+- **Phương pháp:** đúng đăng ký. Gemma 4 31B (Q4_K_M) chấm mức bằng chứng 0–9 cho 19.120 cặp top 20 của claim DE, cùng prompt với `rel27`; thêm 4 cột vào `dlrel3`, học lại hai ranker (LightGBM 10 seed), cùng 5 fold, chỉ xếp lại trong top 20.
+- **Hợp lệ: ĐẠT.** Đủ cặp; 0 cặp thiếu chữ số (khuôn prompt gốc dùng được, không cần khuôn dự phòng); hai máy trùng 40/40, lệch 0. Mốc `dlrel3` DE KHỚP (0.4831).
+
+| OOF, DE | `dlrel3` | `gm31` | Δ, CI 95% |
+|---|---:|---:|---|
+| **T1 (quy tắc)**, 658 claim | 0.4831 | 0.4820 | **−0.0010 [−0.0052, +0.0031]** |
+| T2 e2e, nhãn `q27c` + `dl4` | 0.5998 | 0.6006 | +0.0007 |
+
+- Theo fold (T1): +0.0076, −0.0106, 0.0000, −0.0004, −0.0017.
+- **Quy tắc:** để nộp KHÔNG ĐẠT; để viết là tăng KHÔNG ĐẠT. Không có gói nào được tạo. Dừng theo đăng ký, không thử mô hình, prompt hay cách gộp khác.
+- **Mô tả, không phải quyết định:** chỉ xếp top 20 theo điểm Gemma cho T1 DE 0.3847. Điểm của Gemma tương quan 0.87 (Pearson) với điểm Qwen3.6-27B trên cùng cặp. Thêm Gemma chỉ đổi trung bình 0,36 bài trong top 10 mỗi claim, và 84% claim giữ nguyên hai bài đầu. Điều này hợp với cách hiểu là hai LLM nói gần như cùng một thông tin, nhưng nguyên nhân chưa được kiểm chứng.
+- **Hệ quả:** hệ thống không đổi. Trên nền đã có Qwen3.6-27B và DeBERTa-v3-large, các hướng thêm tín hiệu Task 1 ở V41, V42, V43, V45, V46, V47 và V51 đều không đạt (V49 chỉ đạt mức để nộp thử và không tăng trên test).
+- **Trạng thái:** đã kiểm chứng trên dữ liệu thật, không nộp.

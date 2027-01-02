@@ -38,6 +38,7 @@ Hai mươi tám notebook độc lập (chín của pipeline, mười chín lư�
 | [`31_exp_lw27_score`](31_exp_lw27_score.ipynb) | Qwen3.6-27B xếp cả 20 bài của một claim trong một lượt (V43), hai phần A và B; đã dừng sau phần A | 00, 17, 22 | T4 x2, ≈ 13,5 giờ (ước lượng) |
 | [`32_exp_dl50_score`](32_exp_dl50_score.ipynb) | Như notebook 25 nhưng DeBERTa chấm top 50 của mọi claim (V45) | 00, 08 (phiên D), `dl50_pairs.json` | T4 x2, ≈ 4,5 giờ (ước lượng) |
 | [`33_exp_dl4_score`](33_exp_dl4_score.ipynb) | DeBERTa học bốn lớp (S, R, NEI, chưa chấm) cho cả hai task, hai seed (V47) | 00, 08 (phiên D), 22 | T4 x2, 3,6 giờ (seed 27); seed 127 phải chạy lại một fold |
+| [`34_exp_gm31_score`](34_exp_gm31_score.ipynb) | Gemma 4 31B chấm mức bằng chứng 0–9 cho top 20 của claim DE (V51), hai nửa A và B; không đạt | 00, 22 | T4 x2, 4,5 giờ mỗi nửa |
 
 Hướng dẫn chạy từng bước: [`docs/experiments/v5_notebooks.md`](../docs/experiments/v5_notebooks.md).
 
